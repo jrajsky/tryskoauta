@@ -84,14 +84,20 @@
   <button data-k="r" aria-label="Zpět na checkpoint">↺</button>
   <button data-k="z" aria-label="Zvuk">♪</button>
   <button data-k="f" aria-label="Celá obrazovka" id="fsBtn">⛶</button>
-  <button data-k="m" class="wide" id="menuBtn" hidden>MENU</button>
+</div>
+
+<div id="pausePanel" class="overlay" hidden>
+  <div class="card">
+    <h2>Pauza</h2>
+    <div class="btns"><button id="resumeBtn">Pokračovat</button><button id="pauseMenuBtn" class="alt">Zpět do menu</button></div>
+  </div>
 </div>
 
 <div id="menu" class="overlay">
   <div class="card">
     <img id="banner" alt="">
     <div class="hero"><img id="heroCar" alt=""><div><h1>RAKETOAUTA</h1>
-      <p class="sub">draft 20: opotřebení motorů</p></div></div>
+      <p class="sub">draft 21: dotyk – pauza s tlačítkem Menu</p></div></div>
     <div class="label">Trať</div>
     <div class="choice" id="trackSel">
       <button data-v="cave" class="on">Jeskyně</button>
@@ -2488,16 +2494,18 @@ function toggleFullscreen() {
     else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); }
   } catch (err) { /* not allowed here (e.g. inside a frame) */ }
 }
-const touchUi = document.getElementById('touchUi'), resultsEl = document.getElementById('results'), menuBtn = document.getElementById('menuBtn');
+const touchUi = document.getElementById('touchUi'), resultsEl = document.getElementById('results'), pausePanel = document.getElementById('pausePanel');
 if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) document.getElementById('fsBtn').hidden = true;
 for (const b of touchUi.querySelectorAll('button')) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); doKey(b.dataset.k); });
-// shown on touch devices during a race; MENU only while paused
+// shown on touch devices during a race; while paused a panel offers "Pokračovat" and "Zpět do menu"
 function updateTouchUi() {
   const show = isTouch && state !== 'menu' && resultsEl.hidden;
   if (touchUi.hidden === show) touchUi.hidden = !show;
-  const paused = state === 'pause';
-  if (menuBtn.hidden === paused) menuBtn.hidden = !paused;
+  const panel = isTouch && state === 'pause';
+  if (pausePanel.hidden === panel) pausePanel.hidden = !panel;
 }
+document.getElementById('resumeBtn').addEventListener('click', () => doKey('p'));
+document.getElementById('pauseMenuBtn').addEventListener('click', toMenu);
 
 // ============================================================ results
 function showResults() {
@@ -3469,7 +3477,7 @@ function drawHUD(now) {
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
     bigText('PAUZA', 52, H / 2 - 30, '#ffffff');
     ctx.textAlign = 'center'; ctx.font = `400 24px ${FONT}`; ctx.fillStyle = '#c9c3ba';
-    ctx.fillText(isTouch ? 'klepni pro pokračování' : 'klikni do hry nebo P pro pokračování', W / 2, H / 2 + 50);
+    if (!isTouch) ctx.fillText('klikni do hry nebo P pro pokračování', W / 2, H / 2 + 50);
     ctx.textAlign = 'left';
   }
 }

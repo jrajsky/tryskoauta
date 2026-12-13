@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Raketoauta – draft</title>
-<meta name="claude:search" content="Pixel-art side-view racing game where cars have rotating rocket thrusters instead of wheels. Aim the thrusters with the mouse and fire with the left button while gravity pulls the car down, like a lunar lander or cave flyer; thrusters overheat. Race computer opponents in a cave tunnel loop, an outdoor course around a floating island a volcano with lava pits and rising hot air, an ice cave with a slippery floor and falling icicles, or a figure-eight gold mine whose tunnels cross, ride a five-race championship for points, a time trial against your best-lap ghost, or a timed pilot test of precision tasks in a hangar: hovering in zones, landing on pads, gate slaloms, a low tunnel and lighting birthday-cake candles with the thruster flame. Crates, barrels, cones, carts and rocks are physics props that the jet blast blows about. Synthesised sound effects.">
+<meta name="claude:search" content="Pixel-art side-view racing game where cars have rotating rocket thrusters instead of wheels. Aim the thrusters with the mouse and fire with the left button while gravity pulls the car down, like a lunar lander or cave flyer; thrusters overheat. Race computer opponents in a cave tunnel loop, an outdoor course around a floating island a volcano with lava pits and rising hot air, an ice cave with a slippery floor and falling icicles, or a figure-eight gold mine whose tunnels cross, an open desert canyon with mesas, a rock overhang and floating slabs, ride a six-race championship for points, a time trial against your best-lap ghost, or a timed pilot test of precision tasks in a hangar: hovering in zones, landing on pads, gate slaloms, a low tunnel and lighting birthday-cake candles with the thruster flame. Crates, barrels, cones, carts and rocks are physics props that the jet blast blows about. Synthesised sound effects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
   #touchUi button.wide { font-size: 22px; }
   #touchUi button[hidden] { display: none; }
   .touchOnly { display: none; }
+  body.touch .mouseOnly { display: none; }
   body.touch .touchOnly { display: list-item; }
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(8, 9, 14, .6); overflow: auto; }
@@ -41,12 +42,11 @@
   button { font: inherit; cursor: pointer; border-radius: 0; }
   .choice button { font-size: 21px; padding: 8px 14px; background: #262b3d; color: #d9d3ca;
     border: 3px solid #07080d; box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.08); }
-  #trackSel { display: grid; grid-template-columns: repeat(5, 1fr); }
+  #trackSel { display: grid; grid-template-columns: repeat(4, 1fr); }
   #trackSel button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 7px 5px; font-size: 18px; line-height: 1.05; }
   #trackSel button img { width: 100%; aspect-ratio: 144 / 66; object-fit: cover; image-rendering: pixelated; border: 2px solid #07080d; }
   #trackSel small { font-size: 15px; color: #8b91a5; }
-  #testBtn small { font-size: 15px; color: #8b91a5; margin-left: 8px; }
-  #trackSel.off { opacity: 0.35; }
+  #modeSel.off, #dirSel.off { opacity: 0.35; }
   #trackSel button.on small { color: #ffd2a6; }
   .choice button.on { background: #7a2c1c; color: #fff; box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,160,120,.35); }
   ul { padding-left: 18px; margin: 14px 0 10px; font-size: 20px; }
@@ -97,24 +97,30 @@
   <div class="card">
     <img id="banner" alt="">
     <div class="hero"><img id="heroCar" alt=""><div><h1>RAKETOAUTA</h1>
-      <p class="sub">draft 21: dotyk – pauza s tlačítkem Menu</p></div></div>
+      <p class="sub">draft 30: každá trať má vlastní svět plný předmětů, jednorázové se rozbijí</p></div></div>
     <div class="label">Trať</div>
     <div class="choice" id="trackSel">
+      <button data-v="test" id="testBtn">Zkouška pilota</button>
       <button data-v="cave" class="on">Jeskyně</button>
       <button data-v="outdoor">Létající ostrov</button>
       <button data-v="volcano">Sopka</button>
       <button data-v="ice">Ledová jeskyně</button>
       <button data-v="mine">Důl – křižovatka</button>
+      <button data-v="desert">Pouštní kaňon</button>
     </div>
     <div class="label">Režim</div>
     <div class="choice" id="modeSel">
       <button data-v="race" class="on">Závod · 3 kola · 4 soupeři</button>
       <button data-v="trial">Na čas · s duchem</button>
-      <button data-v="cup">Šampionát · 5 tratí</button>
-      <button data-v="test" id="testBtn">Zkouška pilota · 9 úkolů</button>
+      <button data-v="cup">Šampionát · 6 tratí</button>
+    </div>
+    <div class="label">Směr</div>
+    <div class="choice" id="dirSel">
+      <button data-v="fwd" class="on">Po šipkách</button>
+      <button data-v="rev">Opačně</button>
     </div>
     <ul>
-      <li><b>Myš</b> míří trysky (auto je tlačeno ke kurzoru), <b>levé tlačítko</b> zážeh. Kliknutím do hry se myš <b>zamkne</b> (nevyjede z okna), <b>Esc</b> ji uvolní a hru pozastaví.</li>
+      <li><b>Myš</b> míří trysky (auto je tlačeno ke kurzoru), <b>levé tlačítko</b> zážeh.<span class="mouseOnly"> Kliknutím do hry se myš <b>zamkne</b> (nevyjede z okna), <b>Esc</b> ji uvolní a hru pozastaví.</span></li>
       <li class="touchOnly"><b>Dotyk</b>: drž prst na obrazovce – trysky hoří a auto je tlačeno k prstu. Vpravo nahoře pauza, návrat na checkpoint, zvuk a celá obrazovka.</li>
       <li><b>Zkouška pilota</b>: žádný závod, ale 9 úkolů na čas v hangáru – visení v zóně, přistání, slalom, tunel… a zapálit plamenem svíčky na dortu (proud za plamenem je zase sfoukne).</li>
       <li>Trysky se zážehem <b>zahřívají</b>; přehřáté chvíli nejdou. Na zemi chladnou rychleji. <b>Každé přehřátí motory trvale poškodí</b> – tah pak občas na chvilku vypadne (až po pěti přehřátích je to nejhorší).</li>
@@ -122,7 +128,7 @@
       <li><b>Sopka</b>: pád do lávy je havárie; horký vzduch nad ní nadnáší, ale hřeje trysky. <b>Led</b>: podlaha klouže a rampouch utržený autem před tebou padá na tebe. <b>Důl</b>: trať je osmička – na křižovatce potkáš auta letící napříč.</li>
       <li><b>R</b> checkpoint · <b>N</b> znovu · <b>M</b> menu · <b>P</b> pauza · <b>G</b> duch · <b>I</b> obrátit tah · <b>T</b> fyzika · <b>Z</b> zvuk · <b>F</b> celá obrazovka · <b>L</b> zámek myši</li>
     </ul>
-    <p>Jede se po šipkách. Tvrdý dopad nebo náraz do stěny znamená havárii. Šampionát boduje 10 · 6 · 4 · 2 · 1. Rekordy a duch se ukládají v prohlížeči.</p>
+    <p>Jede se po šipkách (nebo opačně – rekordy a duch se ukládají zvlášť pro každý směr). Tvrdý dopad nebo náraz do stěny znamená havárii. Šampionát boduje 10 · 6 · 4 · 2 · 1. Rekordy a duch se ukládají v prohlížeči.</p>
     <button id="start" class="go" disabled>Načítám…</button>
   </div>
 </div>
@@ -146,6 +152,7 @@
   <label><div class="row">Odpor vzduchu <span></span></div><input type="range" data-k="drag" min="0" max="1.5" step="0.05"></label>
   <label><div class="row">Havárie od rychlosti nárazu <span></span></div><input type="range" data-k="crash" min="300" max="3000" step="50"></label>
   <label><div class="row">Tření trysek o zem <span></span></div><input type="range" data-k="podFriction" min="0" max="1" step="0.05"></label>
+  <div class="row">Efekty (automaticky) <span id="qInfo">plné</span></div>
 </div>
 
 <!-- pixel art made with PixelLab, embedded as data URIs (window.ASSETS) -->
@@ -188,6 +195,10 @@ const P = {
   podFriction: 0.15, // thrusters sliding on the ground
 };
 const STEP = 1 / 240, MASS = 1, INERTIA = 520;
+// the air in a shortcut flows along it in the direction of the race (a draft that carries cars: it pulls their
+// velocity toward FLOW_V along the passage with strength FLOW_K, damps the sideways motion with FLOW_KN and
+// draws the car toward the middle of the passage with FLOW_KC)
+const FLOW_V = 760, FLOW_K = 3.5, FLOW_KN = 6, FLOW_KC = 14;
 const LAVA_REACH = 320, LAVA_LIFT = 300, LAVA_HEAT = 0.55; // hot air above lava: height, lift px/s², heat per s
 const NCP = 8, LAPS = 3;
 const WEAR_PER_OVERHEAT = 0.2;                 // five overheats wear the engines out completely
@@ -297,8 +308,8 @@ function centerline(t, ctrl) {
     TAN.push([tx, ty]); NRM.push([-ty, tx]);
   }
   Object.assign(t, { C, N, TAN, NRM });
-  t.gate = i => [[C[i][0] + NRM[i][0] * C[i][2] / 2, C[i][1] + NRM[i][1] * C[i][2] / 2],
-                 [C[i][0] - NRM[i][0] * C[i][2] / 2, C[i][1] - NRM[i][1] * C[i][2] / 2]];
+  t.gate = i => [[t.C[i][0] + t.NRM[i][0] * t.C[i][2] / 2, t.C[i][1] + t.NRM[i][1] * t.C[i][2] / 2],
+                 [t.C[i][0] - t.NRM[i][0] * t.C[i][2] / 2, t.C[i][1] - t.NRM[i][1] * t.C[i][2] / 2]];
   t.CHK = Array.from({ length: NCP }, (_, k) => (t.sIdx + Math.floor(k * N / NCP)) % N);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of C) {
@@ -308,17 +319,161 @@ function centerline(t, ctrl) {
   t.BB = { x0, y0, x1, y1 };
 }
 
+// Driving a track backwards: the centerline is walked in the opposite order. The walls, the collider and the
+// decor stay as they are (the caps collider keeps its own reference to the forward C), only what is indexed
+// along the track is swapped: C, TAN, NRM, the start index and the checkpoints. The start line moves back by
+// GRID_BACK indices so the grid of cars stays on the same stretch of floor, now behind a line that faces the other way.
+const GRID_BACK = 46;
+function orientTrack(t, rev) {
+  if (!t.fwd) t.fwd = { C: t.C, TAN: t.TAN, NRM: t.NRM, sIdx: t.sIdx };
+  const N = t.N, f = t.fwd, back = rev && !t.test;
+  if (back) {
+    if (!t.bwd) {
+      const flip = a => Array.from({ length: N }, (_, j) => a[(N - j) % N]), neg = v => [-v[0], -v[1]];
+      t.bwd = { C: flip(f.C), TAN: flip(f.TAN).map(neg), NRM: flip(f.NRM).map(neg), sIdx: (N - (((f.sIdx - GRID_BACK) % N) + N) % N) % N };
+    }
+    Object.assign(t, t.bwd);
+  } else Object.assign(t, f);
+  t.CHK = Array.from({ length: NCP }, (_, k) => (t.sIdx + Math.floor(k * N / NCP)) % N);
+  // what depends on the direction and on the walls: the shortcuts as routes, and where the beacons stand
+  // (the colliders are the track's own, COL is already set by setupRace)
+  const o = back ? t.bwd : f;
+  if (!o.alts) o.alts = (t.shortcuts || []).map(sc => makeAlt(t, sc, back));
+  if (!o.beacons) o.beacons = t.CHK.map(i => beaconSpot(t.gate(i)));
+  t.alts = o.alts; t.beacons = o.beacons;
+}
+
+// ---- Shortcuts. A shortcut is a side branch with its own centerline that leaves the main centerline at index a
+// and rejoins it at index b > a (neither may wrap through index 0 or sit on the start line). Everything that is
+// indexed along the track stays on the main centerline: a car on a shortcut is given the index of the main point
+// "at the same fraction" (map), so progress, checkpoints and standings need no second coordinate. The geometry
+// (t.shortcuts, forward only) is built once; t.alts is the same set as routes in the current direction.
+function nearIdx(C, x, y) {
+  let best = Infinity, bi = 0;
+  for (let i = 0; i < C.length; i++) { const d = (C[i][0] - x) ** 2 + (C[i][1] - y) ** 2; if (d < best) { best = d; bi = i; } }
+  return bi;
+}
+// defs: { from: [x, y], to: [x, y] (spots on the main line), tan: [d1, d2] (a curve that leaves and joins the main line
+// along its direction, with handles of those lengths) or via: [[x, y], ...] (points to pass), w: width, name }
+function addShortcuts(t, defs) {
+  t.shortcuts = defs.map((d, id) => {
+    const a = nearIdx(t.C, d.from[0], d.from[1]), b = nearIdx(t.C, d.to[0], d.to[1]);
+    if (!(a > t.sIdx + 60 && b > a && b < t.N - 10)) console.warn('shortcut', t.key, id, 'must lie after the start line without wrapping', a, b);
+    let via = d.via;
+    if (!via) { // leave and join the main line along its direction (cubic Bezier, handles d.tan = [at the mouth, at the exit])
+      const A = t.C[a], B = t.C[b], ta = t.TAN[a], tb = t.TAN[b];
+      const P1 = [A[0] + ta[0] * d.tan[0], A[1] + ta[1] * d.tan[0]], P2 = [B[0] - tb[0] * d.tan[1], B[1] - tb[1] * d.tan[1]];
+      via = [];
+      for (let u = 0.08; u < 0.97; u += 0.08) {
+        const v = 1 - u, f0 = v * v * v, f1 = 3 * v * v * u, f2 = 3 * v * u * u, f3 = u * u * u;
+        via.push([f0 * A[0] + f1 * P1[0] + f2 * P2[0] + f3 * B[0], f0 * A[1] + f1 * P1[1] + f2 * P2[1] + f3 * B[1]]);
+      }
+    }
+    const we = d.wEnd || 240; // the passage is wider at both mouths, like a funnel
+    const ctrl = [[t.C[a][0], t.C[a][1], we], ...via.map(p => [p[0], p[1], p[2] || d.w]), [t.C[b][0], t.C[b][1], we]];
+    return { id, a, b, C: smoothPath(ctrl, false, 12), w: d.w, name: d.name || 'zkratka' };
+  });
+  for (const sc of t.shortcuts) for (const p of sc.C) {
+    t.BB.x0 = Math.min(t.BB.x0, p[0] - p[2] / 2); t.BB.x1 = Math.max(t.BB.x1, p[0] + p[2] / 2);
+    t.BB.y0 = Math.min(t.BB.y0, p[1] - p[2] / 2); t.BB.y1 = Math.max(t.BB.y1, p[1] + p[2] / 2);
+  }
+}
+function makeAlt(t, sc, back) {
+  const N = t.N, C = back ? sc.C.slice().reverse() : sc.C, n = C.length, TAN = [], NRM = [];
+  for (let k = 0; k < n; k++) {
+    const p = C[Math.max(0, k - 1)], q = C[Math.min(n - 1, k + 1)];
+    let tx = q[0] - p[0], ty = q[1] - p[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    TAN.push([tx, ty]); NRM.push([-ty, tx]);
+  }
+  const a = back ? N - sc.b : sc.a, b = back ? N - sc.a : sc.b;
+  const al = { id: sc.id, name: sc.name, a, b, C, TAN, NRM, n, w: sc.w, gates: [] };
+  al.map = Array.from({ length: n }, (_, k) => Math.round(a + (b - a) * k / (n - 1)));
+  // a checkpoint that falls inside the shortcut has a gate of its own on it (the main one is not on the way)
+  for (let k = 1; k < NCP; k++) {
+    const c = t.CHK[k];
+    if (c <= a + 8 || c >= b - 8) continue;
+    const kk = Math.round((c - a) / (b - a) * (n - 1)), p = C[kk], h = p[2] / 2, nr = NRM[kk];
+    const g = [[p[0] + nr[0] * h, p[1] + nr[1] * h], [p[0] - nr[0] * h, p[1] - nr[1] * h]];
+    al.gates.push({ k, a: g[0], b: g[1], bc: beaconSpot(g) });
+  }
+  return al;
+}
+// where a beacon stands for a gate: on the floor under the gate's lower end, or null when there is no floor
+function beaconSpot(g) {
+  const lo = g[0][1] > g[1][1] ? g[0] : g[1];
+  for (let dy = -30; dy < 160; dy += 2) {
+    wallQuery(lo[0], lo[1] + dy);
+    if (hitD < 0) return hitNY < -0.5 ? [lo[0], lo[1] + dy + hitD] : null;
+  }
+  return null;
+}
+// ---- carving shortcuts through the rock of an offset-wall tunnel: the walls of the main tunnel that fall inside the
+// new passage are removed, the new passage's own walls are added except where they run through the main tunnel.
+function inPoly(x, y, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function distToPath(C, x, y) {
+  let best = Infinity;
+  for (let i = 0; i + 1 < C.length; i++) {
+    const a = C[i], b = C[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
+    let u = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1); u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const d = Math.hypot(x - a[0] - dx * u, y - a[1] - dy * u);
+    if (d < best) best = d;
+  }
+  return best;
+}
+function carveShortcuts(t, segs) {
+  const out = [], inAlt = (x, y) => t.shortcuts.some(sc => distToPath(sc.C, x, y) < sc.w / 2);
+  const freeMain = (x, y) => inPoly(x, y, t.outer) && !inPoly(x, y, t.inner);
+  // pieces of a wall segment, split finely where it straddles the edge of the test region
+  const clip = (ax, ay, bx, by, nx, ny, keep) => {
+    const ka = keep(ax, ay), kb = keep(bx, by);
+    if (ka && kb) return addSeg(out, [ax, ay], [bx, by], nx, ny);
+    const P = 8;
+    for (let p = 0; p < P; p++) {
+      const x0 = ax + (bx - ax) * p / P, y0 = ay + (by - ay) * p / P, x1 = ax + (bx - ax) * (p + 1) / P, y1 = ay + (by - ay) * (p + 1) / P;
+      if (keep((x0 + x1) / 2, (y0 + y1) / 2)) addSeg(out, [x0, y0], [x1, y1], nx, ny);
+    }
+  };
+  for (let k = 0; k < segs.length; k += 6) clip(segs[k], segs[k + 1], segs[k + 2], segs[k + 3], segs[k + 4], segs[k + 5], (x, y) => !inAlt(x, y));
+  for (const sc of t.shortcuts) for (const sgn of [1, -1]) {
+    const edge = sc.C.map((p, i) => {
+      const q = sc.C[Math.min(sc.C.length - 1, i + 1)], r = sc.C[Math.max(0, i - 1)];
+      let tx = q[0] - r[0], ty = q[1] - r[1]; const l = Math.hypot(tx, ty) || 1;
+      return [p[0] - ty / l * sgn * p[2] / 2, p[1] + tx / l * sgn * p[2] / 2, p];
+    });
+    for (let i = 0; i + 1 < edge.length; i++) {
+      const a = edge[i], b = edge[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      let nx = -dy / l, ny = dx / l;
+      if (nx * (a[2][0] - a[0]) + ny * (a[2][1] - a[1]) < 0) { nx = -nx; ny = -ny; } // facing the passage
+      clip(a[0], a[1], b[0], b[1], nx, ny, (x, y) => !freeMain(x, y));
+    }
+  }
+  return out;
+}
+
 // Decorations (PixelLab sprites), drawn into the terrain; they don't collide.
-const FLOOR_DECOR = ['crystal', 'crystal', 'stalagmite', 'mushrooms', 'mushrooms'];
-const CEIL_DECOR = ['stalactite', 'stalactite', 'crystal', 'lantern'];
-const VOLC_FLOOR = ['obsidian', 'magma_rock', 'vent', 'dead_tree', 'obsidian', 'magma_rock'];
-const VOLC_CEIL = ['drip', 'drip', 'obsidian'];
-const MINE_FLOOR = ['ore_pile', 'crates', 'pickaxe', 'ore_pile', 'mine_cart'];
-const MINE_CEIL = ['lantern', 'lantern', 'cobweb', 'cobweb'];
-const ICE_FLOOR = ['ice_crystal', 'snowdrift', 'ice_crystal', 'snowdrift', 'ice_crystal', 'frozen_mammoth'];
-const ICE_CEIL = ['icicles', 'icicles', 'icicles', 'ice_lamp'];
+// Every track has its own set of things along the road: ordinary rooted decor is painted into the terrain, the rest
+// lives on as props (PROPS, BREAKS, SMASH, SWING). Repeats in a list make a thing more common.
+const NEW_DECOR = ['glowshroom_big', 'cave_bats', 'explorer_tent', 'camp_lamp', 'glow_pool', 'bone_pile', 'stone_cairn', 'ammonite_fossil', 'glow_vines', 'windmill', 'hay_bale', 'picket_fence', 'scarecrow', 'signpost', 'birdhouse_pole', 'milk_cans', 'apple_tree', 'pumpkins', 'bunting_flags', 'sulfur_crystals', 'dragon_ribs', 'fuel_barrel', 'hazard_sign', 'charred_stump', 'steam_pipes', 'obsidian_spikes', 'drill_rig', 'ash_pile', 'ember_chains', 'snowman', 'igloo', 'ice_sculpture', 'penguins', 'sled', 'snow_pine', 'frozen_barrel', 'snow_signpost', 'hockey_goal', 'frost_stalactite', 'tnt_crate', 'timber_frame', 'gold_nuggets', 'ore_bucket', 'danger_sign', 'mine_lamp_post', 'pickaxe_rack', 'water_barrel', 'dynamite_bundle', 'bulb_string', 'tumbleweed', 'wagon_wheel', 'rusty_barrel', 'nomad_tent', 'desert_signpost', 'rail_fence', 'clay_pots', 'totem', 'oil_derrick', 'ruin_pillar', 'cow_skull_post', 'water_tower'];
+const FLOOR_DECOR = ['crystal', 'crystal', 'stalagmite', 'mushrooms', 'mushrooms', 'glowshroom_big', 'glowshroom_big', 'explorer_tent', 'camp_lamp', 'glow_pool', 'bone_pile', 'stone_cairn', 'ammonite_fossil', 'stalagmite'];
+const CEIL_DECOR = ['stalactite', 'stalactite', 'crystal', 'lantern', 'cave_bats', 'cave_bats', 'glow_vines', 'glow_vines'];
+const VOLC_FLOOR = ['obsidian', 'magma_rock', 'vent', 'dead_tree', 'obsidian', 'magma_rock', 'sulfur_crystals', 'sulfur_crystals', 'dragon_ribs', 'fuel_barrel', 'fuel_barrel', 'hazard_sign', 'charred_stump', 'steam_pipes', 'obsidian_spikes', 'drill_rig', 'ash_pile'];
+const VOLC_CEIL = ['drip', 'drip', 'obsidian', 'ember_chains', 'ember_chains'];
+const MINE_FLOOR = ['ore_pile', 'crates', 'pickaxe', 'ore_pile', 'mine_cart', 'tnt_crate', 'tnt_crate', 'timber_frame', 'timber_frame', 'gold_nuggets', 'ore_bucket', 'danger_sign', 'mine_lamp_post', 'pickaxe_rack', 'water_barrel', 'dynamite_bundle'];
+const MINE_CEIL = ['lantern', 'lantern', 'cobweb', 'cobweb', 'bulb_string', 'bulb_string'];
+const ICE_FLOOR = ['ice_crystal', 'snowdrift', 'ice_crystal', 'snowdrift', 'ice_crystal', 'frozen_mammoth', 'snowman', 'snowman', 'igloo', 'ice_sculpture', 'penguins', 'penguins', 'sled', 'snow_pine', 'snow_pine', 'frozen_barrel', 'snow_signpost', 'hockey_goal'];
+const ICE_CEIL = ['icicles', 'icicles', 'icicles', 'ice_lamp', 'frost_stalactite', 'frost_stalactite'];
 const FLIP_HANG = new Set(['crystal', 'obsidian', 'ice_crystal']); // drawn pointing up: flip them to hang from a ceiling
-const GROUND_DECOR = ['pine', 'pine', 'pine_tall', 'tree_oak', 'bush', 'bush', 'boulder', 'flowers', 'flowers', 'flowers'];
+const GROUND_DECOR = ['pine', 'pine', 'pine_tall', 'tree_oak', 'bush', 'bush', 'boulder', 'flowers', 'flowers', 'flowers', 'windmill', 'hay_bale', 'hay_bale', 'picket_fence', 'picket_fence', 'scarecrow', 'signpost', 'birdhouse_pole', 'milk_cans', 'apple_tree', 'apple_tree', 'pumpkins', 'pumpkins', 'bunting_flags'];
+const GROUND_BIG = new Set(['pine', 'pine_tall', 'tree_oak', 'windmill', 'apple_tree', 'bunting_flags']); // not on the start grid
+const DESERT_DECOR = ['cactus', 'cactus', 'cactus_small', 'cactus_small', 'desert_rock', 'desert_rock', 'dead_bush', 'dead_bush', 'skull', 'palm', 'tumbleweed', 'tumbleweed', 'wagon_wheel', 'rusty_barrel', 'nomad_tent', 'desert_signpost', 'rail_fence', 'clay_pots', 'totem', 'oil_derrick', 'ruin_pillar', 'cow_skull_post', 'water_tower'];
+const DESERT_BIG = new Set(['cactus', 'palm', 'nomad_tent', 'oil_derrick', 'water_tower', 'totem']);
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 
 // A closed tunnel loop: the walls are offsets of the centerline.
@@ -329,7 +484,10 @@ function buildCave() {
     [3740, 880, 270], [3640, 540, 270], [3330, 330, 280], [2850, 290, 260],
     [2350, 440, 230], [1850, 360, 260], [1350, 260, 260], [850, 340, 280],
     [480, 580, 290], [360, 980, 290], [390, 1380, 280], [480, 1640, 270],
-  ], FLOOR_DECOR, CEIL_DECOR, 5);
+  ], FLOOR_DECOR, CEIL_DECOR, 5, [], [
+    // "Komín": a steep, narrow chimney up through the right lobe of rock, past the whole right-hand bend
+    { from: [3239, 1543], to: [2878, 287], tan: [130, 150], w: 170, name: 'Komín' },
+  ]);
 }
 
 // Inside a volcano: a tunnel loop whose floor sags into pits of lava, and a steep dive
@@ -342,7 +500,10 @@ function buildVolcano() {
     [3100, 380, 260], [2750, 430, 250], [2520, 600, 270], [2400, 800, 290], [2240, 890, 300],
     [2080, 800, 290], [1960, 600, 270], [1720, 430, 250], [1300, 330, 260], [900, 380, 270],
     [560, 560, 290], [380, 900, 290], [360, 1250, 280], [400, 1580, 280],
-  ], VOLC_FLOOR, VOLC_CEIL, 8, [[1450, 1920, 70, 1400], [2560, 3050, 70, 1400], [2090, 2390, 55, 1200]]);
+  ], VOLC_FLOOR, VOLC_CEIL, 8, [[1450, 1920, 70, 1400], [2560, 3050, 70, 1400], [2090, 2390, 55, 1200]], [
+    // a narrow vent shaft through the rock beside the last lava pit, up to the upper corridor
+    { from: [3262, 1710], to: [3173, 387], tan: [130, 150], w: 170, name: 'Průduch' },
+  ]);
   return t;
 }
 
@@ -354,7 +515,10 @@ function buildIce() {
     [3900, 700, 280], [3550, 520, 270], [3100, 560, 250], [2650, 470, 240], [2200, 330, 250],
     [1750, 420, 260], [1300, 560, 250], [900, 500, 270], [560, 640, 290], [380, 950, 300],
     [360, 1300, 290], [420, 1550, 280],
-  ], ICE_FLOOR, ICE_CEIL, 13);
+  ], ICE_FLOOR, ICE_CEIL, 13, [], [
+    // a narrow ice crevasse up through the right lobe
+    { from: [3757, 1623], to: [3339, 533], tan: [130, 150], w: 170, name: 'Trhlina' },
+  ]);
   // big icicles on level stretches of ceiling, away from the start grid and the respawn points
   t.icicles = [];
   const near = (i, j, d) => Math.min((i - j + t.N) % t.N, (j - i + t.N) % t.N) < d;
@@ -378,6 +542,8 @@ function buildMine() {
     [2000, -150, 270], [1500, -250, 270], [1000, -150, 270], [650, 200, 280], [700, 600, 270],
     [1100, 900, 250], [1500, 1300, 250], [1900, 1700, 250], [2300, 2000, 270], [2350, 2400, 280],
   ]);
+  // a straight shaft from the climb to the top of the upper loop, through the rock inside it
+  addShortcuts(t, [{ from: [1757, 1035], to: [1559, -249], tan: [130, 150], w: 170, name: 'Šachta' }]);
   t.col = makeCapsCollider(t);
   // decorations on the walls, except where the wall is open into the other tunnel
   const r = rng(21); t.decor = [];
@@ -393,33 +559,39 @@ function buildMine() {
     const [a, b] = t.gate(i);
     for (const [p, sgn] of [[a, 1], [b, -1]]) {
       const ny = -t.NRM[i][1] * sgn; // wall normal (into the tunnel) at this gate end
-      if (ny < -0.94 && r() < 0.08 && !otherPass(p[0], p[1], i)) t.decor.push({ x: p[0], y: p[1], img: pick(r, MINE_FLOOR), up: true });
-      else if (ny > 0.94 && r() < 0.06 && !otherPass(p[0], p[1], i)) t.decor.push({ x: p[0], y: p[1], img: pick(r, MINE_CEIL), up: false });
+      if (ny < -0.94 && r() < 0.24 && !otherPass(p[0], p[1], i)) t.decor.push({ x: p[0], y: p[1], img: pick(r, MINE_FLOOR), up: true });
+      else if (ny > 0.94 && r() < 0.12 && !otherPass(p[0], p[1], i)) t.decor.push({ x: p[0], y: p[1], img: pick(r, MINE_CEIL), up: false });
     }
   }
+  t.decor = t.decor.filter(d => !t.shortcuts.some(sc => distToPath(sc.C, d.x, d.y) < sc.w / 2 + 30));
   // warning signs on the floor before the crossing
   t.crossSigns = true;
   return t;
 }
 function makeCapsCollider(t) {
-  const CELL = 96, MARGIN = 80, C = t.C, N = t.N, B = t.BB;
+  const CELL = 96, MARGIN = 80, B = t.BB;
+  // the strokes: the closed main centerline, then every shortcut as an open one
+  const A = [], E = [];
+  for (let i = 0; i < t.N; i++) { A.push(t.C[i]); E.push(t.C[(i + 1) % t.N]); }
+  for (const sc of t.shortcuts || []) for (let k = 0; k + 1 < sc.C.length; k++) { A.push(sc.C[k]); E.push(sc.C[k + 1]); }
   const x0 = B.x0 - 300, y0 = B.y0 - 300, gw = Math.ceil((B.x1 - B.x0 + 600) / CELL), gh = Math.ceil((B.y1 - B.y0 + 600) / CELL);
   const cells = new Array(gw * gh).fill(null);
-  for (let i = 0; i < N; i++) {
-    const a = C[i], b = C[(i + 1) % N], r = Math.max(a[2], b[2]) / 2 + MARGIN;
+  for (let i = 0; i < A.length; i++) {
+    const a = A[i], b = E[i], r = Math.max(a[2], b[2]) / 2 + MARGIN;
     const cx0 = Math.floor((Math.min(a[0], b[0]) - r - x0) / CELL), cx1 = Math.floor((Math.max(a[0], b[0]) + r - x0) / CELL);
     const cy0 = Math.floor((Math.min(a[1], b[1]) - r - y0) / CELL), cy1 = Math.floor((Math.max(a[1], b[1]) + r - y0) / CELL);
     for (let gy = Math.max(0, cy0); gy <= Math.min(gh - 1, cy1); gy++)
       for (let gx = Math.max(0, cx0); gx <= Math.min(gw - 1, cx1); gx++) (cells[gy * gw + gx] ||= []).push(i);
   }
-  return { caps: true, C, N, x0, y0, gw, gh, CELL, cells };
+  return { caps: true, A, E, x0, y0, gw, gh, CELL, cells };
 }
 
 // lava: [x0, x1, depth, yMin]: lava fills the lowest part of the floor between x0 and x1 (centerline below yMin
 // or above it, whichever is the given corridor) up to depth below that lowest point
-function buildTunnel(t, ctrl, floorDecor, ceilDecor, seed, lava = []) {
+function buildTunnel(t, ctrl, floorDecor, ceilDecor, seed, lava = [], shortcuts = []) {
   t.enclosed = true;
   centerline(t, ctrl);
+  if (shortcuts.length) addShortcuts(t, shortcuts);
   t.lava = lava.map(([x0, x1, depth, ySplit]) => {
     let bottom = -Infinity;
     const lower = ySplit > 1300; // zone in the lower corridor (centerline below ySplit) or the upper one
@@ -434,7 +606,8 @@ function buildTunnel(t, ctrl, floorDecor, ceilDecor, seed, lava = []) {
   for (let i = 0; i < t.N; i++) { const [a, b] = t.gate(i); A.push(a); B.push(b); }
   t.outer = Math.abs(signedArea(A)) > Math.abs(signedArea(B)) ? A : B;
   t.inner = t.outer === A ? B : A;
-  const segs = [], r = rng(seed);
+  let segs = [];
+  const r = rng(seed);
   t.decor = [];
   for (const wall of [t.outer, t.inner]) {
     for (let i = 0; i < t.N; i++) {
@@ -445,9 +618,13 @@ function buildTunnel(t, ctrl, floorDecor, ceilDecor, seed, lava = []) {
       const cy = (t.C[i][1] + t.C[(i + 1) % t.N][1] - a[1] - b[1]) / 2;
       if (nx * cx + ny * cy < 0) { nx = -nx; ny = -ny; }
       addSeg(segs, a, b, nx, ny);
-      if (ny < -0.94 && r() < 0.075 && !inLava(a[0], a[1])) t.decor.push({ x: a[0], y: a[1], img: pick(r, floorDecor), up: true });
-      else if (ny > 0.94 && r() < 0.06) t.decor.push({ x: a[0], y: a[1], img: pick(r, ceilDecor), up: false });
+      if (ny < -0.94 && r() < 0.14 && !inLava(a[0], a[1])) t.decor.push({ x: a[0], y: a[1], img: pick(r, floorDecor), up: true });
+      else if (ny > 0.94 && r() < 0.08) t.decor.push({ x: a[0], y: a[1], img: pick(r, ceilDecor), up: false });
     }
+  }
+  if (shortcuts.length) { // cut the passages through the rock; no decor inside them
+    segs = carveShortcuts(t, segs);
+    t.decor = t.decor.filter(d => !t.shortcuts.some(sc => distToPath(sc.C, d.x, d.y) < sc.w / 2 + 30));
   }
   t.col = makeCollider(segs);
   return t;
@@ -488,9 +665,9 @@ function buildOutdoor() {
   for (const run of t.grass) for (let i = 1; i < run.length - 1; i += 2) {
     const a = run[i - 1], b = run[i + 1];
     const flat = Math.abs(b[1] - a[1]) / Math.abs(b[0] - a[0] || 1) < 0.3;
-    if (!flat || r() > 0.2) continue;
+    if (!flat || r() > 0.45) continue;
     const img = pick(r, GROUND_DECOR), x = run[i][0];
-    const big = img === 'pine' || img === 'pine_tall' || img === 'tree_oak';
+    const big = GROUND_BIG.has(img);
     if (big && Math.abs(x - 1250) < 550) continue;
     if (decor.some(d => Math.abs(d.x - x) < (big ? 70 : 40) && Math.abs(d.y - run[i][1]) < 60)) continue;
     decor.push({ x, y: run[i][1], img, up: true });
@@ -508,7 +685,74 @@ function buildOutdoor() {
   return t;
 }
 
-const TRACKS = { cave: buildCave(), outdoor: buildOutdoor(), volcano: buildVolcano(), ice: buildIce(), mine: buildMine(), test: buildTest() };
+// Desert canyon: a huge open course. No tunnel at all: the route climbs over a sandstone mesa, threads
+// a rock overhang, floats over a canyon, shoots up a cliff chimney and returns high above floating slabs.
+function buildDesert() {
+  const t = { key: 'desert', sIdx: 0, bounds: [-1000, -1200, 8400, 2900] };
+  centerline(t, [
+    [700, 1620, 480], [1250, 1610, 480], [1650, 1400, 560], [1980, 800, 580], [2450, 780, 580], [2900, 1100, 580],
+    [3200, 1350, 600], [3750, 1250, 640], [4300, 1350, 600], [4800, 1500, 560], [5200, 1400, 560],
+    [5650, 1380, 540], [6150, 1320, 560], [6600, 1200, 560], [6950, 900, 540], [7000, 450, 520],
+    [6800, 0, 560], [6300, -200, 640], [5700, -250, 640], [5100, -20, 640], [4500, 120, 640],
+    [3950, -150, 640], [3400, -100, 640], [2800, 60, 620], [2200, -120, 600], [1650, 120, 600],
+    [1150, 320, 580], [700, 600, 560], [450, 980, 540], [420, 1320, 540],
+  ]);
+  // the start line sits on the first straight, so the grid behind it stays over the sand
+  let best = Infinity;
+  t.C.forEach((p, i) => { const d = Math.hypot(p[0] - 1250, p[1] - 1610); if (d < best) { best = d; t.sIdx = i; } });
+  t.CHK = Array.from({ length: NCP }, (_, k) => (t.sIdx + Math.floor(k * t.N / NCP)) % t.N);
+
+  const dune = x => 1800 + 55 * Math.sin(x / 330) + 35 * Math.sin(x / 127 + 1);
+  const top = [[-1000, -1300], [-320, -400], [-80, 700], [10, 1450], [160, 1740]];
+  for (let x = 420; x <= 3050; x += 230) top.push([x, dune(x)]);
+  top.push([3250, 1810], [3315, 1880], [3355, 2300], [3420, 2600], [3700, 2640], [4150, 2610], [4230, 2300], [4275, 1890], [4340, 1810]);
+  for (let x = 4560; x <= 6950; x += 230) top.push([x, dune(x)]);
+  top.push([7230, 1790], [7370, 1520], [7440, 720], [7520, -400], [8000, -1300]);
+  t.top = smoothPath(top, false, 12);
+  t.ground = t.top.concat([[t.top[t.top.length - 1][0], 4200], [t.top[0][0], 4200]]);
+  // sandstone mesas and spires standing on the sand (their feet are sunk into it)
+  const mesa = (cx, topY, w, baseY = 2000, flare = 60) => smoothPath([
+    [cx - w / 2 - flare, baseY], [cx - w / 2 - 8, topY + (baseY - topY) * 0.55], [cx - w / 2 + 4, topY + 60], [cx - w / 2 + 26, topY + 6],
+    [cx + w / 2 - 26, topY + 6], [cx + w / 2 - 4, topY + 60], [cx + w / 2 + 8, topY + (baseY - topY) * 0.55], [cx + w / 2 + flare, baseY],
+  ], true, 12);
+  // a floating slab: flat top, a stalactite-like belly
+  const slab = (cx, cy, w, h) => smoothPath([
+    [cx - w / 2, cy + 4], [cx - w / 4, cy - 14], [cx + w / 4, cy - 10], [cx + w / 2, cy + 6], [cx + w * 0.34, cy + h * 0.5],
+    [cx + w * 0.15, cy + h * 0.85], [cx - w * 0.08, cy + h * 1.35], [cx - w * 0.3, cy + h * 0.8], [cx - w / 2 + 12, cy + h * 0.35],
+  ], true, 12);
+  t.mesas = [
+    mesa(2300, 1060, 440, 2000, 80),     // the mesa the route climbs over
+    mesa(2850, 1560, 300, 2000, 70),     // a low butte
+    slab(5500, 700, 900, 170),    // an overhang the low route passes under
+     slab(3700, 400, 520, 150), slab(1450, 760, 420, 130), slab(800, 1080, 360, 120),
+    slab(4700, 760, 300, 110),
+  ];
+  const segs = [];
+  addSolid(segs, t.ground);
+  for (const s of t.mesas) addSolid(segs, s);
+  const CEIL = -900; // invisible ceiling so nobody flies off into space
+  addSeg(segs, [t.top[0][0] - 400, CEIL], [t.top[t.top.length - 1][0] + 400, CEIL], 0, 1);
+  t.col = makeCollider(segs);
+  const r = rng(17), decor = [];
+  const runs = upFacing(t.top, false, -0.45);
+  for (const s of t.mesas) runs.push(...upFacing(s, true, -0.45));
+  const sx = t.C[t.sIdx][0];
+  for (const run of runs) for (let i = 1; i < run.length - 1; i += 2) {
+    const a = run[i - 1], b = run[i + 1];
+    if (Math.abs(b[1] - a[1]) / Math.abs(b[0] - a[0] || 1) >= 0.3 || r() > 0.38) continue;
+    const img = pick(r, DESERT_DECOR), x = run[i][0];
+    const big = DESERT_BIG.has(img);
+    if (big && Math.abs(x - sx) < 500) continue;
+    if (decor.some(d => Math.abs(d.x - x) < (big ? 70 : 40) && Math.abs(d.y - run[i][1]) < 60)) continue;
+    decor.push({ x, y: run[i][1], img, up: true });
+  }
+  t.decor = decor;
+  const r2 = rng(5);
+  t.clouds = Array.from({ length: 16 }, () => ({ x: -800 + r2() * 3800, y: -900 + r2() * 1100, s: 0.6 + r2() * 1.1, v: Math.floor(r2() * 3) }));
+  return t;
+}
+
+const TRACKS = { cave: buildCave(), outdoor: buildOutdoor(), volcano: buildVolcano(), ice: buildIce(), mine: buildMine(), desert: buildDesert(), test: buildTest() };
 // a respawn spot must not be over lava or under an icicle
 function hazardAt(x, y) {
   return lavaAt(x, y, 90) || (T.icicles && T.icicles.some(ic => Math.abs(ic.x - x) < 90 && y > ic.y && y - ic.y < 520));
@@ -531,18 +775,46 @@ function wallQuery(px, py) {
   const list = COL.cells[gy * COL.gw + gx];
   if (!list) return;
   const S = COL.SEG;
-  let best = Infinity, bk = -1, bcx = 0, bcy = 0;
+  let best = Infinity, bk = -1, bcx = 0, bcy = 0, bt = 0.5;
   for (let j = 0; j < list.length; j++) {
     const k = list[j], ax = S[k], ay = S[k + 1], dx = S[k + 2] - ax, dy = S[k + 3] - ay;
     let t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
     t = t < 0 ? 0 : t > 1 ? 1 : t;
     const cx = ax + dx * t, cy = ay + dy * t;
     const d2 = (px - cx) * (px - cx) + (py - cy) * (py - cy);
-    if (d2 < best) { best = d2; bk = k; bcx = cx; bcy = cy; }
+    if (d2 < best) { best = d2; bk = k; bcx = cx; bcy = cy; bt = t; }
   }
   if (bk < 0) return;
   hitNX = S[bk + 4]; hitNY = S[bk + 5];
   hitD = (px - bcx) * hitNX + (py - bcy) * hitNY;
+  if (hitD < 0 && (bt === 0 || bt === 1)) spikeQuery(list, bk, bcx, bcy, px, py);
+}
+// The nearest wall feature is the end of a segment, and by that segment's normal the point is inside the rock.
+// At a spike of rock pointing into free space (the tip of the wedge between a shortcut and the main tunnel)
+// that is wrong for a point beyond the tip: it is free if it is on the free side of the other face too.
+function spikeQuery(list, bk, vx, vy, px, py) {
+  const S = COL.SEG, far = (k) => { // the end of segment k that is farther from the vertex
+    const d0 = Math.hypot(S[k] - vx, S[k + 1] - vy), d1 = Math.hypot(S[k + 2] - vx, S[k + 3] - vy);
+    return d0 > d1 ? [S[k], S[k + 1]] : [S[k + 2], S[k + 3]];
+  };
+  const n1x = S[bk + 4], n1y = S[bk + 5], [gx, gy] = far(bk);
+  for (let j = 0; j < list.length; j++) {
+    const k = list[j];
+    if (k === bk) continue;
+    const n2x = S[k + 4], n2y = S[k + 5];
+    if (n1x * n2x + n1y * n2y > 0.95) continue; // the same face, cut into small pieces
+    // the other face must touch the vertex (the pieces near the tip are a few px long)
+    const ax = S[k], ay = S[k + 1], dx = S[k + 2] - ax, dy = S[k + 3] - ay;
+    let u = ((vx - ax) * dx + (vy - ay) * dy) / (dx * dx + dy * dy); u = u < 0 ? 0 : u > 1 ? 1 : u;
+    if (Math.hypot(ax + dx * u - vx, ay + dy * u - vy) > 6) continue;
+    const [fx, fy] = far(k);
+    if ((fx - vx) * n1x + (fy - vy) * n1y >= 0 || (gx - vx) * n2x + (gy - vy) * n2y >= 0) continue; // not a spike
+    if ((px - vx) * n2x + (py - vy) * n2y > 0) {
+      const d = Math.hypot(px - vx, py - vy) || 1;
+      hitD = d; hitNX = (px - vx) / d; hitNY = (py - vy) / d;
+      return;
+    }
+  }
 }
 
 // distance to the union of round-capped strokes (the free space): negative inside rock
@@ -551,10 +823,10 @@ function capsQuery(px, py) {
   if (gx < 0 || gy < 0 || gx >= COL.gw || gy >= COL.gh) return;
   const list = COL.cells[gy * COL.gw + gx];
   if (!list) return;
-  const C = COL.C, N = COL.N;
+  const A = COL.A, E = COL.E;
   let best = Infinity, cx = 0, cy = 0, dd = 1;
   for (let j = 0; j < list.length; j++) {
-    const a = C[list[j]], b = C[(list[j] + 1) % N];
+    const a = A[list[j]], b = E[list[j]];
     const dx = b[0] - a[0], dy = b[1] - a[1];
     let t = ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1);
     t = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -566,7 +838,10 @@ function capsQuery(px, py) {
 }
 
 // Nearest centerline point, searched around the car's last one: where the track crosses itself the
-// other pass is just as close, but far away along the track.
+// other pass is just as close, but far away along the track. Shortcuts are searched too (while the car's
+// index is near theirs) and answer with the main index at the same fraction of the way (al.map).
+let onAlt = null;                 // the shortcut the last trackIdx call found the car on (a car in the mouth is still on the main line), or null
+let flowAlt = null, flowK = 0, flowMain = 0; // the shortcut whose draft blows on the car, the nearest point of it, and the car's distance from the main line
 function trackIdx(c) {
   const C = T.C, N = T.N;
   let best = Infinity, bi = c.cIdx;
@@ -574,6 +849,20 @@ function trackIdx(c) {
     const i = (c.cIdx + k + N) % N, dx = C[i][0] - c.x, dy = C[i][1] - c.y, d = dx * dx + dy * dy;
     if (d < best) { best = d; bi = i; }
   }
+  const mainBest = best, mainHalf = C[bi][2] / 2;
+  onAlt = null; flowAlt = null;
+  let altBest = Infinity;
+  for (const al of T.alts) {
+    if (c.cIdx < al.a - 50 || c.cIdx > al.b + 50) continue;
+    for (let k = 0; k < al.n; k++) {
+      const dx = al.C[k][0] - c.x, dy = al.C[k][1] - c.y, d = dx * dx + dy * dy;
+      if (d < altBest) { altBest = d; flowAlt = al; flowK = k; }
+      if (d < best) { best = d; bi = al.map[k]; onAlt = al; }
+    }
+  }
+  if (onAlt && Math.sqrt(mainBest) < mainHalf + 15) onAlt = null; // still inside the main tunnel (at the mouth)
+  flowMain = Math.sqrt(mainBest);
+  if (flowAlt && (altBest > (flowAlt.w / 2 + 15) ** 2 || altBest > mainBest * 0.6)) flowAlt = null; // the draft blows inside the passage only, where it is the nearer route
   return best > 400 * 400 ? nearestCenter(c.x, c.y) : bi;
 }
 function nearestCenter(x, y) {
@@ -582,6 +871,10 @@ function nearestCenter(x, y) {
   for (let i = 0; i < C.length; i++) {
     const dx = C[i][0] - x, dy = C[i][1] - y, d = dx * dx + dy * dy;
     if (d < best) { best = d; bi = i; }
+  }
+  for (const al of T.alts || []) for (let k = 0; k < al.n; k++) {
+    const dx = al.C[k][0] - x, dy = al.C[k][1] - y, d = dx * dx + dy * dy;
+    if (d < best) { best = d; bi = al.map[k]; }
   }
   return bi;
 }
@@ -623,6 +916,9 @@ let trackKey = 'cave';
 let cars = [], player = null, standings = [], finishOrder = [];
 let raceSteps = 0, countT = 0;
 let rec = [], ghostOn = true, invert = false;
+let reverse = false;             // drive the track backwards (not in the pilot test)
+// records and ghosts are kept separately for each direction
+const recKey = (k = trackKey) => k + (reverse && k !== 'test' ? '~' : '');
 // best laps and time-trial ghosts are kept in the browser between visits
 const SAVE_KEY = 'raketoauta-v1';
 const save = { ghosts: {}, best: {} };
@@ -631,9 +927,9 @@ const ghosts = save.ghosts;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage full or blocked */ } }
 let message = '', messageT = 0, cpFlashT = 0, resultsT = 0, lastCount = 0;
 // championship: three races in a row, points by finishing place
-const CUP_TRACKS = ['cave', 'outdoor', 'volcano', 'ice', 'mine'];
+const CUP_TRACKS = ['cave', 'outdoor', 'volcano', 'ice', 'mine', 'desert'];
 const CUP_POINTS = [10, 6, 4, 2, 1];
-const TRACK_NAMES = { cave: 'Jeskyně', outdoor: 'Létající ostrov', volcano: 'Sopka', ice: 'Ledová jeskyně', mine: 'Důl', test: 'Zkušební hangár' };
+const TRACK_NAMES = { cave: 'Jeskyně', outdoor: 'Létající ostrov', volcano: 'Sopka', ice: 'Ledová jeskyně', mine: 'Důl', desert: 'Pouštní kaňon', test: 'Zkušební hangár' };
 let cupMode = false, cup = null; // cup: { round, pts: { name: points } }
 
 function say(text, t = 2) { message = text; messageT = t; }
@@ -649,12 +945,15 @@ function spawnAt(c, i) {
 }
 function respawn(c) {
   c.char = 0; c.burnT = 0; // a fresh car
+  if (c.altPlan) for (const id in c.altPlan) c.altPlan[id].want = false; // a driver who came to grief in a shortcut gives it up for this lap
+  c.alt = null; c.flowAlt = null; c.flow = 0;
   if (T.test && test) return testRespawn(c);
   spawnAt(c, c.lap === 0 ? (T.sIdx - 10 + T.N) % T.N : (T.CHK[c.lastCp] + 4) % T.N);
 }
 
 function setupRace() {
   T = TRACKS[trackKey]; COL = T.col;
+  orientTrack(T, reverse);
   if (T.test) cakeLayout(T);
   prerender(T);
   player = makeCar('Ty', '#ff4d3a', null);
@@ -665,7 +964,8 @@ function setupRace() {
   cars.forEach((c, k) => spawnAt(c, (T.sIdx - 7 - 8 * k + T.N) % T.N));
   finishOrder = []; standings = cars.slice();
   raceSteps = 0; rec = [];
-  particles.length = 0; booms.length = 0; vortices.length = 0; trails.length = 0; trailPts = 0;
+  particles.length = 0; booms.length = 0; vortices.length = 0; trails.length = 0; trailPts = 0; hazeTiles.clear();
+  qs.skip = 30; qs.t = qs.n = 0;
   T.scorch = null;
   for (const ic of T.icicles || []) { ic.st = 0; ic.t = 0; }
   setupProps();
@@ -673,6 +973,7 @@ function setupRace() {
   if (T.test) setupTest();
   countT = mode === 'race' ? 3 : 1.2; lastCount = 0;
   state = 'countdown';
+  if (reverse && !T.test) say('Opačný směr', 2.5);
   document.getElementById('results').hidden = true;
   updateCamera(0, true);
 }
@@ -781,14 +1082,52 @@ for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, ()
 
 // ============================================================ particles
 const particles = [];
-// Effects scale: drops to half when frames run slow for a while (tablets), back up when there is headroom.
-let FX = 1, frameMs = 16.7;
-function adaptFx(dt) {
-  frameMs += (dt * 1000 - frameMs) * 0.02;
-  if (FX === 1 && frameMs > 24) FX = 0.5;
-  else if (FX < 1 && frameMs < 15) FX = 1;
+// Automatic effects quality. When frames come too slowly, the effects are cut back one level at a time, the
+// costliest and least missed first; with frames to spare it steps back up. A step up that soon proves too much
+// is undone, and the next try from that level waits twice as long. Only visuals change, never the physics.
+// fx scales particle counts (cap and emission) and the smoke-line length; vort caps the visual air vortices.
+const QUALITY = [
+  { fx: 1, shimmer: 1, wisps: 1, motes: 1, haze: 1, vort: 64 },    // everything
+  { fx: 0.75, shimmer: 0, wisps: 1, motes: 1, haze: 1, vort: 64 }, // no heat shimmer, fewer particles
+  { fx: 0.5, shimmer: 0, wisps: 0, motes: 1, haze: 1, vort: 40 },  // no air streaks, half the particles
+  { fx: 0.35, shimmer: 0, wisps: 0, motes: 0, haze: 1, vort: 24 }, // no drifting dust in the caves
+  { fx: 0.25, shimmer: 0, wisps: 0, motes: 0, haze: 0, vort: 16 }, // no lingering smoke lines
+];
+const Q_SLOW = 21, Q_GOOD = 17.6;  // ms per frame averaged over a second: under ~48 fps is slow, a steady 57+ is good
+const Q_KEY = 'raketoauta-quality';
+let qLevel = 0, Q = QUALITY[0], FX = 1;
+const qs = { t: 0, n: 0, slow: 0, good: 0, clock: 0, upAt: -1e9, skip: 30, fps: 0, wait: QUALITY.map(() => 5) };
+try { const s = JSON.parse(localStorage.getItem(Q_KEY)); // start where the last session ended
+  if (s && s.level >= 0 && s.level < QUALITY.length) { qLevel = s.level | 0; Q = QUALITY[qLevel]; FX = Q.fx; }
+  if (s && Array.isArray(s.wait) && s.wait.length === QUALITY.length) qs.wait = s.wait.map(w => Math.min(120, Math.max(5, +w || 5)));
+} catch (e) { /* no storage */ }
+showQuality();
+function setQuality(l) {
+  qLevel = l; Q = QUALITY[l]; FX = Q.fx; showQuality();
+  try { localStorage.setItem(Q_KEY, JSON.stringify({ level: l, wait: qs.wait })); } catch (e) { /* no storage */ }
 }
-function addParticle(o) { if (particles.length < 3000 * FX) particles.push(o); }
+function showQuality() { // in the tuning panel (T)
+  const el = document.getElementById('qInfo');
+  if (el) el.textContent = (qLevel ? `úroveň ${qLevel}/${QUALITY.length - 1}` : 'plné') + (qs.fps ? ` · ${Math.round(qs.fps)} fps` : '');
+}
+function adaptFx(dt) { // every running frame
+  if (qs.skip > 0) { qs.skip--; return; } // the first frames of a race build caches and stutter anyway
+  qs.clock += dt; qs.t += Math.min(dt * 1000, 50); qs.n++;
+  if (qs.t < 1000) return;
+  const ms = qs.t / qs.n; qs.t = qs.n = 0; qs.fps = 1000 / ms;
+  showQuality();
+  const sinceUp = qs.clock - qs.upAt;
+  if (qLevel < QUALITY.length - 1 && (ms > Q_SLOW && (++qs.slow >= 2 || ms > 30) || sinceUp < 4.5 && ms > Q_GOOD + 1)) {
+    // too slow (for two seconds, or badly at once), or the last step up did not hold: one level down
+    if (sinceUp < 8) qs.wait[qLevel + 1] = Math.min(120, qs.wait[qLevel + 1] * 2);
+    qs.upAt = -1e9; qs.slow = qs.good = 0;
+    setQuality(qLevel + 1);
+  } else if (ms < Q_GOOD) {
+    qs.slow = 0;
+    if (qLevel > 0 && ++qs.good >= qs.wait[qLevel]) { qs.good = 0; qs.upAt = qs.clock; setQuality(qLevel - 1); }
+  } else { qs.slow = ms > Q_SLOW ? qs.slow : 0; qs.good = 0; }
+}
+function addParticle(o) { if (particles.length < 3000 * FX && (Q.wisps || o.kind !== 'wisp')) particles.push(o); }
 function sparks(x, y, nx, ny, n, speed) {
   for (let i = 0; i < n; i++) {
     const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * 2.2, s = speed * (0.3 + Math.random());
@@ -826,14 +1165,14 @@ const JET_REACH = 240; // how far an exhaust jet stirs the ground
 // dust colours per track: light, mid, dark
 const DUST_PAL = {
   cave: ['#a8968a', '#7d6c60', '#54473f'], outdoor: ['#d8bb88', '#b0905e', '#7e6240'],
-  volcano: ['#7a6a66', '#544846', '#332a2a'], ice: ['#ffffff', '#dceaff', '#a9c4e6'], mine: ['#c9a46a', '#957248', '#614a30'],
+  volcano: ['#7a6a66', '#544846', '#332a2a'], ice: ['#ffffff', '#dceaff', '#a9c4e6'], mine: ['#c9a46a', '#957248', '#614a30'], desert: ['#f0d09a', '#d2a468', '#a67a44'],
 };
 const FIRE_PAL = [['#fff3b0', '#ffb347', '#e0601c'], ['#ffb347', '#e0601c', '#9a2a10'], ['#d0501c', '#8a2a12', '#4a1a10']];
 const SMOKE_PAL = { cave: ['#b4aab8', '#8c8492', '#5e5866'], light: ['#ffffff', '#e2e4ec', '#b6bac8'],
-  hot: ['#ffd8a0', '#c8a088', '#8a7070'], steam: ['#ffffff', '#f0f4ff', '#c8d4ea'] };
+  soot: ['#6a6068', '#403a42', '#26222a'], hot: ['#ffd8a0', '#c8a088', '#8a7070'], steam: ['#ffffff', '#f0f4ff', '#c8d4ea'] };
 
 function addVortex(x, y, vx, vy, g, rc, life) {
-  if (vortices.length >= 64) { // replace the weakest
+  while (vortices.length >= Q.vort) { // replace the weakest
     let k = 0, w = Infinity;
     for (let i = 0; i < vortices.length; i++) { const s = Math.abs(vortices[i].g) * vortices[i].life / vortices[i].max; if (s < w) { w = s; k = i; } }
     vortices[k] = vortices[vortices.length - 1]; vortices.pop();
@@ -890,6 +1229,21 @@ function rayWall(x, y, dx, dy, maxL) {
   return -1;
 }
 
+// Worn engines (every overheat adds `wear`): the nozzles leak dark smoke even at rest, and a thrusting engine
+// throws sparks and thicker smoke, both more the worse the wear. Purely visual.
+function wornEngineFx(c, dt) {
+  const w = c.wear, ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed), cs = Math.cos(c.a), sn = Math.sin(c.a);
+  const smokeRate = (c.thrusting ? 2.5 + 6 * w : 1 + 4 * w) * FX, sparkRate = c.thrusting ? (0.6 + 5 * w) * FX : 0;
+  for (const [px0, py] of PODS) {
+    const lx = px0 * c.face, wx = c.x + lx * cs - py * sn, wy = c.y + lx * sn + py * cs;
+    if (Math.random() < dt * smokeRate) {
+      const up = c.thrusting ? 0 : 1; // at rest it drifts upward, in flight it trails behind the nozzle
+      addParticle({ x: wx + ex * 12 * (1 - up), y: wy + ey * 12 * (1 - up), vx: c.vx * 0.5 + ex * 60 * (1 - up) + (Math.random() - 0.5) * 24,
+        vy: c.vy * 0.5 + ey * 60 * (1 - up) - 35 * up, life: 0.7 + Math.random() * 0.6, max: 1.3, size: 5 + Math.random() * 4 + 4 * w, kind: 'smoke', pal: 'soot' });
+    }
+    if (Math.random() < dt * sparkRate) sparks(wx + ex * 14, wy + ey * 14, ex, ey, 1 + (Math.random() < w), 120 + 160 * w);
+  }
+}
 // Every frame: rebuild the jets from the cars near the camera, kick up dust and shed vortices.
 function updateAir(dt) {
   jets = []; wallJets = [];
@@ -913,6 +1267,7 @@ function updateAir(dt) {
         if (c === player) shake = Math.max(shake, 4);
       }
     }
+    if (c.alive && c.wear > 0 && !T.test && nearCam(c.x, c.y, 300)) wornEngineFx(c, dt);
     c.groundI = 0;
     updateFlame(c, dt);
     if (!c.alive || !c.thrusting) { c.trailGap = (c.trailGap || 0) + dt; if (c.trailGap > 0.3 || !c.alive) c.trail = null; continue; }
@@ -1048,7 +1403,7 @@ function flameOut(c) {
 
 // ---- long-lived haze
 const WIND = 18; // a light breeze outside, px/s
-const HAZE_COL = { cave: '#a49cae', outdoor: '#ffffff', volcano: '#7e706e', ice: '#eef4ff', mine: '#b0a090' };
+const HAZE_COL = { cave: '#a49cae', outdoor: '#ffffff', volcano: '#7e706e', ice: '#eef4ff', mine: '#b0a090', desert: '#f4dcb0' };
 // Soft round haze: ordered (Bayer) dithering of a radial falloff, one colour. The dither pattern must stay
 // fixed to the world, not to the puff, or it crawls when the camera moves: so there is a variant for each
 // of the 4×4 pattern phases (px, py), cached per colour, radius and phase.
@@ -1076,7 +1431,7 @@ function hazeSprite(col, r, px0, py0) {
 // A short pause in thrust (< 0.3 s) is bridged, so the line shows where the car flew; a respawn or a long
 // coast starts a new line.
 const trails = [];
-let trailClock = 0, trailPts = 0;
+let trailClock = 0, trailPts = 0, trailSeq = 0;
 const TRAIL_STEP = 7, TRAIL_LIFE = 20;
 function addTrailPoint(c) {
   const cs = Math.cos(c.a), sn = Math.sin(c.a);
@@ -1086,14 +1441,13 @@ function addTrailPoint(c) {
     let tr = c.trail[k];
     const last = tr && tr.pts[tr.pts.length - 1];
     if (last && Math.hypot(x - last.x, y - last.y) > 200) tr = c.trail[k] = null; // teleported
-    if (!tr) { tr = c.trail[k] = { pts: [] }; trails.push(tr); }
-    else if (Math.hypot(x - last.x, y - last.y) < TRAIL_STEP) return;
-    if (trailPts >= 8000 * FX) { // too many: the oldest line gives way
-      const o = trails[0];
-      if (o.pts.length) { o.pts.shift(); trailPts--; }
-      if (!o.pts.length && o !== tr) trails.shift();
+    if (!tr) { tr = c.trail[k] = { pts: [], done: 1 }; trails.push(tr); }
+    else if (last && Math.hypot(x - last.x, y - last.y) < TRAIL_STEP) return; // (the cap may have taken all its points)
+    if (trailPts >= 8000 * FX) { // too many: the oldest point gives way (updateHaze drops lines left empty,
+      const o = trails.find(o => o.pts.length); // but not one a car is still drawing)
+      if (o) { o.pts.shift(); trailPts--; o.done = Math.max(1, o.done - 1); }
     }
-    tr.pts.push({ x: x + (Math.random() - 0.5) * 2, y: y + (Math.random() - 0.5) * 2, t: trailClock, w: 0.8 + Math.random() * 0.4 });
+    tr.pts.push({ x: x + (Math.random() - 0.5) * 2, y: y + (Math.random() - 0.5) * 2, t: trailClock, w: 0.8 + Math.random() * 0.4, id: trailSeq++ });
     trailPts++;
   });
 }
@@ -1103,29 +1457,97 @@ function updateHaze(dt) {
     const tr = trails[i], p = tr.pts;
     let n = 0;
     while (n < p.length && trailClock - p[n].t > TRAIL_LIFE) n++;
-    if (n) { p.splice(0, n); trailPts -= n; }
+    if (n) { p.splice(0, n); trailPts -= n; tr.done = Math.max(1, tr.done - n); }
   }
   for (let i = trails.length - 1; i >= 0; i--) if (!trails[i].pts.length && !cars.some(c => c.trail && c.trail.includes(trails[i]))) trails.splice(i, 1);
 }
-function drawHaze(ox, oy) {
-  const col = HAZE_COL[T.key] || HAZE_COL.cave, base = T.enclosed ? 0.3 : 0.34;
+// Stamping every line each frame meant thousands of small draws, so the smoke is cached. Each line segment
+// (pts[i-1] -> pts[i]) is stamped live while it is fresh (it is still fading in), then once into world-fixed
+// tiles of the buffer (tr.done = first segment not in the tiles yet). A visible tile is redrawn from the lines
+// every HAZE_REDRAW s so its smoke keeps ageing; a tile whose smoke has all expired is dropped. One colour
+// stamped with alpha composites the same in any order, so the cached look matches stamping every frame.
+// The smoke disperses as it ages: the line widens like diffusion (radius ~ square root of its age, HAZE_SPREAD)
+// and thins as it widens (HAZE_THIN), then dies away. To keep the cost flat, wider stamps are spaced further
+// apart (about 0.8 r; a segment may be skipped, chosen by the point's id so it stays put between redraws) and
+// each stamp's alpha makes up for the overlap, so the line keeps its density whatever the spacing.
+const HAZE_TILE = 128, HAZE_FRESH = 0.25, HAZE_REDRAW = 0.75, HAZE_SPREAD = 7, HAZE_THIN = 0.7, HAZE_PAD = 13;
+const hazeTiles = new Map();
+function hazeStamp(g, a, b, ox, oy, col, base) { // one segment onto context g; ox, oy as in render
+  const ax = a.x / S + ox, ay = a.y / S + oy, bx2 = b.x / S + ox, by2 = b.y / S + oy;
+  const age = (trailClock - b.t) / TRAIL_LIFE, r = Math.max(2, Math.round((1.6 + HAZE_SPREAD * Math.sqrt(age)) * b.w));
+  const len = Math.hypot(bx2 - ax, by2 - ay), sp = Math.max(2, 0.8 * r);
+  let n = r <= 2 ? Math.max(1, Math.ceil(len / 2)) : Math.max(1, Math.round(len / sp)), s = len / n;
+  if (r > 2 && len < sp * 0.67) { const m = len < sp * 0.35 ? 4 : 2; if (b.id % m) return; s = len * m; }
+  // per-stamp alpha: the young line's (spacing ~1.75 px, r 2), scaled for this spacing and thinned as it widens
+  const thin = r <= 2 ? 1 : Math.min(2.5, s / 1.75) * Math.pow(2 / r, 1 + HAZE_THIN);
+  const fade = Math.min(1, (trailClock - b.t) * 3 + 0.3) * Math.pow(1 - age, 0.6);
+  g.globalAlpha = Math.min(1, base * fade * thin);
+  for (let k = 0; k < n; k++) {
+    const x = ax + (bx2 - ax) * k / n, y = ay + (by2 - ay) * k / n;
+    // whole buffer pixels, with the pattern phase taken from the world position of the sprite's corner
+    const sx = Math.round(x - r), sy = Math.round(y - r);
+    g.drawImage(hazeSprite(col, r, (sx - ox) & 3, (sy - oy) & 3), sx, sy);
+  }
+}
+function segTiles(a, b, f) { // calls f(kx, ky) for each tile the segment's stamps may touch
+  const x0 = Math.floor((Math.min(a.x, b.x) / S - HAZE_PAD) / HAZE_TILE), x1 = Math.floor((Math.max(a.x, b.x) / S + HAZE_PAD) / HAZE_TILE);
+  const y0 = Math.floor((Math.min(a.y, b.y) / S - HAZE_PAD) / HAZE_TILE), y1 = Math.floor((Math.max(a.y, b.y) / S + HAZE_PAD) / HAZE_TILE);
+  for (let ky = y0; ky <= y1; ky++) for (let kx = x0; kx <= x1; kx++) f(kx, ky);
+}
+function redrawHazeTile(tl, col, base) {
+  tl.g.globalAlpha = 1; tl.g.clearRect(0, 0, HAZE_TILE, HAZE_TILE);
+  const X0 = tl.kx * HAZE_TILE - HAZE_PAD, Y0 = tl.ky * HAZE_TILE - HAZE_PAD, X1 = X0 + HAZE_TILE + 2 * HAZE_PAD, Y1 = Y0 + HAZE_TILE + 2 * HAZE_PAD;
+  let last = -1;
   for (const tr of trails) {
     const p = tr.pts;
-    for (let i = 1; i < p.length; i++) {
+    for (let i = 1; i < tr.done && i < p.length; i++) {
       const a = p[i - 1], b = p[i];
-      const ax = a.x / S + ox, ay = a.y / S + oy, bx2 = b.x / S + ox, by2 = b.y / S + oy;
-      if (!onBuf((ax + bx2) / 2, (ay + by2) / 2, 24)) continue;
-      // the smoke thins out and the line widens a little as it ages
-      const age = (trailClock - b.t) / TRAIL_LIFE, r = Math.max(2, Math.round((1.6 + 2 * Math.sqrt(age)) * b.w));
-      const fade = Math.min(1, (trailClock - b.t) * 3 + 0.3) * Math.pow(1 - age, 0.9);
-      bx.globalAlpha = base * fade;
-      const len = Math.hypot(bx2 - ax, by2 - ay), n = Math.max(1, Math.ceil(len / 2));
-      for (let k = 0; k < n; k++) {
-        const x = ax + (bx2 - ax) * k / n, y = ay + (by2 - ay) * k / n;
-        // whole buffer pixels, with the pattern phase taken from the world position of the sprite's corner
-        const sx = Math.round(x - r), sy = Math.round(y - r);
-        bx.drawImage(hazeSprite(col, r, (sx - ox) & 3, (sy - oy) & 3), sx, sy);
-      }
+      if (Math.max(a.x, b.x) / S < X0 || Math.min(a.x, b.x) / S > X1 || Math.max(a.y, b.y) / S < Y0 || Math.min(a.y, b.y) / S > Y1) continue;
+      hazeStamp(tl.g, a, b, -tl.kx * HAZE_TILE, -tl.ky * HAZE_TILE, col, base);
+      last = Math.max(last, b.t);
+    }
+  }
+  tl.t = trailClock; tl.last = last;
+}
+function drawHaze(ox, oy) {
+  const col = HAZE_COL[T.key] || HAZE_COL.cave, base = T.enclosed ? 0.3 : 0.34, Z = HAZE_TILE;
+  // segments old enough go into their tiles
+  for (const tr of trails) {
+    const p = tr.pts;
+    while (tr.done < p.length && trailClock - p[tr.done].t >= HAZE_FRESH) {
+      const a = p[tr.done - 1], b = p[tr.done++];
+      segTiles(a, b, (kx, ky) => {
+        const key = kx + ',' + ky;
+        let tl = hazeTiles.get(key);
+        if (!tl) { tl = { cv: canvasOf(Z, Z), kx, ky, t: trailClock, last: -1 }; tl.g = tl.cv.getContext('2d'); hazeTiles.set(key, tl); }
+        hazeStamp(tl.g, a, b, -kx * Z, -ky * Z, col, base);
+        tl.last = Math.max(tl.last, b.t);
+      });
+    }
+  }
+  // draw the visible tiles; the two that went longest without a redraw are redrawn first
+  let s1 = null, s2 = null;
+  for (const [key, tl] of hazeTiles) {
+    if (trailClock - tl.last > TRAIL_LIFE) { hazeTiles.delete(key); continue; } // all its smoke is gone
+    const x = tl.kx * Z + ox, y = tl.ky * Z + oy;
+    if (x <= -Z || y <= -Z || x >= BW || y >= BH) continue;
+    tl.x = x; tl.y = y;
+    if (trailClock - tl.t > HAZE_REDRAW) {
+      if (!s1 || tl.t < s1.t) { s2 = s1; s1 = tl; } else if (!s2 || tl.t < s2.t) s2 = tl;
+    }
+  }
+  for (const tl of [s1, s2]) if (tl) redrawHazeTile(tl, col, base);
+  for (const tl of hazeTiles.values()) {
+    if (tl.x === undefined) continue;
+    bx.drawImage(tl.cv, tl.x, tl.y);
+    tl.x = undefined;
+  }
+  // the fresh ends of the lines, live
+  for (const tr of trails) {
+    const p = tr.pts;
+    for (let i = tr.done; i < p.length; i++) {
+      const a = p[i - 1], b = p[i];
+      if (onBuf((a.x + b.x) / 2 / S + ox, (a.y + b.y) / 2 / S + oy, 24)) hazeStamp(bx, a, b, ox, oy, col, base);
     }
   }
   bx.globalAlpha = 1;
@@ -1173,8 +1595,10 @@ const CHAR_PROF = { // r: how readily it chars, max: how black it gets, fl: smal
 };
 const NO_CHAR = { r: 0, max: 0, fl: 0 };
 // sprites painted into the terrain (stalagmites, trees...): what they are made of; anything not listed is rock
-const STATIC_MAT = { pine: 'soft', pine_tall: 'soft', tree_oak: 'soft', bush: 'soft', flowers: 'soft', dead_tree: 'soft', roots: 'soft', cobweb: 'soft',
+const STATIC_MAT = { pine: 'soft', pine_tall: 'soft', tree_oak: 'soft', bush: 'soft', flowers: 'soft', dead_tree: 'soft', roots: 'soft', cobweb: 'soft', cactus: 'soft', cactus_small: 'soft', palm: 'soft',
   sign: 'wood', sign_cross: 'wood', pickaxe: 'metal', vent: 'metal', beacon: 'metal', flag: 'soft', lantern: 'metal', floodlight: 'metal', ice_lamp: 'glass',
+  glow_pool: 'glass', windmill: 'wood', apple_tree: 'soft', steam_pipes: 'metal', drill_rig: 'metal', snow_pine: 'glass', igloo: 'glass', frost_stalactite: 'glass',
+  timber_frame: 'wood', totem: 'wood', oil_derrick: 'wood', water_tower: 'wood',
   crystal: 'glass', ice_crystal: 'glass', icicles: 'glass', icicle_big: 'glass', snowdrift: 'glass', frozen_mammoth: 'glass', drip: 'glass' };
 const charProf = p => CHAR_PROF[p.def.mat || p.def.snd] || NO_CHAR;
 function ember(x, y, vx, vy) { addParticle({ x, y, vx, vy, life: 0.7 + Math.random() * 1.8, max: 2.5, size: 1 + (Math.random() < 0.4), kind: 'ember' }); }
@@ -1405,7 +1829,7 @@ function physStep(c, dt, racing) {
     if (!c.overheated) {
       c.overheats++;
       if (!T.test) c.wear = Math.min(1, c.wear + WEAR_PER_OVERHEAT);
-      if (c === player) { say(T.test ? 'PŘEHŘÁTO!' : 'PŘEHŘÁTO! MOTORY POŠKOZENY', 1.6); SND.alarm(); }
+      if (c === player) { say('PŘEHŘÁTO!', 1.6); SND.alarm(); }
     }
     c.overheated = true;
   }
@@ -1414,6 +1838,12 @@ function physStep(c, dt, racing) {
 
   let ax = 0, ay = P.gravity - LAVA_LIFT * hot;
   if (fire) { ax += Math.cos(c.thrustDir) * P.thrust; ay += Math.sin(c.thrustDir) * P.thrust; }
+  if (c.flow > 0) { // the draft in a shortcut
+    const [tx, ty] = c.flowAlt.TAN[c.altK], vt = c.vx * tx + c.vy * ty, vn = c.vy * tx - c.vx * ty; // along, sideways (normal = (-ty, tx))
+    const q = c.flowAlt.C[c.altK], off = (c.y - q[1]) * tx - (c.x - q[0]) * ty; // distance from the middle of the passage
+    const at = FLOW_K * (FLOW_V - vt) * c.flow, an = (-FLOW_KN * vn - FLOW_KC * off) * c.flow;
+    ax += at * tx - an * ty; ay += at * ty + an * tx;
+  }
   c.vx += ax * dt; c.vy += ay * dt;
   const dragK = Math.exp(-P.drag * dt);
   c.vx *= dragK; c.vy *= dragK;
@@ -1529,15 +1959,80 @@ const PROPS = {
   ore_pile:   { m: 0.4,  mu: 0.9,  e: 0.05, mat: 'rock' },
   boulder:    { m: 1.0,  mu: 0.9,  e: 0.08, mat: 'rock', round: true },
   magma_rock: { m: 0.85, mu: 0.9,  e: 0.08, mat: 'rock', round: true },
+  desert_rock: { m: 0.9, mu: 0.9,  e: 0.08, mat: 'rock', round: true },
+  dead_bush:  { m: 0.03, mu: 0.3,  e: 0.45, mat: 'soft', round: true },
+  skull:      { m: 0.08, mu: 0.6,  e: 0.2,  mat: 'rock' },
+  hay_bale:   { m: 0.22, mu: 0.85, e: 0.2,  mat: 'soft', round: true },
+  milk_cans:  { m: 0.2,  mu: 0.5,  e: 0.3,  mat: 'metal' },
+  sled:       { m: 0.2,  mu: 0.06, e: 0.2,  mat: 'wood' },
+  frozen_barrel: { m: 0.3, mu: 0.08, e: 0.2, mat: 'metal' },
+  ore_bucket: { m: 0.18, mu: 0.5,  e: 0.3,  mat: 'metal' },
+  tumbleweed: { m: 0.02, mu: 0.3,  e: 0.6,  mat: 'soft', round: true },
+  wagon_wheel: { m: 0.12, mu: 0.5, e: 0.3,  mat: 'wood', round: true },
+  rusty_barrel: { m: 0.3, mu: 0.45, e: 0.25, mat: 'metal' },
 };
 // rooted in the rock: they don't budge, but a car ploughing through shatters them (they grow back)
 const BREAKS = {
   crystal:     { pals: [['#44e1f3', '#279cbc', '#279cbc'], ['#c890ff', '#9843df', '#9843df']], ice: false, snd: 'glass' },
   ice_crystal: { pals: [['#d3f8fb', '#8fdef2', '#8fdef2'], ['#8fdef2', '#3ea9c4', '#3ea9c4']], ice: true, snd: 'glass' },
   mushrooms:   { pals: [['#36e1f0', '#21b0cf', '#21b0cf'], ['#ff7ae0', '#e945c8', '#e945c8']], ice: false, snd: 'soft' },
+  glowshroom_big: { pals: [['#7af8ff', '#36e1f0', '#21b0cf'], ['#c8fff4', '#7ae0c0', '#3a8a80']], ice: false, snd: 'soft' },
+  sulfur_crystals: { pals: [['#fff070', '#f0d020', '#b09010'], ['#ffd040', '#c09018', '#705010']], ice: false, snd: 'glass' },
+  obsidian_spikes: { pals: [['#6a5a78', '#2a2434', '#14101c'], ['#ff6a3a', '#c02a10', '#5a1008']], ice: false, snd: 'glass' },
+  ice_sculpture: { pals: [['#d3f8fb', '#8fdef2', '#8fdef2'], ['#ffffff', '#c8ecf8', '#8fdef2']], ice: true, snd: 'glass' },
+  gold_nuggets: { pals: [['#fff0a0', '#ffc020', '#c08010'], ['#ffd040', '#d09018', '#805008']], ice: false, snd: 'glass' },
+  ruin_pillar: { pals: [['#e8c88a', '#c9a46a', '#8a6a42'], ['#d9b078', '#a07c44', '#6a4c28']], ice: false, snd: 'soft' },
 };
 const BREAK_SPEED = 160, REGROW = 20;
-const SWING = { lantern: { k: 0 }, ice_lamp: { k: 0 }, floodlight: { k: 40 } }; // k: a stiff mount springs back
+// One-time objects, rooted like BREAKS but gone for the rest of the race (they stand again in the next one): a car
+// ploughing into them destroys them. snd: the sound of it; mat: what they are made of (for soot); boom: explodes
+// (and sets off the other explosives and shoves the loose props around); scare: no collision needed, a car
+// passing close frightens it away (bats, penguins); hang: hangs from the ceiling; speed: the speed it takes.
+const PAL = {
+  wood: [['#d9a066', '#b07a44', '#8a5a2c'], ['#c08850', '#8a5a2c', '#6b4423']], white_wood: [['#f4f0e6', '#cfc8b8', '#9a927c'], ['#d9a066', '#b07a44', '#8a5a2c']],
+  cloth_o: [['#ff9a3c', '#e0701c', '#a84a10'], ['#f2d7a0', '#c9a46a', '#8a6a42']], cloth_r: [['#e04848', '#a02424', '#701818'], ['#f2e6d0', '#c9b99a', '#8a7a60'], ['#5aa0e0', '#3a70b0', '#204c80']],
+  straw: [['#f0d060', '#d0a840', '#a07c28'], ['#c08850', '#8a5a2c', '#6b4423']], bone: [['#f0e8d8', '#cbbf9f', '#9a8e72']],
+  stone: [['#9a8f86', '#6f665f', '#4a4440']], ash: [['#b0b0b0', '#7a7a7a', '#4a4a4a']], coal: [['#4a4040', '#2a2424', '#14100f'], ['#ff9a3c', '#c0501c', '#5a2010']],
+  clay: [['#d97a4a', '#b05a30', '#7a3c20']], snow: [['#ffffff', '#dcecf8', '#a8c8e8']], metal: [['#c9ced8', '#8a94a6', '#5a6070']],
+  pumpkin: [['#ff9a2a', '#e06a10', '#a04008'], ['#5ab04a', '#3a8030', '#245a20']], bat: [['#4a3a40', '#2a1e24', '#14100f']],
+  penguin: [['#2a2e3a', '#14161e', '#0a0a10'], ['#f4f4f4', '#cfd4dc', '#9aa4b4'], ['#ff9a2a', '#e06a10', '#a04008']],
+  water: [['#d8f0ff', '#8fcfff', '#4a98e0']], boom: [['#ffd35a', '#ff8a2a', '#c03010'], ['#4a4040', '#2a2424', '#14100f'], ['#d9a066', '#b07a44', '#8a5a2c']],
+  red_metal: [['#e04848', '#a02424', '#701818'], ['#c9ced8', '#8a94a6', '#5a6070']] };
+const SMASH = {
+  explorer_tent:   { pals: PAL.cloth_o, snd: 'soft', mat: 'soft' },
+  camp_lamp:       { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  stone_cairn:     { pals: PAL.stone, snd: 'rock', mat: 'rock' },
+  cave_bats:       { pals: PAL.bat, snd: 'none', mat: 'soft', scare: true, hang: true },
+  picket_fence:    { pals: PAL.white_wood, snd: 'wood', mat: 'wood' },
+  scarecrow:       { pals: PAL.straw, snd: 'soft', mat: 'soft' },
+  signpost:        { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  birdhouse_pole:  { pals: PAL.cloth_r.concat(PAL.wood), snd: 'wood', mat: 'wood' },
+  pumpkins:        { pals: PAL.pumpkin, snd: 'soft', mat: 'soft' },
+  bunting_flags:   { pals: PAL.cloth_r, snd: 'soft', mat: 'soft' },
+  hazard_sign:     { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  charred_stump:   { pals: PAL.coal, snd: 'rock', mat: 'rock' },
+  ash_pile:        { pals: PAL.ash, snd: 'soft', mat: 'soft' },
+  fuel_barrel:     { pals: PAL.boom, snd: 'boom', mat: 'metal', boom: true },
+  snowman:         { pals: PAL.snow, snd: 'soft', mat: 'glass' },
+  snow_signpost:   { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  hockey_goal:     { pals: PAL.red_metal, snd: 'metal', mat: 'metal' },
+  penguins:        { pals: PAL.penguin, snd: 'none', mat: 'soft', scare: true },
+  tnt_crate:       { pals: PAL.boom, snd: 'boom', mat: 'wood', boom: true },
+  dynamite_bundle: { pals: PAL.boom, snd: 'boom', mat: 'wood', boom: true },
+  danger_sign:     { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  mine_lamp_post:  { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  pickaxe_rack:    { pals: PAL.wood.concat(PAL.metal), snd: 'wood', mat: 'wood' },
+  water_barrel:    { pals: PAL.water.concat(PAL.wood), snd: 'water', mat: 'wood' },
+  nomad_tent:      { pals: PAL.cloth_r, snd: 'soft', mat: 'soft' },
+  desert_signpost: { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  rail_fence:      { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  clay_pots:       { pals: PAL.clay, snd: 'wood', mat: 'rock' },
+  cow_skull_post:  { pals: PAL.bone.concat(PAL.wood), snd: 'wood', mat: 'wood' },
+};
+const SWING = { lantern: { k: 0 }, ice_lamp: { k: 0 }, floodlight: { k: 40 }, bulb_string: { k: 0 }, glow_vines: { k: 0 }, ember_chains: { k: 0 } }; // k: a stiff mount springs back
+// the light a swinging thing throws: colour, strength, radius, flicker speed
+const GLOWS = { lantern: ['255,170,70', 0.22, 30, 0.009], ice_lamp: ['120,210,255', 0.2, 34, 0.004], bulb_string: ['255,232,130', 0.2, 30, 0.02],
+  glow_vines: ['90,235,205', 0.15, 30, 0.004], ember_chains: ['255,120,40', 0.2, 26, 0.012] };
 const PROP_BLAST = 0.5, CAR_AREA = 2400, PROP_VMAX = 1500;
 const CHIPS = { wood: [['#d9a066', '#b07a44', '#8a5a2c'], ['#c08850', '#8a5a2c', '#6b4423']], metal: [['#c9ced8', '#8a94a6', '#5a6070']],
   plastic: [['#ffb070', '#ff7a2a', '#e85a1a']], rock: [['#9a8f86', '#6f665f', '#4a4440']] };
@@ -1545,7 +2040,7 @@ let props = [], swings = [], statics = [];
 
 function setupProps() {
   props = []; swings = []; statics = [];
-  // things drawn on their own (animated decor, icicles, checkpoint lamps, the cake) char through the same records
+  // things drawn on their own (animated decor, icicles, checkpoint lamps) char through the same records
   const own = (name, x, y, hw, hh, mat) => { const o = { name, self: true, def: { mat }, hw, hh, rad: Math.hypot(hw, hh), x, y, a: 0, vx: 0, vy: 0, char: 0, burnT: 0 }; statics.push(o); return o; };
   for (const a of T.anims || []) {
     const b = SPR.decorBox[a.name];
@@ -1555,11 +2050,6 @@ function setupProps() {
   for (const ic of T.icicles || []) { ic.ad = ib ? own('icicle_big', ic.x, ic.y + (ib.y1 - ib.y0) * S / 2, 14, (ib.y1 - ib.y0) * S * 0.45, 'glass') : null; ic.ad && (ic.ad.len = (ib.y1 - ib.y0) * S); }
   const bcb = SPR.decorBox.beacon;
   T.beaconAd = (T.beacons || []).map(bc => bc && bcb ? own('beacon', bc[0], bc[1] - (bcb.y1 - bcb.y0) * S / 2, (bcb.x1 - bcb.x0 + 1) * S * 0.4, (bcb.y1 - bcb.y0 + 1) * S * 0.4, 'metal') : null);
-  T.cakeAd = null;
-  if (T.test && T.cake && T.cake.left !== undefined && IMG.cake) {
-    const w = IMG.cake.width * CAKE_SCALE * S, h = IMG.cake.height * CAKE_SCALE * S;
-    T.cakeAd = own('cake', T.cake.left + w / 2, T.cake.top + h / 2, w * 0.4, h * 0.4, 'rock');
-  }
   for (const d of T.statics || []) { // painted-in decor can char too: a soot overlay drawn over the terrain
     const mat = STATIC_MAT[d.name] || 'rock', b = d.b, h = d.img.height;
     const y0 = d.flip ? h - 1 - b.y1 : b.y0, y1 = d.flip ? h - 1 - b.y0 : b.y1;
@@ -1583,6 +2073,10 @@ function setupProps() {
     } else if (d.up && BREAKS[d.img]) {
       props.push({ name: d.img, img, b, def: BREAKS[d.img], fixed: true, hw: bw / 2 * 0.8, hh: bh / 2 * 0.85, rad: Math.hypot(bw, bh) / 2,
         x: d.x, y: d.y - bh / 2 + 4, a: 0, vx: 0, vy: 0, w: 0, sleep: true, dead: false, t: 0, pts: [] });
+    } else if (SMASH[d.img] && !!d.up === !SMASH[d.img].hang) {
+      const def = SMASH[d.img], hang = !!def.hang;
+      props.push({ name: d.img, img, b, def, fixed: true, one: true, hang, hw: bw / 2 * (def.scare ? 1 : 0.8), hh: bh / 2 * 0.85, rad: Math.hypot(bw, bh) / 2,
+        x: d.x, y: hang ? d.y + bh / 2 - 4 : d.y - bh / 2 + 4, a: 0, vx: 0, vy: 0, w: 0, sleep: true, dead: false, t: 0, pts: [], char: 0, burnT: 0 });
     } else if (!d.up && SWING[d.img]) {
       const L = bh / 2 + 2 * S;
       swings.push({ name: d.img, img, b, k: SWING[d.img].k, x: d.x, y: d.y, L, rb: Math.min(bw, bh) / 2, th: 0, om: 0, phase: swings.length * 3.7,
@@ -1604,7 +2098,11 @@ function propStep(dt, quiet) {
   if (!props.length && !swings.length) return;
   if (!quiet) { propJets(dt); propCars(); }
   for (const p of props) {
-    if (p.fixed) { if (p.dead && (p.t -= dt) <= 0) { p.dead = false; p.char = 0; p.burnT = 0; } continue; }
+    if (p.fixed) {
+      if (p.fuse > 0 && (p.fuse -= dt) <= 0 && !p.dead) smash(p, { vx: 0, vy: 0 });
+      if (p.dead && !p.one && (p.t -= dt) <= 0) { p.dead = false; p.char = 0; p.burnT = 0; }
+      continue;
+    }
     if (p.dead || p.sleep) continue;
     p.vy += P.gravity * dt;
     const dr = 1 - p.drag * dt;
@@ -1723,6 +2221,60 @@ function shatter(p, c) {
   }
   if (d.snd === 'glass') SND.shatter(sndVol(p.x, p.y) * 0.8); else { SND.thud(sndVol(p.x, p.y) * 0.7, 'plastic'); scrapeDust(p.x, p.y + p.hh * 0.6, 0, -1, 0, 8); }
 }
+// any rooted object a car runs into: the regrowing ones shatter, the one-time ones are gone for this race
+function smash(p, c) {
+  if (p.dead) return;
+  if (!p.one) return shatter(p, c);
+  p.dead = true; p.t = Infinity;
+  const d = p.def, seen = nearCam(p.x, p.y, 200);
+  if (d.boom) return blast(p, seen);
+  if (!seen) return;
+  const n = d.scare ? 14 : 36;
+  for (let k = 0; k < n; k++) {
+    const a = d.scare ? -Math.PI / 2 + (Math.random() - 0.5) * 2.4 : Math.random() * Math.PI * 2, sp = d.scare ? 120 + Math.random() * 300 : 70 + Math.random() * 340;
+    addParticle({ x: p.x + (Math.random() - 0.5) * p.hw * 2, y: p.y + (Math.random() - 0.4) * p.hh * 2,
+      vx: c.vx * 0.4 + Math.cos(a) * sp, vy: c.vy * 0.4 + Math.sin(a) * sp - (d.scare ? 60 : 130), life: 0.8 + Math.random() * 1.1, max: 1.9,
+      size: d.scare ? 2 : 1 + (Math.random() < 0.45), kind: d.scare ? 'ember' : 'grit', col: d.pals[k % d.pals.length] });
+  }
+  const v = sndVol(p.x, p.y);
+  if (d.snd === 'wood') SND.crunch(v * 0.9);
+  else if (d.snd === 'metal') { SND.thud(v * 0.8, 'metal'); sparks(p.x, p.y, 0, -1, 6, 200); }
+  else if (d.snd === 'rock') { SND.thud(v * 0.9, 'rock'); scrapeDust(p.x, p.y + p.hh * 0.6, 0, -1, 0, 8); }
+  else if (d.snd === 'water') { SND.splash(v * 0.4); SND.crunch(v * 0.5); }
+  else if (d.snd !== 'none') { SND.thud(v * 0.7, 'plastic'); scrapeDust(p.x, p.y + p.hh * 0.6, 0, -1, 0, 8); }
+}
+// an explosive container goes up: a blast that shoves cars and loose props, and sets the next one off
+function blast(p, seen) {
+  const R = 230;
+  if (seen) {
+    for (let i = 0; i < 40; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 420;
+      addParticle({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: 0.4 + Math.random() * 0.7, max: 1.2, size: 2 + Math.random() * 2, kind: Math.random() < 0.55 ? 'spark' : 'fire' });
+    }
+    for (let i = 0; i < 24; i++) addParticle({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 160, life: 1 + Math.random() * 0.9, max: 1.9, size: 8 + Math.random() * 10, kind: 'smoke' });
+    for (let k = 0; k < 22; k++) {
+      const a = Math.random() * Math.PI * 2, sp = 100 + Math.random() * 380;
+      addParticle({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 140, life: 0.8 + Math.random(), max: 1.8, size: 1 + (Math.random() < 0.5), kind: 'grit', col: p.def.pals[k % p.def.pals.length] });
+    }
+    addVortex(p.x, p.y - 10, 0, -120, 7000, 16, 1.4);
+    SND.boom(sndVol(p.x, p.y) * 0.7);
+  }
+  for (const c of cars) {
+    if (!c.alive) continue;
+    const dx = c.x - p.x, dy = c.y - p.y, dd = Math.hypot(dx, dy);
+    if (dd > R) continue;
+    const k = (1 - dd / R) * 520 / (dd || 1);
+    c.vx += dx * k; c.vy += dy * k - 60 * (1 - dd / R);
+  }
+  for (const q of props) {
+    const dx = q.x - p.x, dy = q.y - p.y, dd = Math.hypot(dx, dy);
+    if (q === p || q.dead || dd > R * 1.3) continue;
+    if (q.fixed) { if (q.def.boom && !(q.fuse > 0)) q.fuse = 0.12 + dd / 900; continue; }
+    const k = (1 - dd / (R * 1.3)) * 700 / (dd || 1);
+    wake(q); q.vx += dx * k; q.vy += dy * k - 120; q.w += (Math.random() - 0.5) * 8;
+    q.char = Math.min(1, (q.char || 0) + 0.3);
+  }
+}
 
 // the jet pushes what is in its path, and where it hits the ground it blows things outwards
 function propJets(dt) {
@@ -1809,7 +2361,8 @@ function propCars() {
       if (p.dead || Math.abs(p.x - c.x) > p.rad + 70 || Math.abs(p.y - c.y) > p.rad + 70) continue;
       if (p.fixed) { // only a fast car breaks it; a slow one just passes in front
         const v = Math.hypot(c.vx, c.vy);
-        if (v > BREAK_SPEED && [-OFF, OFF].some(o => Math.abs(c.x + ca * o - p.x) < p.hw + R * 0.6 && Math.abs(c.y + sa * o - p.y) < p.hh + R * 0.6)) shatter(p, c);
+        if (p.def.scare) { if (v > 40 && Math.abs(c.x - p.x) < p.hw + 90 && Math.abs(c.y - p.y) < p.hh + 90) smash(p, c); continue; }
+        if (v > (p.one ? 120 : BREAK_SPEED) && [-OFF, OFF].some(o => Math.abs(c.x + ca * o - p.x) < p.hw + R * 0.6 && Math.abs(c.y + sa * o - p.y) < p.hh + R * 0.6)) smash(p, c);
         continue;
       }
       const pc = Math.cos(p.a), ps = Math.sin(p.a);
@@ -1868,7 +2421,7 @@ function drawProps(ox, oy, now) {
     const b = p.b, cx = (b.x0 + b.x1 + 1) / 2, cy = (b.y0 + b.y1 + 1) / 2, lv = p.char > 0.04 ? charLevel(p.char) : 0, ov = lv ? charOverlay(p.name, p.img, lv) : null;
     if (p.fixed) { // rooted: drawn where it was painted, fading back in as it regrows
       if (p.dead) bx.globalAlpha = 1 - p.t / 2;
-      const fx0 = Math.round(p.x / S + ox - (b.x0 + b.x1) / 2), fy0 = Math.round((p.y + p.hh / 0.85 - 4) / S + oy - b.y1) + 2;
+      const fx0 = Math.round(p.x / S + ox - (b.x0 + b.x1) / 2), fy0 = p.hang ? Math.round((p.y - p.hh / 0.85 + 4) / S + oy - b.y0) - 2 : Math.round((p.y + p.hh / 0.85 - 4) / S + oy - b.y1) + 2;
       bx.drawImage(p.img, fx0, fy0);
       if (lv) bx.drawImage(charOverlay(p.name, p.img, lv), fx0, fy0);
       bx.globalAlpha = 1; continue;
@@ -1883,11 +2436,12 @@ function drawProps(ox, oy, now) {
     const b = w.b, cx = (b.x0 + b.x1 + 1) / 2, fr = SPR.anim[w.name];
     const img = fr ? fr[Math.floor(now / 130 + w.phase) % fr.length] : w.img;
     const lx = X + Math.sin(w.th) * w.L / S, ly = Y + Math.cos(w.th) * w.L / S + 3;
-    if (w.name === 'lantern' || w.name === 'ice_lamp') { // its light swings with it
-      const warm = w.name === 'lantern', R = warm ? 30 : 34, dim = 1 - 0.85 * (w.char || 0);
+    const gl = GLOWS[w.name];
+    if (gl) { // its light swings with it
+      const R = gl[2], dim = 1 - 0.85 * (w.char || 0);
       const gr = bx.createRadialGradient(lx, ly, 2, lx, ly, R);
-      gr.addColorStop(0, warm ? `rgba(255,170,70,${((0.22 + 0.06 * Math.sin(now * 0.009 + w.phase)) * dim).toFixed(3)})` : `rgba(120,210,255,${((0.2 + 0.05 * Math.sin(now * 0.004 + w.phase)) * dim).toFixed(3)})`);
-      gr.addColorStop(1, warm ? 'rgba(255,150,60,0)' : 'rgba(120,200,255,0)');
+      gr.addColorStop(0, `rgba(${gl[0]},${((gl[1] + gl[1] * 0.28 * Math.sin(now * gl[3] + w.phase)) * dim).toFixed(3)})`);
+      gr.addColorStop(1, `rgba(${gl[0]},0)`);
       bx.globalCompositeOperation = 'lighter'; bx.fillStyle = gr; bx.fillRect(lx - R, ly - R, 2 * R, 2 * R); bx.globalCompositeOperation = 'source-over';
     }
     bx.save(); bx.translate(Math.round(X), Math.round(Y)); bx.rotate(-Math.round(w.th / 0.05) * 0.05);
@@ -1962,6 +2516,15 @@ function updateProgress(c) {
   if (!c.alive || T.test) return;
   const N = T.N, win = N / NCP / 2;
   c.cIdx = trackIdx(c);
+  if (c.alt !== onAlt) { // taking a shortcut (a short message the first time in a race)
+    if (onAlt && c === player && !c.altSaid && mode !== 'test') { say('Zkratka!', 1); c.altSaid = true; }
+    c.alt = onAlt;
+  }
+  // the draft blows inside the passage, from 25 px in to 100 px in and the same at the other end (and only where
+  // the shortcut is the nearer route, so a car passing the mouth on the main line is not drawn in)
+  c.flowAlt = flowAlt; c.altK = flowK;
+  // (and not on the main line: a car cruising past the mouth within 60 px of it is not drawn in)
+  c.flow = flowAlt ? Math.max(0, Math.min(1, Math.min(flowK - 2, flowAlt.n - 3 - flowK) / 8, (flowMain - 60) / 70)) : 0;
   if (c.finished) { c.prog = 1e9 - c.finishTime; return; }
   let rel = (c.cIdx - T.sIdx + N) % N;
   if (rel < win) {
@@ -1983,11 +2546,11 @@ function completeLap(c) {
   c.lastLap = t;
   const best = c.bestLap === null || t < c.bestLap;
   if (best) c.bestLap = t;
-  if (c === player && !(save.best[trackKey] <= t)) { save.best[trackKey] = t; persist(); }
+  if (c === player && !(save.best[recKey()] <= t)) { save.best[recKey()] = t; persist(); }
   if (c === player && mode === 'trial') {
-    const g = ghosts[trackKey];
+    const g = ghosts[recKey()];
     if (!g || t < g.time) {
-      ghosts[trackKey] = { time: t, rec: rec.map(v => Math.round(v * 100) / 100) }; persist();
+      ghosts[recKey()] = { time: t, rec: rec.map(v => Math.round(v * 100) / 100) }; persist();
       say('Nejlepší kolo! ' + fmt(t), 2.5);
     }
     else say('Kolo ' + fmt(t) + '  (+' + (t - g.time).toFixed(2) + ')', 2.5);
@@ -2026,6 +2589,7 @@ const TEST_TASKS = [
   { type: 'land', name: 'Cíl', desc: 'Zastav v cílovém boxu u startu', x0: 160, x1: 460, y: 1140, hold: 1, spawn: [1000, 1110] },
 ];
 let test = null;
+const TASK_BANNER = 4.5; // seconds the current task is shown in the middle of the screen
 
 function buildTest() {
   const t = { key: 'test', sIdx: 10, enclosed: true, caps: true, test: true };
@@ -2096,7 +2660,7 @@ function placeAt(c, x, y) {
 }
 function setupTest() {
   cakeLayout(T);
-  test = { i: 0, t: 0, hold: 0, gate: 0, splits: [], over: false, passed: false, px: TEST_START[0], py: TEST_START[1],
+  test = { i: 0, t: 0, banT: TASK_BANNER, hold: 0, gate: 0, splits: [], over: false, passed: false, px: TEST_START[0], py: TEST_START[1],
     candles: (T.cake.candles || []).map(c => ({ ...c, lit: false, heat: 0, blow: 0 })) };
   placeAt(player, TEST_START[0], TEST_START[1]);
 }
@@ -2140,7 +2704,7 @@ function updateTest(dt) {
   test.px = c.x; test.py = c.y;
   if (done) {
     test.splits.push(test.t);
-    test.i++; test.hold = 0; test.gate = 0;
+    test.i++; test.hold = 0; test.gate = 0; test.banT = TASK_BANNER;
     if (test.i >= TEST_TASKS.length) {
       test.over = true; test.passed = true; state = 'done';
       say('ZKOUŠKA SLOŽENA!', 3); SND.finish(); resultsT = 1.5;
@@ -2183,7 +2747,6 @@ function drawTest(ox, oy, now) {
   // the cake and its candles are always there
   if (IMG.cake && T.cake.left !== undefined) {
     bx.drawImage(IMG.cake, Math.round(T.cake.left / S + ox), Math.round(T.cake.top / S + oy), IMG.cake.width * CAKE_SCALE, IMG.cake.height * CAKE_SCALE);
-    if (T.cakeAd && T.cakeAd.char > 0.04) bx.drawImage(charOverlay('cake', IMG.cake, charLevel(T.cakeAd.char)), Math.round(T.cake.left / S + ox), Math.round(T.cake.top / S + oy), IMG.cake.width * CAKE_SCALE, IMG.cake.height * CAKE_SCALE);
     const cols = ['#ff7aa8', '#7ad0ff', '#ffe066', '#9dff7a', '#c8a0ff'];
     test.candles.forEach((k, i) => {
       const x = Math.round(k.bx / S + ox), y = Math.round(k.by / S + oy);
@@ -2275,6 +2838,24 @@ function drawTestHud(now) {
   ctx.fillStyle = '#78ffaa'; ctx.fillRect(28, y, Math.round(200 * Math.min(1, frac)), 12);
   ctx.fillStyle = '#c9c3ba'; ctx.fillText(label, 238, y - 3);
   drawHeatGauge(p, 28, 192, now);
+  // the current task, large in the middle of the screen when it starts (fades out)
+  if (test.banT > 0 && !test.over) {
+    const al = Math.min(1, test.banT * 1.5), cx = W / 2, cy = H * 0.22;
+    const lines = []; ctx.font = `400 ${Math.round(Math.min(34, W / 28))}px ${FONT}`;
+    const maxW = Math.min(W - 80, 760); let ln = '';
+    for (const w of task.desc.split(' ')) { if (ln && ctx.measureText(ln + ' ' + w).width > maxW) { lines.push(ln); ln = w; } else ln = ln ? ln + ' ' + w : w; }
+    lines.push(ln);
+    const lh = Math.round(Math.min(34, W / 28)) * 1.3, hh = 150 + lines.length * lh;
+    ctx.save(); ctx.globalAlpha = al;
+    ctx.fillStyle = 'rgba(8,10,20,0.62)'; ctx.fillRect(cx - maxW / 2 - 30, cy - 50, maxW + 60, hh);
+    ctx.textAlign = 'center';
+    ctx.font = `400 22px ${FONT}`; ctx.fillStyle = '#8b91a5'; ctx.fillText(`ÚKOL ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, cx, cy - 36);
+    const nsz = Math.round(Math.min(64, W / 16));
+    ctx.font = `400 ${nsz}px ${FONT}`; ctx.fillStyle = '#000'; ctx.fillText(task.name, cx + 3, cy + 3); ctx.fillStyle = '#ffd27a'; ctx.fillText(task.name, cx, cy);
+    ctx.font = `400 ${Math.round(Math.min(34, W / 28))}px ${FONT}`; ctx.fillStyle = '#f2ece4';
+    lines.forEach((l, i) => ctx.fillText(l, cx, cy + nsz + 22 + i * lh));
+    ctx.restore();
+  }
   // an arrow at the screen edge pointing to an off-screen target
   const tg = testTarget();
   if (tg && !test.over) {
@@ -2307,12 +2888,46 @@ function showTestResults() {
 }
 
 // ============================================================ computer drivers
+// At a fork each driver decides, once per lap, whether to take the shortcut (the better ones more often).
+function altPlan(c, al) {
+  const plan = c.altPlan || (c.altPlan = {});
+  if (!plan[al.id] || plan[al.id].lap !== c.lap) plan[al.id] = { lap: c.lap, want: Math.random() < (c.skill.cut ?? 0.5) };
+  return plan[al.id];
+}
+// Where the driver aims for main index i: the main centerline, or the shortcut it has chosen. Returns the
+// point, its normal and the width of the passage.
+function aiAim(c, i) {
+  for (const al of T.alts) {
+    if (i < al.a || i >= al.b || !altPlan(c, al).want) continue;
+    const k = Math.min(al.n - 1, Math.round((i - al.a) / (al.b - al.a) * (al.n - 1)));
+    return [al.C[k], al.NRM[k], al.C[k][2], al];
+  }
+  return [T.C[i], T.NRM[i], T.C[i][2], null];
+}
+function clearLine(x0, y0, x1, y1) {
+  for (let k = 1; k <= 6; k++) {
+    wallQuery(x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6);
+    if (hitD < 12) return false;
+  }
+  return true;
+}
 function aiControl(c, dt) {
   const s = c.skill, N = T.N;
   const sp = Math.hypot(c.vx, c.vy);
-  const i = (c.cIdx + 18 + (sp / 45 | 0)) % N;
-  const tx = T.C[i][0] + T.NRM[i][0] * s.lane;
-  let ty = T.C[i][1] + T.NRM[i][1] * s.lane;
+  // look ahead along the route; near a shortcut the straight line to that point may cut a corner of rock,
+  // then the driver looks less far ahead
+  if (c.flowAlt && c.flow > 0.15) altPlan(c, c.flowAlt).want = true; // a car the draft has taken in follows the shortcut
+  let look = 18 + (sp / 45 | 0), i, aim, nrm, pw, route;
+  const nearAlt = T.alts.some(al => c.cIdx >= al.a - 40 && c.cIdx <= al.b + 10);
+  for (let tries = 0; ; tries++) {
+    i = (c.cIdx + look) % N;
+    [aim, nrm, pw, route] = aiAim(c, i);
+    if (!nearAlt || tries >= 5 || look <= 4 || clearLine(c.x, c.y, aim[0], aim[1])) break;
+    look = Math.max(4, look - 5);
+  }
+  const lane = s.lane * Math.max(0, Math.min(1, (pw - 110) / 170)); // less room to wander in a narrow passage
+  const tx = aim[0] + nrm[0] * lane;
+  let ty = aim[1] + nrm[1] * lane;
   const zt = lavaAt(tx, ty, 120), zc = lavaAt(c.x, c.y, 60);
   if (zt) ty = Math.min(ty, zt.level - 130);
   if (zc) ty = Math.min(ty, zc.level - 130);
@@ -2327,8 +2942,11 @@ function aiControl(c, dt) {
   }
   const push = c.pushT > 0;
   const fallAhead = !push && T.icicles && T.icicles.some(ic => (ic.st === 1 || ic.st === 2) && Math.abs(ic.x - c.x) < 400 && (ic.x - c.x) * c.vx > 0 && c.y > ic.y);
-  const v = s.v * (push ? 1.3 : fallAhead ? 0.4 : 1), gain = s.gain * (push ? 1.4 : 1);
-  const vdx = dx / d * v, vdy = Math.min(dy / d * v, push ? 480 : 380); // careful when going down
+  // slower at the mouth of the shortcut it has chosen, so as to make the turn in
+  const mouth = T.alts.some(al => c.cIdx >= al.a - 40 && c.cIdx < al.a + 25 && altPlan(c, al).want);
+  const v = s.v * (push ? 1.3 : fallAhead ? 0.4 : 1) * Math.min(1, 0.45 + pw / 380) * (mouth ? 0.62 : 1), gain = s.gain * (push ? 1.4 : 1);
+  const vAim = route && c.flow > 0 ? Math.max(v, FLOW_V * 1.05) : v; // inside the draft, do not fight it
+  const vdx = dx / d * vAim, vdy = Math.min(dy / d * vAim, route ? 900 : push ? 480 : 380); // careful when going down (not in a shortcut: the draft holds the car)
   const ax = (vdx - c.vx) * gain, ay = (vdy - c.vy) * gain - P.gravity;
   c.thrustDir = Math.atan2(ay, ax);
   let want = Math.hypot(ax, ay) > P.thrust * (push ? 0.12 : 0.3);
@@ -2345,7 +2963,8 @@ function aiControl(c, dt) {
 const mouse = { x: innerWidth / 2 + 100, y: innerHeight / 2 - 100, down: false };
 // Pointer input covers mouse, pen and touch alike. The thrusters aim at the cursor, or at the finger held on
 // the screen; a second finger does not take the aim over.
-let aimId = null, isTouch = false;
+let aimId = null, isTouch = false, lastPtr = 'mouse';   // lastPtr: pointer type of the latest press; touch never locks the mouse
+addEventListener('pointerdown', e => { lastPtr = e.pointerType; }, true);
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' ? e.button !== 0 : aimId !== null) return;
   if (e.pointerType !== 'mouse' && !isTouch) { isTouch = true; document.body.classList.add('touch'); }
@@ -2378,7 +2997,7 @@ let locked = false, lockOn = true, lockWorked = false, lockWarned = false, lockT
 try { const pr = JSON.parse(localStorage.getItem('raketoauta-lock')); if (pr === false) lockOn = false; } catch (e) { /* no storage */ }
 const inGame = () => state === 'countdown' || state === 'race' || (state === 'done' && document.getElementById('results').hidden);
 function lockMouse() {
-  if (!lockOn || locked || !cv.requestPointerLock) return;
+  if (!lockOn || locked || !cv.requestPointerLock || lastPtr !== 'mouse') return;
   try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => lockError()); } catch (e) { lockError(); }
 }
 // a refusal right after Esc is normal (the browser wants a pause); only say so if it never worked here
@@ -2402,7 +3021,7 @@ function autoPause() { if (state === 'race' || state === 'countdown') { pausedFr
 // no pinch zoom, double-tap zoom or long-press menu over the game
 for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) cv.addEventListener(ev, e => e.preventDefault());
 // a touch-capable device shows its help line in the menu straight away
-if (matchMedia('(pointer: coarse)').matches) { isTouch = true; document.body.classList.add('touch'); }
+if (matchMedia('(pointer: coarse)').matches) { isTouch = true; lastPtr = 'touch'; document.body.classList.add('touch'); }
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 const tune = document.getElementById('tune');
@@ -2413,18 +3032,32 @@ for (const inp of tune.querySelectorAll('input')) {
 }
 
 const menuEl = document.getElementById('menu');
-for (const id of ['trackSel', 'modeSel']) {
-  const box = document.getElementById(id);
+// The pilot test is the first entry of the track list (it has its own hangar); picking it sets mode 'test' and dims the
+// mode row. Picking a real track or a mode again leaves the test and goes back to the last real track.
+const trackBox = document.getElementById('trackSel'), modeBox = document.getElementById('modeSel'), dirBox = document.getElementById('dirSel');
+let lastRealTrack = trackBox.querySelector('.on').dataset.v;
+const selectIn = (box, v) => { for (const o of box.children) o.classList.toggle('on', o.dataset.v === v); };
+for (const box of [trackBox, modeBox, dirBox]) {
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !IMG.car) return;
-    for (const o of box.children) o.classList.toggle('on', o === b);
-    if (id === 'trackSel') {
-      if (mode === 'test') { mode = 'race'; cupMode = false; for (const o of document.getElementById('modeSel').children) o.classList.toggle('on', o.dataset.v === 'race'); }
-      trackKey = b.dataset.v;
-    } else { cupMode = b.dataset.v === 'cup'; mode = cupMode ? 'race' : b.dataset.v; }
-    // the pilot test has its own hangar; the menu shows it behind
-    document.getElementById('trackSel').classList.toggle('off', mode === 'test');
-    trackKey = mode === 'test' ? 'test' : document.querySelector('#trackSel .on').dataset.v;
+    const v = b.dataset.v;
+    if (box === trackBox) {
+      selectIn(trackBox, v);
+      if (v === 'test') { mode = 'test'; cupMode = false; }
+      else {
+        lastRealTrack = v;
+        if (mode === 'test') { mode = 'race'; cupMode = false; selectIn(modeBox, 'race'); }
+      }
+    } else if (box === dirBox) {
+      if (mode === 'test') return; // the hangar has one direction only
+      selectIn(dirBox, v); reverse = v === 'rev';
+    } else {
+      if (mode === 'test') selectIn(trackBox, lastRealTrack);
+      selectIn(modeBox, v); cupMode = v === 'cup'; mode = cupMode ? 'race' : v;
+    }
+    modeBox.classList.toggle('off', mode === 'test'); dirBox.classList.toggle('off', mode === 'test');
+    showRecords();
+    trackKey = trackBox.querySelector('.on').dataset.v;
     T = TRACKS[trackKey]; COL = T.col; setupRace(); state = 'menu';
   });
 }
@@ -2438,18 +3071,14 @@ function showRecords() {
   for (const b of document.querySelectorAll('#trackSel button')) {
     let r = b.querySelector('small');
     if (!r) { r = document.createElement('small'); b.append(r); }
-    const t = save.best[b.dataset.v];
+    const t = save.best[recKey(b.dataset.v)];
     r.textContent = t ? 'rekord ' + fmt(t) : 'bez rekordu';
   }
-  const tb = document.getElementById('testBtn');
-  let r = tb.querySelector('small');
-  if (!r) { r = document.createElement('small'); tb.append(r); }
-  r.textContent = save.best.test ? 'rekord ' + fmt(save.best.test) : '';
 }
 function toMenu() {
   unlockMouse();
   document.getElementById('results').hidden = true; menuEl.hidden = false; cup = null; showRecords();
-  trackKey = mode === 'test' ? 'test' : document.querySelector('#trackSel .on').dataset.v;
+  trackKey = document.querySelector('#trackSel .on').dataset.v;
   setupRace(); state = 'menu';
 }
 // N / the results button: in a championship, after the finish, bank the points and go on
@@ -2517,7 +3146,7 @@ function showResults() {
   const pts = i => cup ? `<td class="pts">+${CUP_POINTS[i] || 0}</td>` : '';
   const faceOf = (c, sz) => IMG[c.pilot] ? `<img src="${IMG[c.pilot].src}" alt="" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;border:3px solid ${c.color};vertical-align:middle">` : `<span style="background:${c.color}"></span>`;
   document.getElementById('resTitle').textContent = cup
-    ? `Závod ${cup.round + 1}/${CUP_TRACKS.length} · ${TRACK_NAMES[trackKey]}: ${pos}. místo`
+    ? `Závod ${cup.round + 1}/${CUP_TRACKS.length} · ${TRACK_NAMES[trackKey]}${reverse ? ' (opačně)' : ''}: ${pos}. místo`
     : `Cíl! ${pos}. místo z ${cars.length}`;
   const rows = standings.map((c, i) => {
     const time = c.finished ? fmt(c.finishTime) : 'na trati…';
@@ -2635,7 +3264,8 @@ function buildSprites() {
   for (const k of ['crystal', 'stalagmite', 'stalactite', 'mushrooms', 'lantern', 'pine', 'pine_tall', 'tree_oak', 'bush', 'boulder', 'flowers', 'roots', 'flag', 'beacon',
     'obsidian', 'magma_rock', 'vent', 'dead_tree', 'drip', 'sign',
     'ice_crystal', 'snowdrift', 'frozen_mammoth', 'icicles', 'ice_lamp', 'icicle_big',
-    'ore_pile', 'crates', 'pickaxe', 'mine_cart', 'cobweb', 'sign_cross', 'cones', 'barrels', 'floodlight', 'toolcart'])
+    'ore_pile', 'crates', 'pickaxe', 'mine_cart', 'cobweb', 'sign_cross', 'cones', 'barrels', 'floodlight', 'toolcart',
+    'cactus', 'cactus_small', 'desert_rock', 'dead_bush', 'skull', 'palm'].concat(NEW_DECOR))
     if (IMG[k]) SPR.decorBox[k] = alphaBox(IMG[k]);
   SPR.clouds = ['cloud', 'cloud2', 'cloud3'].filter(k => IMG[k]).map(k => IMG[k]);
   // parallax strips: mirror horizontally so they repeat without seams
@@ -2643,8 +3273,12 @@ function buildSprites() {
     g.drawImage(img, 0, 0); g.setTransform(-1, 0, 0, 1, img.width * 2, 0); g.drawImage(img, 0, 0); return c; };
   if (IMG.mountains_far) SPR.far = hstrip(IMG.mountains_far);
   if (IMG.hills_near) SPR.near = hstrip(IMG.hills_near);
+  if (IMG.desert_far) SPR.dFar = hstrip(IMG.desert_far);
+  if (IMG.desert_near) SPR.dNear = hstrip(IMG.desert_near);
   SPR.rock = IMG.rock;   // PixelLab textures that tile on their own
   SPR.dirt = IMG.dirt;
+  SPR.sand = IMG.sand || SPR.dirt;
+  SPR.mesa = IMG.mesa || SPR.islandRock || SPR.rock;
   SPR.rockDark = IMG.cave_back ? tinted(mirrorTile(IMG.cave_back), 'rgba(8,8,24,0.35)') : tinted(SPR.rock, 'rgba(14,12,40,0.8)');
   SPR.islandRock = IMG.isle || tinted(SPR.rock, 'rgba(120,110,150,0.22)');
   SPR.basalt = IMG.basalt ? tinted(tinted(mirrorTile(IMG.basalt), 'rgb(70,40,36)', 'color'), 'rgba(14,6,6,0.25)') : tinted(SPR.rock, 'rgba(30,20,20,0.6)');
@@ -2721,8 +3355,11 @@ function tracePath(g, pts, close = true) {
 // rock highlights along the surface, and decorations (trees, crystals).
 function prerender(t) {
   if (t.tc) return;
+  // nothing stands right under a checkpoint beacon or the start flag
+  const bcs = (t.beacons || []).filter(Boolean);
+  if (bcs.length && t.decor) t.decor = t.decor.filter(d => !bcs.some(b => Math.abs(b[0] - d.x) < 80 && Math.abs(b[1] - d.y) < 170));
   const m = t.caps ? [t.BB.x0 - 900, t.BB.y0 - 700, t.BB.x1 + 900, t.BB.y1 + 700]
-    : t.enclosed ? [-1100, -1000, 5000, 3000] : [-900, -700, 6100, 2700];
+    : t.enclosed ? [-1100, -1000, 5000, 3000] : t.bounds || [-900, -700, 6100, 2700];
   const ax0 = Math.floor(m[0] / S), ay0 = Math.floor(m[1] / S);
   const tw = Math.ceil((m[2] - m[0]) / S), th = Math.ceil((m[3] - m[1]) / S);
   const c = canvasOf(tw, th), g = c.getContext('2d');
@@ -2732,7 +3369,7 @@ function prerender(t) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = g.createPattern(img, 'repeat'); g.fillRect(0, 0, tw, th);
     g.restore();
   };
-  const cave = t.enclosed, volc = t.key === 'volcano', ice = t.key === 'ice', mine = t.key === 'mine';
+  const cave = t.enclosed, volc = t.key === 'volcano', ice = t.key === 'ice', mine = t.key === 'mine', desert = t.key === 'desert';
   if (cave) {
     g.fillStyle = g.createPattern(volc ? SPR.basalt : ice ? SPR.ice : mine ? SPR.mine : t.test ? SPR.hangar : SPR.rock, 'repeat'); g.fillRect(0, 0, tw, th);
     g.globalCompositeOperation = 'destination-out';
@@ -2743,10 +3380,25 @@ function prerender(t) {
         const a = t.C[i], b = t.C[(i + 1) % t.N];
         g.lineWidth = (a[2] + b[2]) / 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
       }
+      for (const sc of t.shortcuts || []) for (let k = 0; k + 1 < sc.C.length; k++) {
+        const a = sc.C[k], b = sc.C[k + 1];
+        g.lineWidth = (a[2] + b[2]) / 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
     } else { g.beginPath(); tracePath(g, t.outer); tracePath(g, t.inner); g.fill('evenodd'); }
+    // shortcuts: round-capped strokes (for the caps tracks they are drawn with the main one above)
+    if (!t.caps) {
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#000';
+      for (const sc of t.shortcuts || []) for (let k = 0; k + 1 < sc.C.length; k++) {
+        const a = sc.C[k], b = sc.C[k + 1];
+        g.lineWidth = (a[2] + b[2]) / 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
+    }
     g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0);
     // solid blocks standing in the free space (platforms, ledges)
     for (const b of t.solids || []) if (!b.hidden) fillWith(SPR.hangar || SPR.rock, () => g.roundRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, b.r));
+  } else if (desert) {
+    fillWith(SPR.sand, () => tracePath(g, t.ground));
+    for (const m of t.mesas) fillWith(SPR.mesa, () => tracePath(g, m));
   } else {
     fillWith(SPR.dirt, () => tracePath(g, t.ground));
     fillWith(SPR.islandRock, () => tracePath(g, t.island));
@@ -2791,6 +3443,12 @@ function prerender(t) {
       else if (above === 2) set(i, 0x7d5f45);
       else if (side || below) set(i, 0x120c0a);
       else if (y < th - 2 && !solid[i + 2 * tw]) set(i, 0x2b1e17);
+    } else if (desert) { // wind-blown sand on every top surface
+      if (above === 1) { set(i, 0xf8dc96); tops.push(i); }
+      else if (above === 2) set(i, 0xe6b46a);
+      else if (above === 3) set(i, 0xc98a4c);
+      else if (above === 4) set(i, 0xa5663a);
+      else if (side || below) set(i, 0x2a1209);
     } else {
       if (above === 1) { set(i, 0xa6e861); tops.push(i); }
       else if (above === 2) set(i, 0x62bb41);
@@ -2801,8 +3459,8 @@ function prerender(t) {
   }
   const r = rng(9);
   for (const i of tops) if (r() < 0.22 && i - 2 * tw >= 0) {
-    set(i - tw, r() < 0.5 ? 0xa6e861 : 0x74cf4b);
-    if (r() < 0.3) set(i - 2 * tw, 0xa6e861);
+    set(i - tw, desert ? (r() < 0.5 ? 0xf8dc96 : 0xe6b46a) : r() < 0.5 ? 0xa6e861 : 0x74cf4b);
+    if (r() < 0.3) set(i - 2 * tw, desert ? 0xf8dc96 : 0xa6e861);
   }
   g.putImageData(d, 0, 0);
 
@@ -2834,16 +3492,9 @@ function prerender(t) {
     if (SPR.anim[name]) t.anims.push({ name, x: dx, y: dy, phase: t.anims.length * 3.7, cx: dx + (b.x0 + b.x1) / 2, cy: dy + (b.y0 + b.y1) / 2 });
     else { g.drawImage(img, dx, dy); t.statics.push({ name, img, dx, dy, flip: !up && FLIP_HANG.has(name), b }); }
   };
-  for (const d of t.decor) if (!(d.up ? PROPS[d.img] || BREAKS[d.img] : SWING[d.img])) stamp(d.img, d.x, d.y, d.up); // loose props are drawn live
+  for (const d of t.decor) if (!(d.up ? PROPS[d.img] || BREAKS[d.img] : SWING[d.img]) && !(SMASH[d.img] && !!d.up === !SMASH[d.img].hang)) stamp(d.img, d.x, d.y, d.up); // loose props are drawn live
   // checkpoint beacons and the start flag stand on the floor below each gate's lower end
-  t.beacons = t.CHK.map(i => {
-    const [a, b] = t.gate(i), lo = a[1] > b[1] ? a : b;
-    for (let dy = -30; dy < 160; dy += 2) {
-      wallQuery(lo[0], lo[1] + dy);
-      if (hitD < 0) return hitNY < -0.5 ? [lo[0], lo[1] + dy + hitD] : null;
-    }
-    return null;
-  });
+  // (t.beacons was placed by orientTrack)
   if (t.beacons[0] && !t.test) stamp('flag', t.beacons[0][0] - 26, t.beacons[0][1], true);
   if (t.crossSigns) {
     // the crossing: centerline points far apart along the track but close in space
@@ -2885,9 +3536,10 @@ function heatRGB(h) {
 }
 
 function buildSky() {
-  skyCanvas = canvasOf(BW, BH);
+  skyCanvas = canvasOf(BW, BH); skyCanvas.key = T.key;
   const g = skyCanvas.getContext('2d');
-  const bands = ['#3a66b8', '#4777c6', '#5689d3', '#689cdd', '#7fb1e5', '#9bc5ec', '#bad6ee', '#dcdcd2', '#f0d4a6'];
+  const bands = T.key === 'desert' ? ['#2c64c0', '#3d79cf', '#5690da', '#72a8e2', '#97bfe6', '#c2d4e2', '#ecd9b8', '#f6caa0', '#f0b684']
+    : ['#3a66b8', '#4777c6', '#5689d3', '#689cdd', '#7fb1e5', '#9bc5ec', '#bad6ee', '#dcdcd2', '#f0d4a6'];
   const bh = BH / bands.length;
   bands.forEach((col, i) => {
     g.fillStyle = col; g.fillRect(0, Math.floor(i * bh), BW, Math.ceil(bh) + 1);
@@ -2907,9 +3559,14 @@ const DUST = (() => { const r = rng(11); return Array.from({ length: 260 }, () =
   x: -600 + r() * 5200, y: -400 + r() * 2800, f: r() < 0.5 ? 0.45 : 0.7 })); })();
 
 function bottomColor(img) { // most common opaque colour in the bottom rows of a strip
-  const g = img.getContext('2d'), d = g.getImageData(0, img.height - 3, img.width, 3).data, n = {};
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const k = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; n[k] = (n[k] || 0) + 1; }
-  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || '#6f9188';
+  const g = img.getContext('2d');
+  for (let y = img.height - 3; y >= 0; y -= 3) { // strips that end in transparent rows: use the lowest rows with content
+    const d = g.getImageData(0, y, img.width, 3).data, n = {};
+    let solid = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { solid++; const k = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; n[k] = (n[k] || 0) + 1; }
+    if (solid > img.width * 3 * 0.5 || y < 3) return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || '#6f9188';
+  }
+  return '#6f9188';
 }
 
 function hills(lx, seed) {
@@ -2922,7 +3579,7 @@ function drawBackground(ox, oy, now) {
     const pat = bx.createPattern(volc ? SPR.volcBack : ice ? SPR.iceBack : mine ? SPR.mineBack : T.test ? SPR.hangarBack : SPR.rockDark, 'repeat');
     pat.setTransform(new DOMMatrix([1, 0, 0, 1, Math.round(-cam.x / S * 0.5), Math.round(-cam.y / S * 0.5)]));
     bx.fillStyle = pat; bx.fillRect(0, 0, BW, BH);
-    for (const d of DUST) {
+    if (Q.motes) for (const d of DUST) {
       // in the volcano the dust is embers drifting up
       // in the ice cave snowflakes drift down
       const rise = volc ? ((now * 0.05 * d.f + d.x) % 2800) : ice ? -((now * 0.035 * d.f + d.x) % 2800) : 0;
@@ -2935,7 +3592,7 @@ function drawBackground(ox, oy, now) {
     }
     return;
   }
-  if (!skyCanvas) buildSky();
+  if (!skyCanvas || skyCanvas.key !== T.key) buildSky();
   bx.drawImage(skyCanvas, 0, 0);
   for (const cl of T.clouds) {
     const sc = cl.s > 1.1 ? 2 : 1, f = 0.3, img = SPR.clouds[cl.v % SPR.clouds.length];
@@ -2943,7 +3600,8 @@ function drawBackground(ox, oy, now) {
     if (!onBuf(x, y, 64 * sc)) continue;
     bx.drawImage(img, x - 32 * sc, y - 16 * sc, 64 * sc, 32 * sc);
   }
-  if (SPR.far && SPR.near) {
+  const desert = T.key === 'desert', far = desert ? SPR.dFar : SPR.far, near = desert ? SPR.dNear : SPR.near;
+  if (far && near) {
     // PixelLab mountain and hill strips; below each strip its bottom colour continues
     const strip = (img, f, base, fill) => {
       const bottom = Math.round(BH / 2 + (base - cam.y * f) / S), top = bottom - img.height;
@@ -2951,8 +3609,9 @@ function drawBackground(ox, oy, now) {
       for (let x = off - img.width; x < BW; x += img.width) bx.drawImage(img, x, top);
       if (bottom < BH) { bx.fillStyle = fill; bx.fillRect(0, bottom, BW, BH - bottom); }
     };
-    strip(SPR.far, 0.2, 480, SPR.farFill || (SPR.farFill = bottomColor(SPR.far)));
-    strip(SPR.near, 0.4, 820, SPR.nearFill || (SPR.nearFill = bottomColor(SPR.near)));
+    const k = desert ? 'd' : '';
+    strip(far, 0.2, 480, SPR[k + 'farFill'] || (SPR[k + 'farFill'] = bottomColor(far)));
+    strip(near, 0.4, 820, SPR[k + 'nearFill'] || (SPR[k + 'nearFill'] = bottomColor(near)));
     return;
   }
   const layer = (f, base, col, top, seed) => {
@@ -3044,13 +3703,24 @@ function drawChevrons(ox, oy) {
     pixLine(x - tx * 11 + nx * 13, y - ty * 11 + ny * 13, tipx, tipy, col, 0, 0, 3);
     pixLine(x - tx * 11 - nx * 13, y - ty * 11 - ny * 13, tipx, tipy, col, 0, 0, 3);
   }
+  // shortcuts: closer together and amber, so the way in can be spotted
+  const hot = 'rgba(255,196,64,' + (T.enclosed ? 0.3 : 0.5) + ')';
+  for (const al of T.alts) for (let k = 4; k < al.n - 2; k += 4) {
+    const [wx, wy] = al.C[k], [tx, ty] = al.TAN[k], nx = -ty, ny = tx, hw = Math.min(13, al.w / S / 2 - 3);
+    const x = wx / S + ox, y = wy / S + oy;
+    if (!onBuf(x, y, 30)) continue;
+    pixLine(x - tx * 9 + nx * hw, y - ty * 9 + ny * hw, x + tx * 4, y + ty * 4, hot, 0, 0, 3);
+    pixLine(x - tx * 9 - nx * hw, y - ty * 9 - ny * hw, x + tx * 4, y + ty * 4, hot, 0, 0, 3);
+  }
 }
 
 function drawGates(ox, oy) {
   if (T.test) return drawTest(ox, oy, performance.now());
-  const out = T.key === 'outdoor';
-  for (let k = 0; k < NCP; k++) {
-    const [a, b] = T.gate(T.CHK[k]);
+  const out = !T.enclosed;
+  const list = [];
+  for (let k = 0; k < NCP; k++) list.push([k, T.gate(T.CHK[k]), T.beacons && T.beacons[k], T.beaconAd && T.beaconAd[k]]);
+  for (const al of T.alts) for (const g of al.gates) list.push([g.k, [g.a, g.b], g.bc, null]); // a checkpoint passed on a shortcut
+  for (const [k, [a, b], bc, ad] of list) {
     const ax = a[0] / S + ox, ay = a[1] / S + oy, bxx = b[0] / S + ox, byy = b[1] / S + oy;
     if (!onBuf(ax, ay, 200) && !onBuf(bxx, byy, 200)) continue;
     if (k === 0) { // checkered start/finish, three squares wide
@@ -3065,12 +3735,10 @@ function drawGates(ox, oy) {
       const isNext = player && player.lap > 0 && !player.finished && k === player.nextCp;
       const col = isNext ? '#5cff9d' : out ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)';
       pixLine(ax, ay, bxx, byy, col, 4, 3, isNext ? 2 : 1);
-      const bc = T.beacons && T.beacons[k];
       if (bc && IMG.beacon) {
         const b = SPR.decorBox.beacon, x = Math.round(bc[0] / S + ox - (b.x0 + b.x1) / 2), y = Math.round(bc[1] / S + oy - b.y1) + 1;
         bx.globalAlpha = isNext ? 1 : 0.7;
         bx.drawImage(IMG.beacon, x, y);
-        const ad = T.beaconAd && T.beaconAd[k];
         if (ad && ad.char > 0.04) bx.drawImage(charOverlay('beacon', IMG.beacon, charLevel(ad.char)), x, y);
         bx.globalAlpha = 1;
         if (isNext && Math.floor(performance.now() / 250) % 2) { // blinking halo around the lamp
@@ -3135,24 +3803,31 @@ function drawFlame(x, y, ux, uy, c) {
 
 // hot air behind the nozzles bends the light: shift thin strips of what is already drawn by a pixel
 let shimCv = null;
+const SHIM_R = 80; // the shimmer reaches at most this far from the car's centre (buffer pixels)
 function drawShimmer(ox, oy, now) {
-  let cvb = null; // one snapshot of the buffer per frame: drawing a canvas onto itself copies it every time
   for (const c of cars) {
     if (!c.alive || c.spool < 0.2) continue;
     const X = c.x / S + ox, Y = c.y / S + oy;
     if (!onBuf(X, Y, 60)) continue;
+    // a snapshot of just the patch around the car (drawing a canvas onto itself would copy it every time;
+    // a snapshot of the whole buffer cost far more than the shimmer itself)
+    const x0 = Math.max(0, Math.round(X) - SHIM_R), y0 = Math.max(0, Math.round(Y) - SHIM_R);
+    const pw = Math.min(BW, Math.round(X) + SHIM_R) - x0, ph = Math.min(BH, Math.round(Y) + SHIM_R) - y0;
+    if (pw <= 0 || ph <= 0) continue;
+    let snap = false;
     const ux = -Math.cos(c.thrustDir), uy = -Math.sin(c.thrustDir);
     for (const [x, y] of podPositions(c, X, Y)) {
       for (let t = 10; t < 10 + 34 * c.spool; t += 2) {
         const dx = Math.round(Math.sin(now / 35 + t * 0.9 + c.flamePhase) * (t < 24 ? 1.4 : 0.9));
         if (!dx) continue;
         const cx = Math.round(x + ux * t), cy = Math.round(y + uy * t), w = Math.round(3 + t * 0.2);
-        if (cx - w < 1 || cy < 0 || cx + w + 1 >= BW || cy + 2 >= BH) continue;
-        if (!cvb) {
-          if (!shimCv || shimCv.width !== BW || shimCv.height !== BH) shimCv = canvasOf(BW, BH);
-          cvb = shimCv; const g = cvb.getContext('2d'); g.clearRect(0, 0, BW, BH); g.drawImage(bx.canvas, 0, 0);
+        if (cx - w < x0 + 1 || cy < y0 || cx + w + 1 >= x0 + pw || cy + 2 >= y0 + ph) continue;
+        if (!snap) {
+          if (!shimCv) shimCv = canvasOf(2 * SHIM_R, 2 * SHIM_R);
+          const g = shimCv.getContext('2d'); g.clearRect(0, 0, pw, ph); g.drawImage(bx.canvas, x0, y0, pw, ph, 0, 0, pw, ph);
+          snap = true;
         }
-        bx.drawImage(cvb, cx - w, cy, 2 * w, 2, cx - w + dx, cy, 2 * w, 2);
+        bx.drawImage(shimCv, cx - w - x0, cy - y0, 2 * w, 2, cx - w + dx, cy, 2 * w, 2);
       }
     }
   }
@@ -3225,11 +3900,11 @@ function render(now) {
   drawProps(ox, oy, now);
   if (!T.enclosed) drawChevrons(ox, oy);
   drawGates(ox, oy);
-  drawHaze(ox, oy);
-  if (FX === 1) drawShimmer(ox, oy, now);
+  if (Q.haze) drawHaze(ox, oy);
+  if (Q.shimmer) drawShimmer(ox, oy, now);
 
   // ghost (time trial)
-  const g = ghosts[trackKey];
+  const g = ghosts[recKey()];
   if (mode === 'trial' && ghostOn && g && player.lap > 0) {
     const gi = Math.floor((raceSteps - player.lapStart) / 4) * 4;
     if (gi < g.rec.length) drawCarPx(player, ox, oy, { pose: { x: g.rec[gi], y: g.rec[gi + 1], a: g.rec[gi + 2], face: g.rec[gi + 3] },
@@ -3433,7 +4108,7 @@ function drawHUD(now) {
     let y = 86;
     const row = (a, b) => { ctx.fillStyle = '#8b91a5'; ctx.fillText(a, 28, y); ctx.fillStyle = '#e6e0d6'; ctx.fillText(b, 110, y); y += 21; };
     if (race) row('kolo', fmt(lapT));
-    const g = ghosts[trackKey];
+    const g = ghosts[recKey()];
     row('nejlepší', fmt(race ? p.bestLap : g ? g.time : null));
     row('poslední', fmt(p.lastLap));
     row('rychlost', (p.alive ? Math.round(Math.hypot(p.vx, p.vy) * 0.36) : 0) + ' km/h');
@@ -3459,7 +4134,7 @@ function drawHUD(now) {
 
   if (race && cup) {
     ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-    ctx.fillText(`ŠAMPIONÁT · závod ${cup.round + 1}/${CUP_TRACKS.length} · ${TRACK_NAMES[trackKey]}`, 18, 236 + wearRow + cars.length * 32);
+    ctx.fillText(`ŠAMPIONÁT · závod ${cup.round + 1}/${CUP_TRACKS.length} · ${TRACK_NAMES[trackKey]}${reverse ? ' (opačně)' : ''}`, 18, 236 + wearRow + cars.length * 32);
   }
   const bigText = (text, size, yy, col) => {
     ctx.textAlign = 'center'; ctx.font = `400 ${Math.round(size * 1.3)}px ${FONT}`;
@@ -3490,12 +4165,14 @@ function drawMinimap() {
   const mx = x => Math.round(x0 + (x - BB.x0) * s), my = y => Math.round(y0 + (y - BB.y0) * s);
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
   for (let i = 0; i < T.N; i += 2) { const p = T.C[i]; ctx.fillRect(mx(p[0]) - 4, my(p[1]) - 4, 8, 8); }
+  ctx.fillStyle = 'rgba(255,196,64,0.32)'; // shortcuts, a little thinner
+  for (const al of T.alts) for (let k = 0; k < al.n; k += 2) { const p = al.C[k]; ctx.fillRect(mx(p[0]) - 3, my(p[1]) - 3, 6, 6); }
   const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.fillRect(mx(x) - r, my(y) - r, 2 * r, 2 * r); };
   ctx.fillStyle = '#ff7a2a';
   for (const z of T.lava || []) ctx.fillRect(mx(z.sx0), my(z.level) - 1, Math.max(3, mx(z.sx1) - mx(z.sx0)), 5);
   const st = T.C[T.sIdx]; dot(st[0], st[1], 2, '#ffffff');
   if (player.lap > 0 && !player.finished) { const q = T.C[T.CHK[player.nextCp]]; dot(q[0], q[1], 2, '#5cff9d'); }
-  const g = ghosts[trackKey];
+  const g = ghosts[recKey()];
   if (mode === 'trial' && ghostOn && g && player.lap > 0) {
     const gi = Math.floor((raceSteps - player.lapStart) / 4) * 4;
     if (gi < g.rec.length) dot(g.rec[gi], g.rec[gi + 1], 3, 'rgba(207,230,255,0.8)');
@@ -3539,6 +4216,7 @@ function frameBody(now) {
       if (countT <= 0) { state = 'race'; say('START!', 1); if (mode === 'race') SND.count(true); }
     }
     messageT -= dt; cpFlashT -= dt;
+    if (test) test.banT -= dt;
     if (resultsT > 0 && (resultsT -= dt) <= 0) showResults();
     if (state === 'done' && !document.getElementById('results').hidden && Math.floor(now / 500) !== Math.floor((now - dt * 1000) / 500)) showResults();
 
@@ -3561,11 +4239,13 @@ function frameBody(now) {
       if (!c.alive || !nearCam(c.x, c.y, 150)) continue;
       const cs = Math.cos(c.a), sn = Math.sin(c.a);
       const ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed);
+      // puffs per second and thruster as the look was tuned at 60 fps, whatever the frame rate; fewer when frames run slow
+      let n = 0;
+      if (c.thrusting) { c.puffAcc = (c.puffAcc || 0) + dt * (c === player ? 120 : 60) * FX; n = Math.floor(c.puffAcc); c.puffAcc -= n; }
       for (const [px0, py] of PODS) {
         const lx = px0 * c.face;
         const wx = c.x + lx * cs - py * sn + ex * 16, wy = c.y + lx * sn + py * cs + ey * 16;
         if (c.thrusting) {
-          const n = Math.ceil(dt * (c === player ? 90 : 50));
           for (let i = 0; i < n; i++) {
             const sp = 250 + Math.random() * 200, j = (Math.random() - 0.5) * 0.5;
             const dx = Math.cos(ed + j), dy = Math.sin(ed + j);
@@ -3601,9 +4281,9 @@ function frameBody(now) {
 
 // expose a few internals for automated tests
 window.__game = { get cars() { return cars; }, get state() { return state; }, set state(s) { state = s; },
-  setup(track, m) { trackKey = track; mode = m; setupRace(); }, simStep, updateProgress, aiControl,
+  setup(track, m, rev = false) { trackKey = track; mode = m; reverse = rev; setupRace(); }, simStep, updateProgress, aiControl,
   get standings() { return standings; }, set standings(s) { standings = s; }, get finishOrder() { return finishOrder; },
-  snap() { updateCamera(0, true); }, showResults, crash(i) { const c = cars[i]; c.alive = false; c.wreckT = 1.3; explode(c); }, get T() { return T; }, get nParts() { return particles.length; }, frame, mouse, get test() { return test; }, TEST_TASKS, scr: (x, y) => [((x - cam.x) / S + BW / 2) * K, ((y - cam.y) / S + BH / 2) * K], get nVort() { return vortices.length; }, wallQuery: (x, y) => (wallQuery(x, y), [hitD, hitNX, hitNY]), updateIcicles, get save() { return save; }, again, get cup() { return cup; }, set cupMode(v) { cupMode = v; }, startGame, RIVALS, P, STEP, get countT() { return countT; }, set countT(v) { countT = v; }, get props() { return props; }, get statics() { return statics; }, get swings() { return swings; } };
+  snap() { updateCamera(0, true); }, showResults, crash(i) { const c = cars[i]; c.alive = false; c.wreckT = 1.3; explode(c); }, get T() { return T; }, get nParts() { return particles.length; }, frame, mouse, get test() { return test; }, TEST_TASKS, scr: (x, y) => [((x - cam.x) / S + BW / 2) * K, ((y - cam.y) / S + BH / 2) * K], get nVort() { return vortices.length; }, wallQuery: (x, y) => (wallQuery(x, y), [hitD, hitNX, hitNY]), updateIcicles, get save() { return save; }, again, get cup() { return cup; }, set cupMode(v) { cupMode = v; }, startGame, RIVALS, P, STEP, get countT() { return countT; }, set countT(v) { countT = v; }, get props() { return props; }, propCars, propStep, get statics() { return statics; }, get swings() { return swings; }, get quality() { return qLevel; }, setQuality, get qs() { return qs; } };
 
 // start once the pixel art is loaded
 const startBtn = document.getElementById('start');

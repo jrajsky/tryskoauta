@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Raketoauta – draft</title>
+<title>Tryskoauta – draft</title>
 <meta name="claude:search" content="Pixel-art side-view racing game where cars have rotating rocket thrusters instead of wheels. Aim the thrusters with the mouse and fire with the left button while gravity pulls the car down, like a lunar lander or cave flyer; thrusters overheat. Race computer opponents in a cave tunnel loop, an outdoor course around a floating island a volcano with lava pits and rising hot air, an ice cave with a slippery floor and falling icicles, or a figure-eight gold mine whose tunnels cross, an open desert canyon with mesas, a rock overhang and floating slabs, ride a six-race championship for points, a time trial against your best-lap ghost, or a timed pilot test of precision tasks in a hangar: hovering in zones, landing on pads, gate slaloms, a low tunnel and lighting birthday-cake candles with the thruster flame. Crates, barrels, cones, carts and rocks are physics props that the jet blast blows about. Synthesised sound effects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,8 +96,8 @@
 <div id="menu" class="overlay">
   <div class="card">
     <img id="banner" alt="">
-    <div class="hero"><img id="heroCar" alt=""><div><h1>RAKETOAUTA</h1>
-      <p class="sub">draft 30: každá trať má vlastní svět plný předmětů, jednorázové se rozbijí</p></div></div>
+    <div class="hero"><img id="heroCar" alt=""><div><h1>TRYSKOAUTA</h1>
+      <p class="sub">draft 31: nové jméno – Tryskoauta</p></div></div>
     <div class="label">Trať</div>
     <div class="choice" id="trackSel">
       <button data-v="test" id="testBtn">Zkouška pilota</button>
@@ -920,7 +920,10 @@ let reverse = false;             // drive the track backwards (not in the pilot 
 // records and ghosts are kept separately for each direction
 const recKey = (k = trackKey) => k + (reverse && k !== 'test' ? '~' : '');
 // best laps and time-trial ghosts are kept in the browser between visits
-const SAVE_KEY = 'raketoauta-v1';
+// One-time move of saved data from the old game name (Raketoauta) to the new one.
+try { for (const k of ['v1', 'quality', 'lock']) { const o = localStorage.getItem('raketoauta-' + k);
+  if (o !== null && localStorage.getItem('tryskoauta-' + k) === null) localStorage.setItem('tryskoauta-' + k, o); } } catch (e) { /* no storage */ }
+const SAVE_KEY = 'tryskoauta-v1';
 const save = { ghosts: {}, best: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { /* storage unavailable */ }
 const ghosts = save.ghosts;
@@ -1094,7 +1097,7 @@ const QUALITY = [
   { fx: 0.25, shimmer: 0, wisps: 0, motes: 0, haze: 0, vort: 16 }, // no lingering smoke lines
 ];
 const Q_SLOW = 21, Q_GOOD = 17.6;  // ms per frame averaged over a second: under ~48 fps is slow, a steady 57+ is good
-const Q_KEY = 'raketoauta-quality';
+const Q_KEY = 'tryskoauta-quality';
 let qLevel = 0, Q = QUALITY[0], FX = 1;
 const qs = { t: 0, n: 0, slow: 0, good: 0, clock: 0, upAt: -1e9, skip: 30, fps: 0, wait: QUALITY.map(() => 5) };
 try { const s = JSON.parse(localStorage.getItem(Q_KEY)); // start where the last session ended
@@ -2994,7 +2997,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) autoP
 const AIM_R = 170;               // how far the aim point can be from the car, css px
 const aimOff = { x: 120, y: -120 };
 let locked = false, lockOn = true, lockWorked = false, lockWarned = false, lockTold = false;
-try { const pr = JSON.parse(localStorage.getItem('raketoauta-lock')); if (pr === false) lockOn = false; } catch (e) { /* no storage */ }
+try { const pr = JSON.parse(localStorage.getItem('tryskoauta-lock')); if (pr === false) lockOn = false; } catch (e) { /* no storage */ }
 const inGame = () => state === 'countdown' || state === 'race' || (state === 'done' && document.getElementById('results').hidden);
 function lockMouse() {
   if (!lockOn || locked || !cv.requestPointerLock || lastPtr !== 'mouse') return;
@@ -3111,7 +3114,7 @@ function doKey(k) {
   }
   else if (k === 'l') {
     lockOn = !lockOn;
-    try { localStorage.setItem('raketoauta-lock', JSON.stringify(lockOn)); } catch (e) { /* no storage */ }
+    try { localStorage.setItem('tryskoauta-lock', JSON.stringify(lockOn)); } catch (e) { /* no storage */ }
     if (!lockOn) unlockMouse(); else if (inGame()) lockMouse();
     say(lockOn ? 'Zámek myši zapnut' : 'Zámek myši vypnut', 1.5);
   }

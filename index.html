@@ -97,7 +97,7 @@
   <div class="card">
     <img id="banner" alt="">
     <div class="hero"><img id="heroCar" alt=""><div><h1>TRYSKOAUTA</h1>
-      <p class="sub">draft 42: ohnivý hřib je jen klobouk bez nohy, oblak částic (vír ho natahuje a deformuje, ale neotáčí jako celek), větší, oba se rozletí do stran; při zážehu je samostatný oblak (nehýbe se s tryskou, nese ho vzduch, zastaví ho skála); plamen se ohýbá s proudem vzduchu a u země se zploští; zkouška pilota: místo slalomu odstrkování sudu; nová grafika poškození aut</p></div></div>
+      <p class="sub">draft 46: start – auta stojí na zemi v řadě s rozestupy (už ne na sobě ani na předmětech) a do startu se nepohnou; draft 45: menší HUD; draft 44: žádné brány – kolo se počítá podle uletěné trasy</p></div></div>
     <div class="label">Trať</div>
     <div class="choice" id="trackSel">
       <button data-v="test" id="testBtn">Zkouška pilota</button>
@@ -200,7 +200,7 @@ const STEP = 1 / 240, MASS = 1, INERTIA = 520;
 // draws the car toward the middle of the passage with FLOW_KC)
 const FLOW_V = 760, FLOW_K = 3.5, FLOW_KN = 6, FLOW_KC = 14;
 const LAVA_REACH = 320, LAVA_LIFT = 300, LAVA_HEAT = 0.55; // hot air above lava: height, lift px/s², heat per s
-const NCP = 8, LAPS = 3;
+const LAPS = 3;
 const WEAR_PER_OVERHEAT = 0.2;                 // five overheats wear the engines out completely
 const SPUT_RATE = 0.5, SPUT_RATE_W = 1.5;      // dropouts per second of thrust: base and extra at full wear
 const SPUT_MIN = 0.05, SPUT_VAR = 0.06, SPUT_VAR_W = 0.16; // dropout length in seconds
@@ -311,7 +311,6 @@ function centerline(t, ctrl) {
   Object.assign(t, { C, N, TAN, NRM });
   t.gate = i => [[t.C[i][0] + t.NRM[i][0] * t.C[i][2] / 2, t.C[i][1] + t.NRM[i][1] * t.C[i][2] / 2],
                  [t.C[i][0] - t.NRM[i][0] * t.C[i][2] / 2, t.C[i][1] - t.NRM[i][1] * t.C[i][2] / 2]];
-  t.CHK = Array.from({ length: NCP }, (_, k) => (t.sIdx + Math.floor(k * N / NCP)) % N);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of C) {
     x0 = Math.min(x0, p[0] - p[2] / 2); x1 = Math.max(x1, p[0] + p[2] / 2);
@@ -322,7 +321,7 @@ function centerline(t, ctrl) {
 
 // Driving a track backwards: the centerline is walked in the opposite order. The walls, the collider and the
 // decor stay as they are (the caps collider keeps its own reference to the forward C), only what is indexed
-// along the track is swapped: C, TAN, NRM, the start index and the checkpoints. The start line moves back by
+// along the track is swapped: C, TAN, NRM and the start index. The start line moves back by
 // GRID_BACK indices so the grid of cars stays on the same stretch of floor, now behind a line that faces the other way.
 const GRID_BACK = 46;
 function orientTrack(t, rev) {
@@ -335,19 +334,18 @@ function orientTrack(t, rev) {
     }
     Object.assign(t, t.bwd);
   } else Object.assign(t, f);
-  t.CHK = Array.from({ length: NCP }, (_, k) => (t.sIdx + Math.floor(k * N / NCP)) % N);
-  // what depends on the direction and on the walls: the shortcuts as routes, and where the beacons stand
+  // what depends on the direction and on the walls: the shortcuts as routes, and where the start flag stands
   // (the colliders are the track's own, COL is already set by setupRace)
   const o = back ? t.bwd : f;
   if (!o.alts) o.alts = (t.shortcuts || []).map(sc => makeAlt(t, sc, back));
-  if (!o.beacons) o.beacons = t.CHK.map(i => beaconSpot(t.gate(i)));
-  t.alts = o.alts; t.beacons = o.beacons;
+  if (o.flag === undefined) o.flag = floorSpot(t.gate(t.sIdx));
+  t.alts = o.alts; t.flag = o.flag;
 }
 
 // ---- Shortcuts. A shortcut is a side branch with its own centerline that leaves the main centerline at index a
 // and rejoins it at index b > a (neither may wrap through index 0 or sit on the start line). Everything that is
 // indexed along the track stays on the main centerline: a car on a shortcut is given the index of the main point
-// "at the same fraction" (map), so progress, checkpoints and standings need no second coordinate. The geometry
+// "at the same fraction" (map), so progress, laps and standings need no second coordinate. The geometry
 // (t.shortcuts, forward only) is built once; t.alts is the same set as routes in the current direction.
 function nearIdx(C, x, y) {
   let best = Infinity, bi = 0;
@@ -387,20 +385,12 @@ function makeAlt(t, sc, back) {
     TAN.push([tx, ty]); NRM.push([-ty, tx]);
   }
   const a = back ? N - sc.b : sc.a, b = back ? N - sc.a : sc.b;
-  const al = { id: sc.id, name: sc.name, a, b, C, TAN, NRM, n, w: sc.w, gates: [] };
+  const al = { id: sc.id, name: sc.name, a, b, C, TAN, NRM, n, w: sc.w };
   al.map = Array.from({ length: n }, (_, k) => Math.round(a + (b - a) * k / (n - 1)));
-  // a checkpoint that falls inside the shortcut has a gate of its own on it (the main one is not on the way)
-  for (let k = 1; k < NCP; k++) {
-    const c = t.CHK[k];
-    if (c <= a + 8 || c >= b - 8) continue;
-    const kk = Math.round((c - a) / (b - a) * (n - 1)), p = C[kk], h = p[2] / 2, nr = NRM[kk];
-    const g = [[p[0] + nr[0] * h, p[1] + nr[1] * h], [p[0] - nr[0] * h, p[1] - nr[1] * h]];
-    al.gates.push({ k, a: g[0], b: g[1], bc: beaconSpot(g) });
-  }
   return al;
 }
-// where a beacon stands for a gate: on the floor under the gate's lower end, or null when there is no floor
-function beaconSpot(g) {
+// the floor under the lower end of a cross-section of the track (where the start flag stands), or null when there is no floor
+function floorSpot(g) {
   const lo = g[0][1] > g[1][1] ? g[0] : g[1];
   for (let dy = -30; dy < 160; dy += 2) {
     wallQuery(lo[0], lo[1] + dy);
@@ -520,11 +510,11 @@ function buildIce() {
     // a narrow ice crevasse up through the right lobe
     { from: [3757, 1623], to: [3339, 533], tan: [130, 150], w: 170, name: 'Trhlina' },
   ]);
-  // big icicles on level stretches of ceiling, away from the start grid and the respawn points
+  // big icicles on level stretches of ceiling, away from the start grid (a respawn spot keeps clear of them, see hazardAt)
   t.icicles = [];
   const near = (i, j, d) => Math.min((i - j + t.N) % t.N, (j - i + t.N) % t.N) < d;
   for (let i = 0; i < t.N; i += 3) {
-    if (Math.abs(t.TAN[i][1]) > 0.3 || near(i, t.sIdx - 10, 48) || t.CHK.some(k => near(i, k + 4, 9))) continue;
+    if (Math.abs(t.TAN[i][1]) > 0.3 || near(i, t.sIdx - 10, 48)) continue;
     if (t.icicles.length && near(i, t.icicles[t.icicles.length - 1].i, 46)) continue;
     const [a, b] = t.gate(i), top = a[1] < b[1] ? a : b;
     t.icicles.push({ i, x: top[0], y: top[1], st: 0, t: 0, dy: 0, vy: 0 });
@@ -656,7 +646,8 @@ function buildOutdoor() {
   const segs = [];
   addSolid(segs, t.ground);
   addSolid(segs, t.island);
-  const CEIL = -550; // invisible ceiling so nobody flies off into space
+  const CEIL = -550; // invisible ceiling so nobody flies off into space (harmless to cars, see physStep)
+  t.ceilY = CEIL;
   addSeg(segs, [t.top[0][0] - 400, CEIL], [t.top[t.top.length - 1][0] + 400, CEIL], 0, 1);
   t.col = makeCollider(segs);
   t.grass = upFacing(t.top, false, -0.45).concat(upFacing(t.island, true, -0.45));
@@ -701,7 +692,6 @@ function buildDesert() {
   // the start line sits on the first straight, so the grid behind it stays over the sand
   let best = Infinity;
   t.C.forEach((p, i) => { const d = Math.hypot(p[0] - 1250, p[1] - 1610); if (d < best) { best = d; t.sIdx = i; } });
-  t.CHK = Array.from({ length: NCP }, (_, k) => (t.sIdx + Math.floor(k * t.N / NCP)) % t.N);
 
   const dune = x => 1800 + 55 * Math.sin(x / 330) + 35 * Math.sin(x / 127 + 1);
   const top = [[-1000, -1300], [-320, -400], [-80, 700], [10, 1450], [160, 1740]];
@@ -731,7 +721,8 @@ function buildDesert() {
   const segs = [];
   addSolid(segs, t.ground);
   for (const s of t.mesas) addSolid(segs, s);
-  const CEIL = -900; // invisible ceiling so nobody flies off into space
+  const CEIL = -900; // invisible ceiling so nobody flies off into space (harmless to cars, see physStep)
+  t.ceilY = CEIL;
   addSeg(segs, [t.top[0][0] - 400, CEIL], [t.top[t.top.length - 1][0] + 400, CEIL], 0, 1);
   t.col = makeCollider(segs);
   const r = rng(17), decor = [];
@@ -904,7 +895,7 @@ function makeCar(name, color, skill) {
     x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, face: 1,
     alive: true, wreckT: 0, airT: 1, invulnT: 0, flamePhase: Math.random() * 8, spool: 0, fl: 0, burnT: 0, offT: 1, cold: true, wasThr: false, groundI: 0, blastT: 0, char: 0, burnT: 0, heatNow: 0, wear: 0, sputT: 0, sputFx: false, hicT: 0, hicK: 0, smkAcc: 0, marks: [], markT: 0, scrT: 0, wreckKind: 'crash',
     heat: 0, overheated: false, wantThrust: false, thrusting: false, thrustDir: -Math.PI / 2,
-    cIdx: 0, lap: 0, nextCp: 1, lastCp: 0, lapStart: 0, lastLap: null, bestLap: null,
+    cIdx: 0, pIdx: 0, dist: 0, routeV: 0, offRouteT: 0, wrongT: 0, lap: 0, lapStart: 0, lastLap: null, bestLap: null,
     finished: false, finishTime: 0, prog: 0, bestProg: -1e9, stuckT: 0, crashes: 0, pushT: 0, overheats: 0,
   };
 }
@@ -929,7 +920,7 @@ const save = { ghosts: {}, best: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { /* storage unavailable */ }
 const ghosts = save.ghosts;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage full or blocked */ } }
-let message = '', messageT = 0, cpFlashT = 0, resultsT = 0, lastCount = 0;
+let message = '', messageT = 0, resultsT = 0, lastCount = 0;
 // championship: three races in a row, points by finishing place
 const CUP_TRACKS = ['cave', 'outdoor', 'volcano', 'ice', 'mine', 'desert'];
 const CUP_POINTS = [10, 6, 4, 2, 1];
@@ -938,6 +929,41 @@ let cupMode = false, cup = null; // cup: { round, pts: { name: points } }
 
 function say(text, t = 2) { message = text; messageT = t; }
 
+// ---- The starting grid. One slot per car behind the start line, each at least GRID_GAP px from the previous one
+// sideways (in a side view two cars closer than a car's length in x overlap, also on a slope), standing on the
+// floor and tilted with it, clear of lava and icicles. The cars are held there until the start (simStep).
+// dir 1 = the direction the track was built in, -1 = reversed; worked out on the forward centerline, so that
+// prerender can clear the decor from both directions' grids at once.
+const GRID_GAP = 106, GRID_FIRST = 5, GRID_SLOPE = 0.4;
+function gridSlots(t, dir, n) {
+  const f = t.fwd || t, C = f.C, TAN = f.TAN, N = t.N, slots = [];
+  let i = dir > 0 ? f.sIdx - GRID_FIRST : f.sIdx - GRID_BACK + GRID_FIRST; // see orientTrack for the reversed start
+  for (let k = 0; k < 600 && slots.length < n; k++, i -= dir) {
+    const j = ((i % N) + N) % N, p = C[j];
+    if (slots.length && Math.abs(p[0] - slots[slots.length - 1].x) < GRID_GAP) continue;
+    const pose = restPose(p[0], p[1], TAN[j][0] * dir >= 0 ? 1 : -1);
+    if (pose) slots.push(Object.assign(pose, { idx: dir > 0 ? j : (N - j) % N }));
+  }
+  return slots;
+}
+// a car standing on the floor below (x, cy): tilted with the floor under its pods, every collision point above it;
+// null where the floor is too steep there (where it bends up into a wall the car would rest on the wall, in the air)
+function restPose(x, cy, face) {
+  const down = (fx, fy) => { const d = rayWall(fx, fy, 0, 1, 900); return d < 0 || RLAVA ? null : fy + d; };
+  const fc = down(x, cy); // the floor under the middle; the other rays start just above it, so they cannot meet a side wall higher up
+  if (fc === null) return null;
+  const floor = fx => down(fx, fc - 60);
+  const l = floor(x - 24), r = floor(x + 24), nl = floor(x - 46), nr = floor(x + 46);
+  if (l === null || r === null || nl === null || nr === null || hazardAt(x, cy)) return null;
+  if (Math.abs(r - l) > 48 * GRID_SLOPE || Math.abs(nr - nl) > 92 * GRID_SLOPE) return null;
+  const a = Math.atan2(r - l, 48), cs = Math.cos(a), sn = Math.sin(a);
+  let y = Infinity;
+  for (const q of PTS) {
+    const lx = q.x * face, rx = lx * cs - q.y * sn, ry = lx * sn + q.y * cs, f = floor(x + rx);
+    if (f !== null) y = Math.min(y, f - ry - 2);
+  }
+  return { x, y, a, face };
+}
 function spawnAt(c, i) {
   for (let k = 0; k < 80 && hazardAt(T.C[i][0], T.C[i][1]); k++) i = (i + 4) % T.N;
   const p = T.C[i];
@@ -947,13 +973,26 @@ function spawnAt(c, i) {
   c.alive = true; c.invulnT = 0.4; c.airT = 1; c.stuckT = 0;
   c.cIdx = i;
 }
-function respawn(c) {
+// Back on the route a little behind where the car's progress stands (c.pIdx, see routeStep), so a crash costs
+// only the wreck's time and the short way back; a stuck computer driver (ahead) is put a little ahead instead,
+// past whatever held it. The spot is moved further (back, or ahead) until it is clear of icicles and has a
+// run-up of RESPAWN_LAVA px before any lava (a car starting at rest right at the edge of a pit falls in again).
+// The distance flown changes by the same number of points, so nothing is gained or lost on the lap count.
+const RESPAWN_BACK = 15, RESPAWN_AHEAD = 20, RESPAWN_LAVA = 320;
+function respawn(c, ahead = false) {
   c.char = 0; c.burnT = 0; c.marks = []; // a fresh car (worn engines stay worn, see c.wear)
   if (c.altPlan) for (const id in c.altPlan) c.altPlan[id].want = false; // a driver who came to grief in a shortcut gives it up for this lap
   c.alt = null; c.flowAlt = null; c.flow = 0;
   if (T.test && test) return testRespawn(c);
-  spawnAt(c, c.lap === 0 ? (T.sIdx - 10 + T.N) % T.N : (T.CHK[c.lastCp] + 4) % T.N);
+  const N = T.N;
+  let k = ahead ? RESPAWN_AHEAD : -RESPAWN_BACK;
+  for (let n = 0; n < 60; n++, k += ahead ? 4 : -4) { const p = T.C[(c.pIdx + k + N) % N]; if (!hazardAt(p[0], p[1]) && !lavaAt(p[0], p[1], RESPAWN_LAVA)) break; }
+  spawnAt(c, (c.pIdx + k + N) % N);
+  c.dist += routeOff(c.pIdx, c.cIdx); c.pIdx = c.cIdx;
+  c.bestProg = c.dist; c.offRouteT = c.wrongT = c.routeV = 0;
 }
+// signed number of centerline points from main index i to j (the shorter way round)
+const routeOff = (i, j) => ((j - i + T.N + (T.N >> 1)) % T.N) - (T.N >> 1);
 
 function setupRace() {
   T = TRACKS[trackKey]; COL = T.col;
@@ -965,7 +1004,13 @@ function setupRace() {
     ? [makeCar(RIVALS[0].name, RIVALS[0].color, RIVALS[0]), makeCar(RIVALS[1].name, RIVALS[1].color, RIVALS[1]),
        player, makeCar(RIVALS[2].name, RIVALS[2].color, RIVALS[2]), makeCar(RIVALS[3].name, RIVALS[3].color, RIVALS[3])]
     : [player];
-  cars.forEach((c, k) => spawnAt(c, (T.sIdx - 7 - 8 * k + T.N) % T.N));
+  const slots = T.test ? [] : gridSlots(T, reverse ? -1 : 1, cars.length);
+  cars.forEach((c, k) => {
+    const g = slots[k];
+    spawnAt(c, g ? g.idx : (T.sIdx - 7 - 8 * k + T.N) % T.N);
+    if (g) { c.x = g.x; c.y = g.y; c.a = g.a; c.face = g.face; c.airT = 0; }
+    c.pIdx = c.cIdx; c.dist = routeOff(T.sIdx, c.cIdx);
+  });
   finishOrder = []; standings = cars.slice();
   raceSteps = 0; rec = [];
   particles.length = 0; booms.length = 0; mushrooms.length = 0; vortices.length = 0; trails.length = 0; trailPts = 0; hazeTiles.clear();
@@ -1634,7 +1679,7 @@ const CHAR_PROF = { // r: how readily it chars, max: how black it gets, fl: smal
 const NO_CHAR = { r: 0, max: 0, fl: 0 };
 // sprites painted into the terrain (stalagmites, trees...): what they are made of; anything not listed is rock
 const STATIC_MAT = { pine: 'soft', pine_tall: 'soft', tree_oak: 'soft', bush: 'soft', flowers: 'soft', dead_tree: 'soft', roots: 'soft', cobweb: 'soft', cactus: 'soft', cactus_small: 'soft', palm: 'soft',
-  sign: 'wood', sign_cross: 'wood', pickaxe: 'metal', vent: 'metal', beacon: 'metal', flag: 'soft', lantern: 'metal', floodlight: 'metal', ice_lamp: 'glass',
+  sign: 'wood', sign_cross: 'wood', pickaxe: 'metal', vent: 'metal', flag: 'soft', lantern: 'metal', floodlight: 'metal', ice_lamp: 'glass',
   glow_pool: 'glass', windmill: 'wood', apple_tree: 'soft', steam_pipes: 'metal', drill_rig: 'metal', snow_pine: 'glass', igloo: 'glass', frost_stalactite: 'glass',
   timber_frame: 'wood', totem: 'wood', oil_derrick: 'wood', water_tower: 'wood',
   crystal: 'glass', ice_crystal: 'glass', icicles: 'glass', icicle_big: 'glass', snowdrift: 'glass', frozen_mammoth: 'glass', drip: 'glass' };
@@ -2169,7 +2214,9 @@ function physStep(c, dt, racing) {
     const e = -vn > 150 ? 0.3 : 0;
     const jn = -(1 + e) * vn / (1 / MASS + rn * rn / INERTIA);
     c.vx += jn * nx / MASS; c.vy += jn * ny / MASS; c.w += (rx * jn * ny - ry * jn * nx) / INERTIA;
-    if (-vn > impact) { impact = -vn; ix = px; iy = py; inx = nx; iny = ny; ilx = p.x; ily = p.y; }
+    // the invisible ceiling of the open tracks only turns the car back: the player cannot see it, so a hit must never wreck or mark the car
+    const softCeil = T.ceilY !== undefined && nx === 0 && ny === 1 && Math.abs(py - T.ceilY) < 60;
+    if (!softCeil && -vn > impact) { impact = -vn; ix = px; iy = py; inx = nx; iny = ny; ilx = p.x; ily = p.y; }
 
     const tx = -ny, ty = nx;
     const vt = (c.vx - c.w * ry) * tx + (c.vy + c.w * rx) * ty;
@@ -2338,7 +2385,7 @@ let props = [], swings = [], statics = [];
 
 function setupProps() {
   props = []; swings = []; statics = [];
-  // things drawn on their own (animated decor, icicles, checkpoint lamps) char through the same records
+  // things drawn on their own (animated decor, icicles) char through the same records
   const own = (name, x, y, hw, hh, mat) => { const o = { name, self: true, def: { mat }, hw, hh, rad: Math.hypot(hw, hh), x, y, a: 0, vx: 0, vy: 0, char: 0, burnT: 0 }; statics.push(o); return o; };
   for (const a of T.anims || []) {
     const b = SPR.decorBox[a.name];
@@ -2346,8 +2393,6 @@ function setupProps() {
   }
   const ib = SPR.decorBox.icicle_big;
   for (const ic of T.icicles || []) { ic.ad = ib ? own('icicle_big', ic.x, ic.y + (ib.y1 - ib.y0) * S / 2, 14, (ib.y1 - ib.y0) * S * 0.45, 'glass') : null; ic.ad && (ic.ad.len = (ib.y1 - ib.y0) * S); }
-  const bcb = SPR.decorBox.beacon;
-  T.beaconAd = (T.beacons || []).map(bc => bc && bcb ? own('beacon', bc[0], bc[1] - (bcb.y1 - bcb.y0) * S / 2, (bcb.x1 - bcb.x0 + 1) * S * 0.4, (bcb.y1 - bcb.y0 + 1) * S * 0.4, 'metal') : null);
   for (const d of T.statics || []) { // painted-in decor can char too: a soot overlay drawn over the terrain
     const mat = STATIC_MAT[d.name] || 'rock', b = d.b, h = d.img.height;
     const y0 = d.flip ? h - 1 - b.y1 : b.y0, y1 = d.flip ? h - 1 - b.y0 : b.y1;
@@ -2799,9 +2844,10 @@ function jetBlast() {
 
 function simStep() {
   const racing = state === 'race' || state === 'done';
-  for (const c of cars) physStep(c, STEP, racing);
+  const hold = state === 'countdown' && !T.test; // the grid stands still until the start (nothing slides off it)
+  for (const c of cars) if (hold) c.vx = c.vy = c.w = 0; else physStep(c, STEP, racing);
   jetBlast();
-  carCollisions();
+  if (!hold) carCollisions();
   propStep(STEP);
   if (racing) {
     raceSteps++;
@@ -2809,10 +2855,43 @@ function simStep() {
   }
 }
 
-// ============================================================ laps, checkpoints, standings
-function updateProgress(c) {
+// ============================================================ laps, progress, standings
+// There are no checkpoints. Each car has a pointer on the main centerline (c.pIdx) and the number of centerline
+// points it has flown along the route since the start line (c.dist; a lap is T.N). Each frame routeStep moves
+// the pointer to the nearest route point (main line or shortcut; a shortcut point counts as the main index at
+// the same fraction, al.map) from ROUTE_BACK points behind it to an eighth of a lap ahead, but only when the car
+// is within reach of that point. A car that strays further (on the open tracks) leaves the pointer waiting
+// where it left the route, so a stretch that was skipped is never counted, and the player is shown the way
+// back (drawChevrons, drawGuide). Going backwards counts backwards. A lap is complete when c.dist reaches
+// lap × T.N, so the start line has to be crossed with the whole lap behind it.
+const ROUTE_BACK = 40, ROUTE_REACH = 260; // reach: how far beyond the route's half-width the car may be
+function routeStep(c) {
+  const C = T.C, N = T.N, ahead = N >> 3;
+  let best = Infinity, bk = 0, bw = 0;
+  for (let k = -ROUTE_BACK; k <= ahead; k++) {
+    const p = C[(c.pIdx + k + N) % N], d = (p[0] - c.x) ** 2 + (p[1] - c.y) ** 2;
+    if (d < best) { best = d; bk = k; bw = p[2]; }
+  }
+  for (const al of T.alts) for (let k = 0; k < al.n; k++) {
+    const off = routeOff(c.pIdx, al.map[k]);
+    if (off < -ROUTE_BACK || off > ahead) continue;
+    const p = al.C[k], d = (p[0] - c.x) ** 2 + (p[1] - c.y) ** 2;
+    if (d < best) { best = d; bk = off; bw = p[2]; }
+  }
+  const reach = bw / 2 + ROUTE_REACH;
+  if (best > reach * reach) return false;
+  c.pIdx = (c.pIdx + bk + N) % N; c.dist += bk;
+  return true;
+}
+// the point on the route a little ahead of the car's progress: on its shortcut when it is in one
+function routeAhead(c, k) {
+  const i = (c.pIdx + k) % T.N;
+  if (c.alt && i >= c.alt.a && i < c.alt.b) { const al = c.alt; return al.C[Math.min(al.n - 1, Math.round((i - al.a) / (al.b - al.a) * (al.n - 1)))]; }
+  return T.C[i];
+}
+function updateProgress(c, dt) {
   if (!c.alive || T.test) return;
-  const N = T.N, win = N / NCP / 2;
+  const N = T.N;
   c.cIdx = trackIdx(c);
   if (c.alt !== onAlt) { // taking a shortcut (a short message the first time in a race)
     if (onAlt && c === player && !c.altSaid && mode !== 'test') { say('Zkratka!', 1); c.altSaid = true; }
@@ -2823,21 +2902,27 @@ function updateProgress(c) {
   c.flowAlt = flowAlt; c.altK = flowK;
   // (and not on the main line: a car cruising past the mouth within 60 px of it is not drawn in)
   c.flow = flowAlt ? Math.max(0, Math.min(1, Math.min(flowK - 2, flowAlt.n - 3 - flowK) / 8, (flowMain - 60) / 70)) : 0;
+  const d0 = c.dist, on = routeStep(c); // (also after the finish, so a crash there puts the car back near it)
   if (c.finished) { c.prog = 1e9 - c.finishTime; return; }
-  let rel = (c.cIdx - T.sIdx + N) % N;
-  if (rel < win) {
-    if (c.lap === 0) startLap(c, 1);
-    else if (c.nextCp === 0) completeLap(c);
-  } else if (c.lap > 0 && c.nextCp > 0 && (c.cIdx - T.CHK[c.nextCp] + N) % N < win) {
-    c.lastCp = c.nextCp; c.nextCp = (c.nextCp + 1) % NCP;
-    if (c === player) { cpFlashT = 0.6; SND.cp(); }
+  if (c.dist >= c.lap * N) { if (c.lap === 0) startLap(c, 1); else completeLap(c); }
+  c.prog = c.finished ? 1e9 - c.finishTime : c.dist;
+  // the player is told when off the route or going the wrong way, and an arrow shows the way (drawGuide)
+  if (c === player && !c.ai) {
+    if (state !== 'race') { c.offRouteT = c.wrongT = 0; return; }
+    if (!dt) return;
+    c.routeV += ((c.dist - d0) / dt - c.routeV) * Math.min(1, dt * 4); // points per second along the route, smoothed
+    c.offRouteT = on ? 0 : c.offRouteT + dt;
+    c.wrongT = on && c.routeV < -8 ? c.wrongT + dt : 0;
+    if (messageT < 0.15) {
+      if (c.offRouteT > OFF_ROUTE_T) say('ZPĚT NA TRAŤ', 1);
+      else if (c.wrongT > WRONG_WAY_T) say('ŠPATNÝ SMĚR', 1);
+    }
   }
-  if (c.lap > 0 && c.nextCp !== 0 && rel > N - win) rel -= N; // rolled back over the line
-  c.prog = c.finished ? 1e9 - c.finishTime : c.lap === 0 ? rel - N : (c.lap - 1) * N + rel;
 }
+const OFF_ROUTE_T = 1, WRONG_WAY_T = 0.8;
 function startLap(c, n) {
-  c.lap = n; c.nextCp = 1; c.lastCp = 0; c.lapStart = raceSteps;
-  if (c === player) { rec = []; if (n > 1) SND.lap(); if (mode === 'race') say(n === LAPS ? 'Poslední kolo!' : 'Kolo ' + n, 1.2); }
+  c.lap = n; c.lapStart = raceSteps;
+  if (c === player) { rec = []; if (n > 1) SND.lap(); if (mode === 'race') say((n === LAPS ? 'Poslední kolo!' : 'Kolo ' + n) + (n > 1 && c.lastLap ? '  ·  ' + fmt(c.lastLap) : ''), n > 1 ? 2 : 1.2); }
 }
 function completeLap(c) {
   const t = (raceSteps - c.lapStart) * STEP;
@@ -3133,7 +3218,7 @@ function testTarget() {
 function drawTestHud(now) {
   const p = player, task = TEST_TASKS[Math.min(test.i, TEST_TASKS.length - 1)];
   const left = Math.max(0, TEST_LIMIT - test.t);
-  panel(14, 14, 330, 216);
+  panel(14, 14, 330, 172);
   ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
   ctx.fillText('ZKOUŠKA PILOTA', 28, 24);
   ctx.fillText(`ÚKOL ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, 250, 24);
@@ -3161,7 +3246,6 @@ function drawTestHud(now) {
   ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(28, y, 200, 12);
   ctx.fillStyle = '#78ffaa'; ctx.fillRect(28, y, Math.round(200 * Math.min(1, frac)), 12);
   ctx.fillStyle = '#c9c3ba'; ctx.fillText(label, 238, y - 3);
-  drawHeatGauge(p, 28, 192, now);
   // the current task, large in the middle of the screen when it starts (fades out)
   if (test.banT > 0 && !test.over) {
     const al = Math.min(1, test.banT * 1.5), cx = W / 2, cy = H * 0.22;
@@ -3280,7 +3364,7 @@ function aiControl(c, dt) {
   // stuck? put it back on track
   if (c.finished) c.stuckT = 0;
   else if (c.prog > c.bestProg + 2) { c.bestProg = c.prog; c.stuckT = 0; }
-  else if (state !== 'countdown' && (c.stuckT += dt) > 4) respawn(c);
+  else if (state !== 'countdown' && (c.stuckT += dt) > 4) respawn(c, true);
 }
 
 // ============================================================ input
@@ -3586,7 +3670,7 @@ function buildSprites() {
   SPR.boom = Object.keys(IMG).filter(k => /^boom_\d+$/.test(k)).sort((a, b) => a.slice(5) - b.slice(5)).map(k => IMG[k]);
   if (!SPR.boom.length && IMG.explosion) SPR.boom = [IMG.explosion];
   SPR.decorBox = {};
-  for (const k of ['crystal', 'stalagmite', 'stalactite', 'mushrooms', 'lantern', 'pine', 'pine_tall', 'tree_oak', 'bush', 'boulder', 'flowers', 'roots', 'flag', 'beacon',
+  for (const k of ['crystal', 'stalagmite', 'stalactite', 'mushrooms', 'lantern', 'pine', 'pine_tall', 'tree_oak', 'bush', 'boulder', 'flowers', 'roots', 'flag',
     'obsidian', 'magma_rock', 'vent', 'dead_tree', 'drip', 'sign',
     'ice_crystal', 'snowdrift', 'frozen_mammoth', 'icicles', 'ice_lamp', 'icicle_big',
     'ore_pile', 'crates', 'pickaxe', 'mine_cart', 'cobweb', 'sign_cross', 'cones', 'barrels', 'floodlight', 'toolcart',
@@ -3680,9 +3764,17 @@ function tracePath(g, pts, close = true) {
 // rock highlights along the surface, and decorations (trees, crystals).
 function prerender(t) {
   if (t.tc) return;
-  // nothing stands right under a checkpoint beacon or the start flag
-  const bcs = (t.beacons || []).filter(Boolean);
-  if (bcs.length && t.decor) t.decor = t.decor.filter(d => !bcs.some(b => Math.abs(b[0] - d.x) < 80 && Math.abs(b[1] - d.y) < 170));
+  // nothing stands right under the start flag, and nothing on the floor of the starting grid (either direction)
+  const fl = t.flag;
+  if (fl && t.decor) t.decor = t.decor.filter(d => !(Math.abs(fl[0] - d.x) < 80 && Math.abs(fl[1] - d.y) < 170));
+  if (!t.test && t.decor) {
+    const slots = gridSlots(t, 1, 5).concat(gridSlots(t, -1, 5));
+    t.decor = t.decor.filter(d => {
+      if (!d.up) return true;
+      const b = SPR.decorBox[d.img], hw = b ? (b.x1 - b.x0 + 1) * S / 2 : 40;
+      return !slots.some(g => Math.abs(g.x - d.x) < 56 + hw && d.y > g.y - 60 && d.y < g.y + 160);
+    });
+  }
   const m = t.caps ? [t.BB.x0 - 900, t.BB.y0 - 700, t.BB.x1 + 900, t.BB.y1 + 700]
     : t.enclosed ? [-1100, -1000, 5000, 3000] : t.bounds || [-900, -700, 6100, 2700];
   const ax0 = Math.floor(m[0] / S), ay0 = Math.floor(m[1] / S);
@@ -3818,9 +3910,8 @@ function prerender(t) {
     else { g.drawImage(img, dx, dy); t.statics.push({ name, img, dx, dy, flip: !up && FLIP_HANG.has(name), b }); }
   };
   for (const d of t.decor) if (!(d.up ? PROPS[d.img] || BREAKS[d.img] : SWING[d.img]) && !(SMASH[d.img] && !!d.up === !SMASH[d.img].hang)) stamp(d.img, d.x, d.y, d.up); // loose props are drawn live
-  // checkpoint beacons and the start flag stand on the floor below each gate's lower end
-  // (t.beacons was placed by orientTrack)
-  if (t.beacons[0] && !t.test) stamp('flag', t.beacons[0][0] - 26, t.beacons[0][1], true);
+  // the start flag stands on the floor below the start line's lower end (t.flag was placed by orientTrack)
+  if (t.flag && !t.test) stamp('flag', t.flag[0] - 26, t.flag[1], true);
   if (t.crossSigns) {
     // the crossing: centerline points far apart along the track but close in space
     let ci = -1, cj = -1, bd = Infinity;
@@ -4017,63 +4108,71 @@ function drawAnims(ox, oy, now) {
   }
 }
 
+// Route chevrons: they show which way the race goes, and for the player also how much of the lap counts so far.
+// Chevrons the player's progress has passed this lap go dark, those still ahead stay lit and the next two
+// are green. A stretch that was skipped (see routeStep) therefore stays lit behind the car.
 function drawChevrons(ox, oy) {
   if (T.test) return;
-  const col = T.enclosed ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.28)';
-  for (let i = 30; i < T.N; i += 55) {
+  const N = T.N, out = !T.enclosed, pl = player;
+  const live = pl && !pl.ai && !pl.finished && (state === 'race' || state === 'countdown' || state === 'pause');
+  const prel = live ? pl.dist - Math.max(0, pl.lap - 1) * N : null; // the player's progress in this lap
+  // a chevron at main index i is passed (-1), still to go (0), or one of the next two or three (1, green);
+  // win: how many main points the next ones span (shortcut chevrons stand closer together)
+  const look = (i, win) => {
+    if (prel === null) return 0;
+    const rel = (i - T.sIdx + N) % N;
+    return rel < prel ? -1 : rel - prel < win ? 1 : 0;
+  };
+  const LIT = out ? 0.32 : 0.16, DIM = out ? 0.1 : 0.05, NEXT = out ? 0.85 : 0.6;
+  const col = st => st < 0 ? `rgba(255,255,255,${DIM})` : st > 0 ? `rgba(92,255,157,${NEXT})` : `rgba(255,255,255,${LIT})`;
+  for (let i = 30; i < N; i += 55) {
     const [wx, wy] = T.C[i], [tx, ty] = T.TAN[i], nx = -ty, ny = tx;
     const x = wx / S + ox, y = wy / S + oy;
     if (!onBuf(x, y, 30)) continue;
-    const tipx = x + tx * 5, tipy = y + ty * 5;
-    pixLine(x - tx * 11 + nx * 13, y - ty * 11 + ny * 13, tipx, tipy, col, 0, 0, 3);
-    pixLine(x - tx * 11 - nx * 13, y - ty * 11 - ny * 13, tipx, tipy, col, 0, 0, 3);
+    const tipx = x + tx * 5, tipy = y + ty * 5, c = col(look(i, 110));
+    pixLine(x - tx * 11 + nx * 13, y - ty * 11 + ny * 13, tipx, tipy, c, 0, 0, 3);
+    pixLine(x - tx * 11 - nx * 13, y - ty * 11 - ny * 13, tipx, tipy, c, 0, 0, 3);
   }
   // shortcuts: closer together and amber, so the way in can be spotted
-  const hot = 'rgba(255,196,64,' + (T.enclosed ? 0.3 : 0.5) + ')';
-  for (const al of T.alts) for (let k = 4; k < al.n - 2; k += 4) {
+  const HOT = out ? 0.5 : 0.3;
+  for (const al of T.alts) for (let k = 4, win = 10 * (al.b - al.a) / (al.n - 1); k < al.n - 2; k += 4) {
     const [wx, wy] = al.C[k], [tx, ty] = al.TAN[k], nx = -ty, ny = tx, hw = Math.min(13, al.w / S / 2 - 3);
     const x = wx / S + ox, y = wy / S + oy;
     if (!onBuf(x, y, 30)) continue;
-    pixLine(x - tx * 9 + nx * hw, y - ty * 9 + ny * hw, x + tx * 4, y + ty * 4, hot, 0, 0, 3);
-    pixLine(x - tx * 9 - nx * hw, y - ty * 9 - ny * hw, x + tx * 4, y + ty * 4, hot, 0, 0, 3);
+    const st = look(al.map[k], win), c = st < 0 ? `rgba(255,196,64,${DIM})` : st > 0 ? `rgba(92,255,157,${NEXT})` : `rgba(255,196,64,${HOT})`;
+    pixLine(x - tx * 9 + nx * hw, y - ty * 9 + ny * hw, x + tx * 4, y + ty * 4, c, 0, 0, 3);
+    pixLine(x - tx * 9 - nx * hw, y - ty * 9 - ny * hw, x + tx * 4, y + ty * 4, c, 0, 0, 3);
   }
 }
 
-function drawGates(ox, oy) {
+// the checkered start/finish line (the only line across the track; laps are counted by routeStep)
+function drawStartLine(ox, oy) {
   if (T.test) return drawTest(ox, oy, performance.now());
-  const out = !T.enclosed;
-  const list = [];
-  for (let k = 0; k < NCP; k++) list.push([k, T.gate(T.CHK[k]), T.beacons && T.beacons[k], T.beaconAd && T.beaconAd[k]]);
-  for (const al of T.alts) for (const g of al.gates) list.push([g.k, [g.a, g.b], g.bc, null]); // a checkpoint passed on a shortcut
-  for (const [k, [a, b], bc, ad] of list) {
-    const ax = a[0] / S + ox, ay = a[1] / S + oy, bxx = b[0] / S + ox, byy = b[1] / S + oy;
-    if (!onBuf(ax, ay, 200) && !onBuf(bxx, byy, 200)) continue;
-    if (k === 0) { // checkered start/finish, three squares wide
-      const dx = bxx - ax, dy = byy - ay, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-      const n = Math.round(len);
-      for (let i = 0; i <= n; i++) for (let j = -1; j <= 1; j++) {
-        bx.fillStyle = ((Math.floor(i / 2) + j) & 1) ? '#f4f4f4' : '#15151a';
-        px(ax + ux * i - uy * j * 2, ay + uy * i + ux * j * 2, 2, 2);
-      }
-      if (out) { bx.fillStyle = '#d33'; px(ax - 2, ay - 2, 4, 4); px(bxx - 2, byy - 2, 4, 4); }
-    } else {
-      const isNext = player && player.lap > 0 && !player.finished && k === player.nextCp;
-      const col = isNext ? '#5cff9d' : out ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)';
-      pixLine(ax, ay, bxx, byy, col, 4, 3, isNext ? 2 : 1);
-      if (bc && IMG.beacon) {
-        const b = SPR.decorBox.beacon, x = Math.round(bc[0] / S + ox - (b.x0 + b.x1) / 2), y = Math.round(bc[1] / S + oy - b.y1) + 1;
-        bx.globalAlpha = isNext ? 1 : 0.7;
-        bx.drawImage(IMG.beacon, x, y);
-        if (ad && ad.char > 0.04) bx.drawImage(charOverlay('beacon', IMG.beacon, charLevel(ad.char)), x, y);
-        bx.globalAlpha = 1;
-        if (isNext && Math.floor(performance.now() / 250) % 2) { // blinking halo around the lamp
-          const lx = x + (b.x0 + b.x1) / 2, ly = y + b.y0 + 2;
-          bx.fillStyle = 'rgba(92,255,157,0.55)';
-          for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [-3, -3], [3, -3], [-3, 3], [3, 3]]) px(lx + dx, ly + dy, 2, 2);
-        }
-      } else if (out) { bx.fillStyle = isNext ? '#5cff9d' : '#e8e8e8'; px(ax - 1, ay - 1, 3, 3); px(bxx - 1, byy - 1, 3, 3); }
-    }
+  const [a, b] = T.gate(T.sIdx);
+  const ax = a[0] / S + ox, ay = a[1] / S + oy, bxx = b[0] / S + ox, byy = b[1] / S + oy;
+  if (!onBuf(ax, ay, 200) && !onBuf(bxx, byy, 200)) return;
+  const dx = bxx - ax, dy = byy - ay, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+  const n = Math.round(len);
+  for (let i = 0; i <= n; i++) for (let j = -1; j <= 1; j++) {
+    bx.fillStyle = ((Math.floor(i / 2) + j) & 1) ? '#f4f4f4' : '#15151a';
+    px(ax + ux * i - uy * j * 2, ay + uy * i + ux * j * 2, 2, 2);
   }
+  if (!T.enclosed) { bx.fillStyle = '#d33'; px(ax - 2, ay - 2, 4, 4); px(bxx - 2, byy - 2, 4, 4); }
+}
+
+// When the player is off the route or going the wrong way: a big blinking green arrow beside the car that
+// points to where the route goes on (off the route: back to where the counted part of the lap ends).
+function drawGuide(p, X, Y, now) {
+  const off = p.offRouteT > OFF_ROUTE_T * 0.5, wrong = p.wrongT > WRONG_WAY_T * 0.5;
+  if (!off && !wrong) return;
+  const q = routeAhead(p, off ? 4 : 30), d = Math.atan2(q[1] - p.y, q[0] - p.x), cx = Math.cos(d), cy = Math.sin(d);
+  const r0 = 62, hx = X + cx * (r0 + 26), hy = Y + cy * (r0 + 26);
+  const segs = [[X + cx * r0, Y + cy * r0, hx - cx * 3, hy - cy * 3],
+    [hx, hy, hx - Math.cos(d - 0.6) * 14, hy - Math.sin(d - 0.6) * 14],
+    [hx, hy, hx - Math.cos(d + 0.6) * 14, hy - Math.sin(d + 0.6) * 14]];
+  const col = Math.floor(now / 180) % 2 ? '#5cff9d' : '#d8ffe6';
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 6);
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, col, 0, 0, 3);
 }
 
 const FLAME = ['#fffbe0', '#fff1a0', '#ffd35a', '#ffb03a', '#ff8a2a', '#f0602a', '#d8401c'];
@@ -4405,7 +4504,7 @@ function render(now) {
   drawAnims(ox, oy, now);
   drawProps(ox, oy, now);
   if (!T.enclosed) drawChevrons(ox, oy);
-  drawGates(ox, oy);
+  drawStartLine(ox, oy);
   drawHaze(ox, oy);
   if (Q.shimmer) drawShimmer(ox, oy, now);
 
@@ -4506,12 +4605,26 @@ function render(now) {
         [hx, hy, hx - Math.cos(d + 0.55) * 9, hy - Math.sin(d + 0.55) * 9]];
       for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 4);
       for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, col, 0, 0, 2);
+      if (!T.test && state === 'race') drawGuide(p, X, Y, now);
     }
-    if (at && p.heat > 0.02) {
-      const [X, Y] = at, blink = p.overheated && Math.floor(now / 120) % 2;
-      bx.fillStyle = '#0b0c12'; px(X - 13, Y - 25, 26, 4);
+    // the thruster heat bar over the car (the HUD has none): its frame blinks orange while another car's jet
+    // heats this one; while overheated a white mark shows where the thrusters come back; below it one pip
+    // per overheat the engines have survived (c.wear, not in the pilot test)
+    const wl = T.test ? 0 : Math.round(p.wear / WEAR_PER_OVERHEAT);
+    if (at && (p.heat > 0.02 || wl)) {
+      const [X, Y] = at, blink = p.overheated && Math.floor(now / 120) % 2, jet = p.hot > 0.15 && Math.floor(now / 200) % 2;
+      bx.fillStyle = jet ? '#ff7a3a' : '#0b0c12'; px(X - 16, Y - 27, 32, 5);
+      bx.fillStyle = 'rgba(255,255,255,0.14)'; px(X - 15, Y - 26, 30, 3);
       bx.fillStyle = blink ? '#ffffff' : heatColor(p.heat, p.overheated);
-      px(X - 12, Y - 24, Math.max(1, Math.round(24 * p.heat)), 2);
+      if (p.heat > 0.02) px(X - 15, Y - 26, Math.max(1, Math.round(30 * Math.min(1, p.heat))), 3);
+      if (p.overheated) { bx.fillStyle = '#ffffff'; px(X - 15 + Math.round(30 * HEAT_RESUME), Y - 28, 1, 7); }
+      if (wl) {
+        bx.fillStyle = '#0b0c12'; px(X - 8, Y - 22, 17, 4);
+        for (let i = 0; i < 5; i++) {
+          bx.fillStyle = i < wl ? (wl >= 4 ? '#ff3b2a' : wl >= 2 ? '#ff7a3a' : '#ffc34a') : 'rgba(255,255,255,0.18)';
+          px(X - 7 + i * 3, Y - 21, 2, 2);
+        }
+      }
     }
   }
 
@@ -4562,87 +4675,58 @@ function panel(x, y, w, h) {
   ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y + h - 2, w, 2); ctx.fillRect(x, y, 2, h); ctx.fillRect(x + w - 2, y, 2, h);
 }
 
-function drawHeatGauge(p, lx, y, now) {
-  ctx.fillStyle = p.overheated ? '#ff6a4a' : '#8b91a5'; ctx.font = `400 17px ${FONT}`;
-  ctx.fillText(p.overheated ? 'PŘEHŘÁTO!' : p.hot > 0.15 && Math.floor(now / 200) % 2 ? 'ŽÁR!' : 'TRYSKY', lx, y);
-  const segs = 16, sw = 8, x0 = lx + 82;
-  const blink = p.overheated && Math.floor(now / 150) % 2;
-  for (let i = 0; i < segs; i++) {
-    const lit = (i + 0.5) / segs <= p.heat;
-    ctx.fillStyle = lit ? (blink ? '#ffffff' : heatColor((i + 1) / segs, p.overheated)) : 'rgba(255,255,255,0.1)';
-    ctx.fillRect(x0 + i * (sw + 1), y + 3, sw, 12);
+// A pilot's portrait in the car's colour, small, with what is happening to the car: crashed (grey, red frame),
+// overheated (blinking frame), finished (a checkered corner). The player's has a white outline.
+function drawFace(c, x, y, sz, now) {
+  const dead = !c.alive, hot = c.overheated && Math.floor(now / 200) % 2;
+  if (c === player) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 2, sz + 4, sz + 4); }
+  ctx.fillStyle = dead ? '#ff3b2a' : hot ? '#ff8a3a' : c.color; ctx.fillRect(x, y, sz, sz);
+  ctx.fillStyle = '#0b0c12'; ctx.fillRect(x + 2, y + 2, sz - 4, sz - 4);
+  if (IMG[c.pilot]) {
+    ctx.globalAlpha = dead ? 0.35 : 1;
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(IMG[c.pilot], x + 2, y + 2, sz - 4, sz - 4); ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + Math.round(segs * HEAT_RESUME) * (sw + 1) - 1, y - 3, 1, 18);
-}
-function drawWear(p, lx, y, now) { // five pips: one per overheat survived
-  const lit = Math.round(p.wear / WEAR_PER_OVERHEAT), sputter = p.sputT > 0;
-  ctx.font = `400 17px ${FONT}`; ctx.fillStyle = sputter ? '#ffd27a' : '#8b91a5';
-  ctx.fillText('MOTORY', lx, y);
-  for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = i < lit ? (lit >= 4 ? '#ff3b2a' : lit >= 2 ? '#ff7a3a' : '#ffc34a') : 'rgba(255,255,255,0.1)';
-    ctx.fillRect(lx + 82 + i * 22, y + 3, 20, 12);
+  if (c.finished) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    ctx.fillStyle = (i + j) & 1 ? '#15151a' : '#f4f4f4'; ctx.fillRect(x + sz - 10 + i * 4, y + sz - 10 + j * 4, 4, 4);
   }
 }
+const shadowText = (t, x, y, col) => { ctx.fillStyle = '#000'; ctx.fillText(t, x + 2, y + 2); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+// The HUD is one small panel top left. Race: the place, big, and the field as portraits in running order,
+// then the lap and the race time. Time trial: the lap time, big, and the record. Thruster heat and engine
+// wear are shown on the bar over the player's car (drawCarPx's caller), where the player is looking.
 function drawHUD(now) {
   if (state === 'menu' || !player) return;
   const p = player, race = mode === 'race';
-  const wearRow = p.wear > 0 && !T.test ? 24 : 0; // a row for the engine wear appears after the first overheat
   ctx.textBaseline = 'top';
+  let below = 14;
   if (T.test && test) drawTestHud(now);
   else {
-    panel(14, 14, 256, 196 + wearRow);
-    ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-    if (race) {
-      ctx.fillText(p.lap === 0 ? 'NA STARTU' : `KOLO ${Math.min(p.lap, LAPS)}/${LAPS}`, 28, 24);
-      ctx.fillText('POZICE', 186, 24);
-    } else {
-      ctx.fillText(p.lap === 0 ? 'PROJEĎ STARTEM' : `KOLO ${p.lap}`, 28, 24);
-      ctx.fillText(`CP ${p.lap ? (p.nextCp === 0 ? NCP : p.nextCp) - 1 : 0}/${NCP - 1}`, 186, 24);
-    }
-    ctx.font = `400 39px ${FONT}`;
-    ctx.fillStyle = '#000';
     const lapT = p.lap > 0 && !p.finished ? (raceSteps - p.lapStart) * STEP : 0;
-    const big = fmt(race ? (p.finished ? p.finishTime : raceSteps * STEP) : lapT);
-    ctx.fillText(big, 30, 40);
-    ctx.fillStyle = cpFlashT > 0 ? '#78ffaa' : '#f2ece4';
-    ctx.fillText(big, 28, 38);
+    const FS = 34, w = race ? 66 + cars.length * 34 : 236;
+    panel(14, 14, w, 86); below = 108;
     if (race) {
-      const pos = `${standings.indexOf(p) + 1}/${cars.length}`;
-      ctx.fillStyle = '#000'; ctx.fillText(pos, 188, 40);
-      ctx.fillStyle = '#ffd2a6'; ctx.fillText(pos, 186, 38);
-    }
-    ctx.font = `400 20px ${FONT}`;
-    ctx.fillStyle = '#c9c3ba';
-    let y = 86;
-    const row = (a, b) => { ctx.fillStyle = '#8b91a5'; ctx.fillText(a, 28, y); ctx.fillStyle = '#e6e0d6'; ctx.fillText(b, 110, y); y += 21; };
-    if (race) row('kolo', fmt(lapT));
-    const g = ghosts[recKey()];
-    row('nejlepší', fmt(race ? p.bestLap : g ? g.time : null));
-    row('poslední', fmt(p.lastLap));
-    row('rychlost', (p.alive ? Math.round(Math.hypot(p.vx, p.vy) * 0.36) : 0) + ' km/h');
-    drawHeatGauge(p, 28, 178, now);
-    if (wearRow) drawWear(p, 28, 202, now);
-  }
-
-  if (race) {
-    panel(14, 220 + wearRow, 256, 12 + cars.length * 32);
-    standings.forEach((c, i) => {
-      const yy = 228 + wearRow + i * 32;
-      ctx.fillStyle = c.color; ctx.fillRect(26, yy - 2, 30, 30);
-      if (IMG[c.pilot]) { ctx.imageSmoothingEnabled = true; ctx.drawImage(IMG[c.pilot], 28, yy, 26, 26); ctx.imageSmoothingEnabled = false; }
-      ctx.save(); ctx.translate(36, 2);
-      ctx.font = `400 21px ${FONT}`;
-      ctx.fillStyle = c === player ? '#ffffff' : '#c9c3ba';
-      ctx.fillText(`${i + 1}. ${c.name}`, 46, yy);
+      ctx.font = `400 39px ${FONT}`;
+      shadowText(`${standings.indexOf(p) + 1}.`, 26, 20, '#ffd2a6');
+      standings.forEach((c, i) => drawFace(c, 76 + i * 34, 22, 30, now));
       ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-      ctx.fillText(c.finished ? 'v cíli' : !c.alive ? (c.inLava ? 'v lávě' : 'havárie') : c.overheated ? 'přehřáto' : c.lap === 0 ? 'start' : `kolo ${c.lap}`, 150, yy + 1);
-      ctx.restore();
-    });
+      ctx.fillText(p.lap === 0 ? 'NA STARTU' : `KOLO ${Math.min(p.lap, LAPS)}/${LAPS}`, 26, 68);
+      ctx.font = `400 21px ${FONT}`; ctx.textAlign = 'right';
+      shadowText(fmt(p.finished ? p.finishTime : raceSteps * STEP), 14 + w - 12, 66, '#f2ece4');
+      ctx.textAlign = 'left';
+    } else {
+      ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
+      ctx.fillText(p.lap === 0 ? 'PROJEĎ STARTEM' : `KOLO ${p.lap}`, 26, 22);
+      const g = ghosts[recKey()];
+      ctx.textAlign = 'right'; ctx.fillText(g ? 'rekord ' + fmt(g.time) : 'bez rekordu', 14 + w - 12, 22); ctx.textAlign = 'left';
+      ctx.font = `400 ${FS + 5}px ${FONT}`;
+      shadowText(fmt(lapT), 26, 44, '#f2ece4');
+    }
   }
 
   if (race && cup) {
-    ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-    ctx.fillText(`ŠAMPIONÁT · závod ${cup.round + 1}/${CUP_TRACKS.length} · ${TRACK_NAMES[trackKey]}${reverse ? ' (opačně)' : ''}`, 18, 236 + wearRow + cars.length * 32);
+    ctx.font = `400 16px ${FONT}`; ctx.fillStyle = '#8b91a5';
+    ctx.fillText(`ŠAMPIONÁT ${cup.round + 1}/${CUP_TRACKS.length}`, 16, below);
   }
   const bigText = (text, size, yy, col) => {
     ctx.textAlign = 'center'; ctx.font = `400 ${Math.round(size * 1.3)}px ${FONT}`;
@@ -4653,7 +4737,7 @@ function drawHUD(now) {
   if (state === 'countdown') bigText(String(Math.ceil(countT)), 96, H * 0.16, '#ffe2b8');
   if (messageT > 0) {
     ctx.globalAlpha = Math.min(1, messageT * 2);
-    bigText(message, 40, H * 0.16, ['HAVÁRIE', 'PŘEHŘÁTO!', 'LÁVA!', 'RAMPOUCH!'].includes(message) ? '#ff7a5c' : '#ffe2b8');
+    bigText(message, 40, H * 0.16, ['HAVÁRIE', 'PŘEHŘÁTO!', 'LÁVA!', 'RAMPOUCH!', 'ŠPATNÝ SMĚR', 'ZPĚT NA TRAŤ'].includes(message) ? '#ff7a5c' : '#ffe2b8');
     ctx.globalAlpha = 1;
   }
   // the pause itself is the HTML panel #pausePanel (Pokračovat / Znovu / Zpět do menu); the game shows through, dimmed
@@ -4661,19 +4745,23 @@ function drawHUD(now) {
 
 function drawMinimap() {
   if (state === 'menu' || T.test) return;
-  const BB = T.BB, s = Math.min(220 / (BB.x1 - BB.x0), 190 / (BB.y1 - BB.y0)), mw = (BB.x1 - BB.x0) * s, mh = (BB.y1 - BB.y0) * s;
-  const x0 = W - mw - 24, y0 = H - mh - 24;
-  panel(x0 - 10, y0 - 10, mw + 20, mh + 20);
+  const BB = T.BB, s = Math.min(168 / (BB.x1 - BB.x0), 144 / (BB.y1 - BB.y0)), mw = (BB.x1 - BB.x0) * s, mh = (BB.y1 - BB.y0) * s;
+  const x0 = W - mw - 20, y0 = H - mh - 20;
+  panel(x0 - 8, y0 - 8, mw + 16, mh + 16);
   const mx = x => Math.round(x0 + (x - BB.x0) * s), my = y => Math.round(y0 + (y - BB.y0) * s);
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  for (let i = 0; i < T.N; i += 2) { const p = T.C[i]; ctx.fillRect(mx(p[0]) - 4, my(p[1]) - 4, 8, 8); }
-  ctx.fillStyle = 'rgba(255,196,64,0.32)'; // shortcuts, a little thinner
-  for (const al of T.alts) for (let k = 0; k < al.n; k += 2) { const p = al.C[k]; ctx.fillRect(mx(p[0]) - 3, my(p[1]) - 3, 6, 6); }
+  // the part of the lap the player has flown (and that counts) is green, the rest is still to go
+  const N = T.N, pl = player, prel = !pl.ai && !pl.finished && pl.lap > 0 ? pl.dist - (pl.lap - 1) * N : -1;
+  const done = i => (i - T.sIdx + N) % N < prel;
+  for (const g of [false, true]) {
+    ctx.fillStyle = g ? 'rgba(92,255,157,0.55)' : 'rgba(255,255,255,0.18)';
+    for (let i = 0; i < N; i += 2) if (done(i) === g) { const p = T.C[i]; ctx.fillRect(mx(p[0]) - 3, my(p[1]) - 3, 6, 6); }
+    ctx.fillStyle = g ? 'rgba(92,255,157,0.45)' : 'rgba(255,196,64,0.32)'; // shortcuts, a little thinner
+    for (const al of T.alts) for (let k = 0; k < al.n; k += 2) if (done(al.map[k]) === g) { const p = al.C[k]; ctx.fillRect(mx(p[0]) - 2, my(p[1]) - 2, 5, 5); }
+  }
   const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.fillRect(mx(x) - r, my(y) - r, 2 * r, 2 * r); };
   ctx.fillStyle = '#ff7a2a';
   for (const z of T.lava || []) ctx.fillRect(mx(z.sx0), my(z.level) - 1, Math.max(3, mx(z.sx1) - mx(z.sx0)), 5);
   const st = T.C[T.sIdx]; dot(st[0], st[1], 2, '#ffffff');
-  if (player.lap > 0 && !player.finished) { const q = T.C[T.CHK[player.nextCp]]; dot(q[0], q[1], 2, '#5cff9d'); }
   const g = ghosts[recKey()];
   if (mode === 'trial' && ghostOn && g && player.lap > 0) {
     const gi = Math.floor((raceSteps - player.lapStart) / 4) * 4;
@@ -4708,7 +4796,7 @@ function frameBody(now) {
 
     acc += dt;
     while (acc >= STEP) { simStep(); acc -= STEP; }
-    for (const c of cars) updateProgress(c);
+    for (const c of cars) updateProgress(c, dt);
     if (T.test) updateTest(dt);
     standings = cars.slice().sort((a, b) => b.prog - a.prog);
 
@@ -4717,7 +4805,7 @@ function frameBody(now) {
       countT -= dt;
       if (countT <= 0) { state = 'race'; say('START!', 1); if (mode === 'race') SND.count(true); }
     }
-    messageT -= dt; cpFlashT -= dt;
+    messageT -= dt;
     if (test) test.banT -= dt;
     if (resultsT > 0 && (resultsT -= dt) <= 0) showResults();
     if (state === 'done' && !document.getElementById('results').hidden && Math.floor(now / 500) !== Math.floor((now - dt * 1000) / 500)) showResults();

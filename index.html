@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tryskoauta – draft</title>
-<meta name="claude:search" content="Pixel-art side-view racing game where cars have rotating rocket thrusters instead of wheels. Aim the thrusters with the mouse and fire with the left button while gravity pulls the car down, like a lunar lander or cave flyer; thrusters overheat. Race computer opponents in a cave tunnel loop, an outdoor course around a floating island a volcano with lava pits and rising hot air, an ice cave with a slippery floor and falling icicles, or a figure-eight gold mine whose tunnels cross, an open desert canyon with mesas, a rock overhang and floating slabs, ride a six-race championship for points, a time trial against your best-lap ghost, or a timed pilot test of precision tasks in a hangar: hovering in zones, landing on pads, gate slaloms, a low tunnel and lighting birthday-cake candles with the thruster flame. Crates, barrels, cones, carts and rocks are physics props that the jet blast blows about. Synthesised sound effects.">
+<meta name="claude:search" content="Pixel-art side-view racing game where cars have rotating rocket thrusters instead of wheels. Aim the thrusters with the mouse and fire with the left button while gravity pulls the car down, like a lunar lander or cave flyer; thrusters overheat. Race computer opponents in a cave tunnel loop, an outdoor course around a floating island a volcano with lava pits and rising hot air, an ice cave with a slippery floor and falling icicles, or a figure-eight gold mine whose tunnels cross, an open desert canyon with mesas, a rock overhang and floating slabs, ride a six-race championship for points, a time trial against your best-lap ghost, or a timed pilot test of precision tasks in a hangar: hovering in zones, landing on pads, pushing a barrel onto a target pad, a low tunnel and lighting birthday-cake candles with the thruster flame. Crates, barrels, cones, carts and rocks are physics props that the jet blast blows about. Synthesised sound effects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
@@ -89,7 +89,7 @@
 <div id="pausePanel" class="overlay" hidden>
   <div class="card">
     <h2>Pauza</h2>
-    <div class="btns"><button id="resumeBtn">Pokračovat</button><button id="pauseMenuBtn" class="alt">Zpět do menu</button></div>
+    <div class="btns"><button id="resumeBtn">Pokračovat (P)</button><button id="pauseAgainBtn" class="alt">Znovu (N)</button><button id="pauseMenuBtn" class="alt">Zpět do menu (M)</button></div>
   </div>
 </div>
 
@@ -97,7 +97,7 @@
   <div class="card">
     <img id="banner" alt="">
     <div class="hero"><img id="heroCar" alt=""><div><h1>TRYSKOAUTA</h1>
-      <p class="sub">draft 31: nové jméno – Tryskoauta</p></div></div>
+      <p class="sub">draft 42: ohnivý hřib je jen klobouk bez nohy, oblak částic (vír ho natahuje a deformuje, ale neotáčí jako celek), větší, oba se rozletí do stran; při zážehu je samostatný oblak (nehýbe se s tryskou, nese ho vzduch, zastaví ho skála); plamen se ohýbá s proudem vzduchu a u země se zploští; zkouška pilota: místo slalomu odstrkování sudu; nová grafika poškození aut</p></div></div>
     <div class="label">Trať</div>
     <div class="choice" id="trackSel">
       <button data-v="test" id="testBtn">Zkouška pilota</button>
@@ -122,7 +122,7 @@
     <ul>
       <li><b>Myš</b> míří trysky (auto je tlačeno ke kurzoru), <b>levé tlačítko</b> zážeh.<span class="mouseOnly"> Kliknutím do hry se myš <b>zamkne</b> (nevyjede z okna), <b>Esc</b> ji uvolní a hru pozastaví.</span></li>
       <li class="touchOnly"><b>Dotyk</b>: drž prst na obrazovce – trysky hoří a auto je tlačeno k prstu. Vpravo nahoře pauza, návrat na checkpoint, zvuk a celá obrazovka.</li>
-      <li><b>Zkouška pilota</b>: žádný závod, ale 9 úkolů na čas v hangáru – visení v zóně, přistání, slalom, tunel… a zapálit plamenem svíčky na dortu (proud za plamenem je zase sfoukne).</li>
+      <li><b>Zkouška pilota</b>: žádný závod, ale 9 úkolů na čas v hangáru – visení v zóně, přistání, odstrčení sudu do pole, tunel… a zapálit plamenem svíčky na dortu (proud za plamenem je zase sfoukne).</li>
       <li>Trysky se zážehem <b>zahřívají</b>; přehřáté chvíli nejdou. Na zemi chladnou rychleji. <b>Každé přehřátí motory trvale poškodí</b> – tah pak občas na chvilku vypadne (až po pěti přehřátích je to nejhorší).</li>
       <li><b>Předměty</b> na trati (bedny, sudy, kužely, vozíky, kameny) odfoukne proud z trysek nebo odhodí náraz, lucerny se rozhoupou. Krystaly a houby se při rychlém nárazu roztříští a časem dorostou.</li>
       <li><b>Sopka</b>: pád do lávy je havárie; horký vzduch nad ní nadnáší, ale hřeje trysky. <b>Led</b>: podlaha klouže a rampouch utržený autem před tebou padá na tebe. <b>Důl</b>: trať je osmička – na křižovatce potkáš auta letící napříč.</li>
@@ -204,6 +204,7 @@ const NCP = 8, LAPS = 3;
 const WEAR_PER_OVERHEAT = 0.2;                 // five overheats wear the engines out completely
 const SPUT_RATE = 0.5, SPUT_RATE_W = 1.5;      // dropouts per second of thrust: base and extra at full wear
 const SPUT_MIN = 0.05, SPUT_VAR = 0.06, SPUT_VAR_W = 0.16; // dropout length in seconds
+const HIC_N = 3, HIC_GAP = 0.26; // the overheat hiccup: this many backfires, this far apart (seconds)
 const HEAT_RESUME = 0.35; // an overheated car can thrust again once it cools below this
 
 function rng(seed) { // small deterministic random generator
@@ -891,17 +892,17 @@ const PODS = [[-24, 14], [24, 14]];
 
 const RIVALS = [
   // risk: how often the driver goes all-out and ignores the heat (and so sometimes overheats)
-  { name: 'Kometa', sprite: 'car_kometa', color: '#3fa7ff', hue: 212, v: 720, gain: 2.8, heatCap: 0.9, lane: -25, risk: 0.35 },
-  { name: 'Blesk', sprite: 'car_blesk', color: '#5ad16a', hue: 120, v: 670, gain: 2.6, heatCap: 0.85, lane: 30, risk: 0.6 },
-  { name: 'Meteor', sprite: 'car_meteor', color: '#ffc93c', hue: 46, lMul: 1.3, v: 620, gain: 2.4, heatCap: 0.8, lane: -45, risk: 0.5 },
-  { name: 'Turbína', sprite: 'car_turbina', color: '#b77bff', hue: 272, lMul: 1.1, v: 570, gain: 2.2, heatCap: 0.75, lane: 10, risk: 0.8 },
+  { name: 'Kometa', sprite: 'car_kometa', color: '#3fa7ff', hue: 212, v: 720, gain: 2.8, heatCap: 0.9, lane: -25, risk: 0.6 },
+  { name: 'Blesk', sprite: 'car_blesk', color: '#5ad16a', hue: 120, v: 670, gain: 2.6, heatCap: 0.85, lane: 30, risk: 0.9 },
+  { name: 'Meteor', sprite: 'car_meteor', color: '#ffc93c', hue: 46, lMul: 1.3, v: 620, gain: 2.4, heatCap: 0.8, lane: -45, risk: 0.8 },
+  { name: 'Turbína', sprite: 'car_turbina', color: '#b77bff', hue: 272, lMul: 1.1, v: 570, gain: 2.2, heatCap: 0.75, lane: 10, risk: 1.1 },
 ];
 
 function makeCar(name, color, skill) {
   return {
     name, color, skill, ai: !!skill, pilot: skill ? skill.sprite.replace('car_', 'pilot_') : 'pilot_ty',
     x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, face: 1,
-    alive: true, wreckT: 0, airT: 1, invulnT: 0, flamePhase: Math.random() * 8, spool: 0, fl: 0, burnT: 0, offT: 1, cold: true, wasThr: false, groundI: 0, blastT: 0, char: 0, burnT: 0, heatNow: 0, wear: 0, sputT: 0, sputFx: false,
+    alive: true, wreckT: 0, airT: 1, invulnT: 0, flamePhase: Math.random() * 8, spool: 0, fl: 0, burnT: 0, offT: 1, cold: true, wasThr: false, groundI: 0, blastT: 0, char: 0, burnT: 0, heatNow: 0, wear: 0, sputT: 0, sputFx: false, hicT: 0, hicK: 0, smkAcc: 0, marks: [], markT: 0, scrT: 0, wreckKind: 'crash',
     heat: 0, overheated: false, wantThrust: false, thrusting: false, thrustDir: -Math.PI / 2,
     cIdx: 0, lap: 0, nextCp: 1, lastCp: 0, lapStart: 0, lastLap: null, bestLap: null,
     finished: false, finishTime: 0, prog: 0, bestProg: -1e9, stuckT: 0, crashes: 0, pushT: 0, overheats: 0,
@@ -947,7 +948,7 @@ function spawnAt(c, i) {
   c.cIdx = i;
 }
 function respawn(c) {
-  c.char = 0; c.burnT = 0; // a fresh car
+  c.char = 0; c.burnT = 0; c.marks = []; // a fresh car (worn engines stay worn, see c.wear)
   if (c.altPlan) for (const id in c.altPlan) c.altPlan[id].want = false; // a driver who came to grief in a shortcut gives it up for this lap
   c.alt = null; c.flowAlt = null; c.flow = 0;
   if (T.test && test) return testRespawn(c);
@@ -967,7 +968,7 @@ function setupRace() {
   cars.forEach((c, k) => spawnAt(c, (T.sIdx - 7 - 8 * k + T.N) % T.N));
   finishOrder = []; standings = cars.slice();
   raceSteps = 0; rec = [];
-  particles.length = 0; booms.length = 0; vortices.length = 0; trails.length = 0; trailPts = 0; hazeTiles.clear();
+  particles.length = 0; booms.length = 0; mushrooms.length = 0; vortices.length = 0; trails.length = 0; trailPts = 0; hazeTiles.clear();
   qs.skip = 30; qs.t = qs.n = 0;
   T.scorch = null;
   for (const ic of T.icicles || []) { ic.st = 0; ic.t = 0; }
@@ -1056,6 +1057,7 @@ const SND = (() => {
     light() { tone(1568, 0.1, 0.07, 'triangle'); tone(2093, 0.14, 0.05, 'triangle', 0.06); },
     puff() { burst(0.25, 2400, 500, 0.2, 'bandpass'); tone(660, 0.2, 0.05, 'triangle', 0, 330); },
     chuff(v) { burst(0.3, 900, 110, 0.3 * v); },
+    cough(v) { burst(0.22, 450, 90, 0.8 * v); tone(58, 0.2, 0.4 * v, 'sawtooth', 0, 30); burst(0.08, 2500, 800, 0.3 * v, 'bandpass'); },
     sputter(v) { burst(0.1, 600, 120, 0.5 * v); tone(70, 0.12, 0.22 * v, 'sawtooth', 0, 42); },
     ignite(v) { burst(0.4, 1400, 70, 0.55 * v); tone(75, 0.35, 0.35 * v, 'sine', 0, 38); },
     boom(v) { burst(1.2, 1800, 50, 0.9 * v); tone(120, 0.7, 0.55 * v, 'sine', 0, 32); },
@@ -1088,20 +1090,23 @@ const particles = [];
 // Automatic effects quality. When frames come too slowly, the effects are cut back one level at a time, the
 // costliest and least missed first; with frames to spare it steps back up. A step up that soon proves too much
 // is undone, and the next try from that level waits twice as long. Only visuals change, never the physics.
-// fx scales particle counts (cap and emission) and the smoke-line length; vort caps the visual air vortices.
+// fx scales particle counts (cap and emission); vort caps the visual air vortices; trail scales how many points
+// the smoke lines may hold. The lines (smoke lines, air streaks) are what the eye misses most when they come
+// and go, so they are cut last and the smoke lines are never switched off, only shortened.
 const QUALITY = [
-  { fx: 1, shimmer: 1, wisps: 1, motes: 1, haze: 1, vort: 64 },    // everything
-  { fx: 0.75, shimmer: 0, wisps: 1, motes: 1, haze: 1, vort: 64 }, // no heat shimmer, fewer particles
-  { fx: 0.5, shimmer: 0, wisps: 0, motes: 1, haze: 1, vort: 40 },  // no air streaks, half the particles
-  { fx: 0.35, shimmer: 0, wisps: 0, motes: 0, haze: 1, vort: 24 }, // no drifting dust in the caves
-  { fx: 0.25, shimmer: 0, wisps: 0, motes: 0, haze: 0, vort: 16 }, // no lingering smoke lines
+  { fx: 1, shimmer: 1, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 },    // everything
+  { fx: 0.75, shimmer: 0, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 }, // no heat shimmer, fewer particles
+  { fx: 0.5, shimmer: 0, wisps: 1, motes: 0, trail: 1, vort: 40, bend: 1 },  // no drifting dust in the caves, half the particles
+  { fx: 0.35, shimmer: 0, wisps: 1, motes: 0, trail: 0.75, vort: 24, bend: 1 }, // slightly shorter smoke lines
+  { fx: 0.25, shimmer: 0, wisps: 0, motes: 0, trail: 0.5, vort: 16, bend: 0 },  // no air streaks, half-length smoke lines, straight flames (bend: flames follow the air)
 ];
-const Q_SLOW = 21, Q_GOOD = 17.6;  // ms per frame averaged over a second: under ~48 fps is slow, a steady 57+ is good
+// ms per frame averaged over a second: under ~36 fps is slow (a tablet running at 45-55 fps is left alone), a steady 57+ is good
+const Q_SLOW = 28, Q_GOOD = 17.6, Q_SLOW_SECS = 3;
 const Q_KEY = 'tryskoauta-quality';
 let qLevel = 0, Q = QUALITY[0], FX = 1;
 const qs = { t: 0, n: 0, slow: 0, good: 0, clock: 0, upAt: -1e9, skip: 30, fps: 0, wait: QUALITY.map(() => 5) };
 try { const s = JSON.parse(localStorage.getItem(Q_KEY)); // start where the last session ended
-  if (s && s.level >= 0 && s.level < QUALITY.length) { qLevel = s.level | 0; Q = QUALITY[qLevel]; FX = Q.fx; }
+  if (s && s.level >= 0 && s.level < QUALITY.length) { qLevel = Math.min(s.level | 0, 2); Q = QUALITY[qLevel]; FX = Q.fx; } // (a bad spell last time must not cost the lines this time)
   if (s && Array.isArray(s.wait) && s.wait.length === QUALITY.length) qs.wait = s.wait.map(w => Math.min(120, Math.max(5, +w || 5)));
 } catch (e) { /* no storage */ }
 showQuality();
@@ -1120,8 +1125,8 @@ function adaptFx(dt) { // every running frame
   const ms = qs.t / qs.n; qs.t = qs.n = 0; qs.fps = 1000 / ms;
   showQuality();
   const sinceUp = qs.clock - qs.upAt;
-  if (qLevel < QUALITY.length - 1 && (ms > Q_SLOW && (++qs.slow >= 2 || ms > 30) || sinceUp < 4.5 && ms > Q_GOOD + 1)) {
-    // too slow (for two seconds, or badly at once), or the last step up did not hold: one level down
+  if (qLevel < QUALITY.length - 1 && (ms > Q_SLOW && (++qs.slow >= Q_SLOW_SECS || ms > 45) || sinceUp < 4.5 && ms > Q_SLOW)) {
+    // too slow (for three seconds, or very badly at once), or the last step up did not hold: one level down
     if (sinceUp < 8) qs.wait[qLevel + 1] = Math.min(120, qs.wait[qLevel + 1] * 2);
     qs.upAt = -1e9; qs.slow = qs.good = 0;
     setQuality(qLevel + 1);
@@ -1171,8 +1176,9 @@ const DUST_PAL = {
   volcano: ['#7a6a66', '#544846', '#332a2a'], ice: ['#ffffff', '#dceaff', '#a9c4e6'], mine: ['#c9a46a', '#957248', '#614a30'], desert: ['#f0d09a', '#d2a468', '#a67a44'],
 };
 const FIRE_PAL = [['#fff3b0', '#ffb347', '#e0601c'], ['#ffb347', '#e0601c', '#9a2a10'], ['#d0501c', '#8a2a12', '#4a1a10']];
+// thick: the dense overheat smoke, opaque and readable on dark rock
 const SMOKE_PAL = { cave: ['#b4aab8', '#8c8492', '#5e5866'], light: ['#ffffff', '#e2e4ec', '#b6bac8'],
-  soot: ['#6a6068', '#403a42', '#26222a'], hot: ['#ffd8a0', '#c8a088', '#8a7070'], steam: ['#ffffff', '#f0f4ff', '#c8d4ea'] };
+  soot: ['#6a6068', '#403a42', '#26222a'], thick: ['#958c98', '#605966', '#37313c'], hot: ['#ffd8a0', '#c8a088', '#8a7070'], steam: ['#ffffff', '#f0f4ff', '#c8d4ea'] };
 
 function addVortex(x, y, vx, vy, g, rc, life) {
   while (vortices.length >= Q.vort) { // replace the weakest
@@ -1247,6 +1253,30 @@ function wornEngineFx(c, dt) {
     if (Math.random() < dt * sparkRate) sparks(wx + ex * 14, wy + ey * 14, ex, ey, 1 + (Math.random() < w), 120 + 160 * w);
   }
 }
+// The overheat hiccup: the engine backfires HIC_N times as it cuts out (a black cloud, a flash, a bang, the car
+// hops a little: see hicPulse in drawCarPx). Purely visual.
+function coughFx(c, k) {
+  const amp = 1 - k * 0.2, ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed), cs = Math.cos(c.a), sn = Math.sin(c.a);
+  for (const [px0, py] of PODS) {
+    const lx = px0 * c.face, wx = c.x + lx * cs - py * sn + ex * 14, wy = c.y + lx * sn + py * cs + ey * 14;
+    for (let i = 0, n = Math.max(2, Math.round((6 - 1.5 * k) * FX)); i < n; i++) {
+      const a = ed + (Math.random() - 0.5) * 1.4, sp = (50 + Math.random() * 150) * amp;
+      addParticle({ x: wx, y: wy, vx: c.vx * 0.5 + Math.cos(a) * sp, vy: c.vy * 0.5 + Math.sin(a) * sp - 25, life: 1.2 + Math.random() * 0.9, max: 2.1,
+        size: 34 + Math.random() * 22, kind: 'smoke', pal: 'thick' });
+    }
+    for (let i = 0; i < 3; i++) addParticle({ x: wx, y: wy, vx: c.vx * 0.5 + (ex + (Math.random() - 0.5) * 0.6) * 260 * amp, vy: c.vy * 0.5 + (ey + (Math.random() - 0.5) * 0.6) * 260 * amp,
+      life: 0.12 + Math.random() * 0.12, max: 0.25, size: 4, kind: 'fire' });
+    sparks(wx, wy, ex, ey, 4, 260 * amp);
+  }
+  SND.cough(c === player ? amp : 0.4 * amp * sndVol(c.x, c.y));
+  if (c === player) shake = Math.max(shake, 6 * amp);
+}
+// 0..1: how high the car is hopping from the current backfire of its overheat hiccup
+function hicPulse(c) {
+  if (!(c.hicT > 0)) return 0;
+  const el = HIC_N * HIC_GAP - c.hicT, k = Math.floor(el / HIC_GAP), ph = el / HIC_GAP - k;
+  return (1 - k * 0.2) * Math.max(0, 1 - ph * 3.5);
+}
 // Every frame: rebuild the jets from the cars near the camera, kick up dust and shed vortices.
 function updateAir(dt) {
   jets = []; wallJets = [];
@@ -1269,6 +1299,11 @@ function updateAir(dt) {
         SND.sputter(c === player ? 1 : 0.35 * sndVol(c.x, c.y));
         if (c === player) shake = Math.max(shake, 4);
       }
+    }
+    if (c.hicT > 0) {
+      c.hicT -= dt;
+      const k = Math.min(HIC_N - 1, Math.floor((HIC_N * HIC_GAP - c.hicT) / HIC_GAP));
+      if (k > c.hicK) { c.hicK = k; if (c.alive && nearCam(c.x, c.y, 500)) coughFx(c, k); }
     }
     if (c.alive && c.wear > 0 && !T.test && nearCam(c.x, c.y, 300)) wornEngineFx(c, dt);
     c.groundI = 0;
@@ -1446,7 +1481,7 @@ function addTrailPoint(c) {
     if (last && Math.hypot(x - last.x, y - last.y) > 200) tr = c.trail[k] = null; // teleported
     if (!tr) { tr = c.trail[k] = { pts: [], done: 1 }; trails.push(tr); }
     else if (last && Math.hypot(x - last.x, y - last.y) < TRAIL_STEP) return; // (the cap may have taken all its points)
-    if (trailPts >= 8000 * FX) { // too many: the oldest point gives way (updateHaze drops lines left empty,
+    if (trailPts >= 8000 * Q.trail) { // too many: the oldest point gives way (updateHaze drops lines left empty,
       const o = trails.find(o => o.pts.length); // but not one a car is still drawing)
       if (o) { o.pts.shift(); trailPts--; o.done = Math.max(1, o.done - 1); }
     }
@@ -1680,14 +1715,270 @@ function charOverlay(key, img, lvl) {
 }
 const charLevel = ch => Math.min(CHAR_LV, Math.round(ch * CHAR_LV));
 
+// ============================================================ car damage
+// Damage is painted from each car's own sprite, in the same pixel-art way as the art itself, and never uses
+// radiating crack lines. Three kinds, all cosmetic:
+//  - scorch: smooth soot smears that follow the airflow from the thruster pods back along the body (`c.char`
+//    from other cars' jets, `c.wear` from overheating); three tones, dithered only where they meet
+//  - marks: where the car actually hit something (`c.marks`): scratches, chipped paint showing steel, dents
+//    (shaded on one side, lit on the other) and, after a hard hit, a bitten-off edge
+//  - wrecks: one per cause (crash: crumpled and torn in two; lava: molten glow from below; icicle: punctured)
+// Each combination is baked once into a small canvas and cached.
+const DMG_MAX_MARKS = 18, DMG_SOOT_STEPS = 10;
+function dmgRand(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function vnoise(x, y, sd) { // smooth value noise, 0..1
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = hash2(xi, yi, sd), b = hash2(xi + 1, yi, sd), c = hash2(xi, yi + 1, sd), d = hash2(xi + 1, yi + 1, sd);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+const BAYER2 = [0, 2, 3, 1];
+const dOp = (D, w, h, x, y) => x >= 0 && y >= 0 && x < w && y < h && D[(y * w + x) * 4 + 3] > 40;
+const dLum = (D, i) => 0.3 * D[i] + 0.59 * D[i + 1] + 0.11 * D[i + 2];
+function dMix(D, i, r, g, b, m) { D[i] += (r - D[i]) * m; D[i + 1] += (g - D[i + 1]) * m; D[i + 2] += (b - D[i + 2]) * m; }
+function dShade(D, i, k, add = 0) { D[i] = D[i] * k + add; D[i + 1] = D[i + 1] * k + add; D[i + 2] = D[i + 2] * k + add; }
+// the nearest visible pixel to (u, v); with edge, the nearest one that touches empty space
+function dNear(D, w, h, u, v, R, edge) {
+  let best = null, bd = 1e9;
+  for (let y = Math.max(0, v - R); y <= Math.min(h - 1, v + R); y++) for (let x = Math.max(0, u - R); x <= Math.min(w - 1, u + R); x++) {
+    if (!dOp(D, w, h, x, y)) continue;
+    if (edge && dOp(D, w, h, x - 1, y) && dOp(D, w, h, x + 1, y) && dOp(D, w, h, x, y - 1) && dOp(D, w, h, x, y + 1)) continue;
+    const d = (x - u) * (x - u) + (y - v) * (y - v);
+    if (d < bd) { bd = d; best = [x, y]; }
+  }
+  return best;
+}
+
+// ---- soot
+const sootCache = new Map();
+function sootField(key, w, h, box) {
+  let F = sootCache.get(key);
+  if (F) return F;
+  F = new Float32Array(w * h);
+  const cx = (box.x0 + box.x1 + 1) / 2, cy = (box.y0 + box.y1 + 1) / 2, bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1, sd = key.length * 97 + key.charCodeAt(0) * 13;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const rear = Math.max(0, Math.min(1, 1 - (x - box.x0) / bw));
+    let pod = 0;
+    for (const sx of [-12, 12]) pod = Math.max(pod, Math.exp(-Math.hypot((x - cx - sx) * 0.8, (y - cy - 7) * 1.4) / 7));
+    const belly = Math.max(0, Math.min(1, (y - cy) / (bh * 0.5)));
+    const n = vnoise(x * 0.2, y * 0.6, sd) * 0.65 + vnoise(x * 0.5, y * 1.3, sd + 9) * 0.35; // streaks along the body
+    F[y * w + x] = 0.22 * rear + 0.36 * pod + 0.14 * belly + 0.34 * n;
+  }
+  sootCache.set(key, F);
+  return F;
+}
+const SOOT_TONES = [[92, 66, 50, 0.38], [52, 38, 32, 0.62], [26, 20, 19, 0.85]]; // colour and how much of it: light smudge, soot, black
+function applySoot(D, w, h, key, box, e) {
+  if (e <= 0.01) return;
+  const F = sootField(key, w, h, box);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (D[i + 3] < 40) continue;
+    const s = F[y * w + x] + e * 0.8 - 0.5 + (BAYER2[(y & 1) * 2 + (x & 1)] / 4 - 0.4) * 0.05;
+    const t = s > 0.7 ? SOOT_TONES[2] : s > 0.45 ? SOOT_TONES[1] : s > 0.2 ? SOOT_TONES[0] : null;
+    if (t) dMix(D, i, t[0], t[1], t[2], t[3]);
+  }
+}
+
+// ---- marks (positions are sprite pixels)
+function stampScratch(D, w, h, u, v, rnd) {
+  const len = 4 + Math.floor(rnd() * 6), ang = (rnd() < 0.5 ? 0 : Math.PI) + (rnd() - 0.5) * (rnd() < 0.3 ? 1.9 : 0.8);
+  const pts = [];
+  for (let i = 0; i < len; i++) { const x = Math.round(u + Math.cos(ang) * i), y = Math.round(v + Math.sin(ang) * i); if (dOp(D, w, h, x, y) && !pts.some(p => p[0] === x && p[1] === y)) pts.push([x, y]); }
+  for (const [x, y] of pts) if (dOp(D, w, h, x, y + 1) && !pts.some(p => p[0] === x && p[1] === y + 1)) dShade(D, ((y + 1) * w + x) * 4, 0.7); // the gouge casts a shadow below
+  pts.forEach(([x, y], k) => {
+    const i = (y * w + x) * 4, L = dLum(D, i);
+    if (k === 0 || k === pts.length - 1) { dMix(D, i, 128, 130, 140, 0.35); return; } // the ends fade out
+    if (L > 125) dMix(D, i, 70, 72, 84, 0.75); else dMix(D, i, 214, 218, 228, 0.7); // dark steel on light paint, bright steel on dark paint
+  });
+}
+function stampChip(D, w, h, u, v, rnd) { // paint knocked off, bare steel showing
+  const P = [[0, 0]];
+  const n = 2 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) { const b = P[Math.floor(rnd() * P.length)], d = [[1, 0], [0, 1], [-1, 0], [1, 1], [0, -1]][Math.floor(rnd() * 5)]; if (!P.some(p => p[0] === b[0] + d[0] && p[1] === b[1] + d[1])) P.push([b[0] + d[0], b[1] + d[1]]); }
+  const has = (x, y) => P.some(p => p[0] + u === x && p[1] + v === y);
+  for (const [dx, dy] of P) {
+    const x = u + dx, y = v + dy;
+    if (!dOp(D, w, h, x, y)) continue;
+    const i = (y * w + x) * 4;
+    dMix(D, i, 118, 124, 138, 0.9);
+    if (!has(x, y + 1)) dMix(D, i, 176, 182, 196, 0.5); // lit lower lip
+  }
+  for (const [dx, dy] of P) { const x = u + dx, y = v + dy - 1; if (!has(x, y) && dOp(D, w, h, x, y)) dShade(D, (y * w + x) * 4, 0.55); } // shadow rim above
+}
+function stampDent(D, w, h, u, v, r) { // a pressed-in panel: shadowed top-left, lit bottom-right
+  const rx = r * 1.35, ry = r * 0.95;
+  for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+    const q = dx * dx / (rx * rx) + dy * dy / (ry * ry);
+    if (q > 1) continue;
+    const x = u + dx, y = v + dy;
+    if (!dOp(D, w, h, x, y)) continue;
+    const t = (dx / rx + dy / ry) / 2, i = (y * w + x) * 4;
+    if (q > 0.55) { if (t < -0.2) dShade(D, i, 0.5); else if (t > 0.2) dShade(D, i, 1.25, 22); else dShade(D, i, 0.82); }
+    else { if (t < -0.15) dShade(D, i, 0.78); else if (t > 0.15) dShade(D, i, 1.08, 6); else dShade(D, i, 0.92); }
+  }
+}
+// small detached bits (left behind when an edge is bitten off) vanish
+function dropSpecks(D, w, h, min = 16) {
+  const seen = new Uint8Array(w * h);
+  for (let s0 = 0; s0 < w * h; s0++) {
+    if (seen[s0] || D[s0 * 4 + 3] < 40) continue;
+    const comp = [s0]; seen[s0] = 1;
+    for (let k = 0; k < comp.length; k++) {
+      const x = comp[k] % w, y = (comp[k] / w) | 0;
+      for (let ay = -1; ay <= 1; ay++) for (let ax = -1; ax <= 1; ax++) {
+        const n = (y + ay) * w + x + ax;
+        if (dOp(D, w, h, x + ax, y + ay) && !seen[n]) { seen[n] = 1; comp.push(n); }
+      }
+    }
+    if (comp.length < min) for (const n of comp) D[n * 4 + 3] = 0;
+  }
+}
+function stampBite(D, w, h, u, v, rnd) { // a chunk torn off the edge
+  const gone = [];
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const d = dx * dx + dy * dy;
+    if (d > 5 || (d > 2 && rnd() < 0.45) || !dOp(D, w, h, u + dx, v + dy)) continue;
+    gone.push([u + dx, v + dy]);
+  }
+  for (const [x, y] of gone) D[(y * w + x) * 4 + 3] = 0;
+  dropSpecks(D, w, h);
+  for (const [x, y] of gone) for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (dOp(D, w, h, x + ax, y + ay)) dMix(D, ((y + ay) * w + x + ax) * 4, 24, 19, 22, 0.6);
+}
+function stampMark(D, w, h, m) {
+  const rnd = dmgRand(m.seed), q = m.imp;
+  const p = dNear(D, w, h, m.u, m.v, 7, false);
+  if (!p) return;
+  const e = dNear(D, w, h, m.u, m.v, 7, true) || p;
+  if (m.k === 's') { stampScratch(D, w, h, p[0], p[1], rnd); return; } // sliding along something
+  if (q > 330) stampChip(D, w, h, p[0] + Math.round(rnd() * 4 - 2), p[1] + Math.round(rnd() * 3 - 1), rnd);
+  if (q > 480) stampDent(D, w, h, p[0], p[1], q > 750 ? 3.4 : 2.4);
+  stampScratch(D, w, h, p[0], p[1], rnd);
+  if (q > 700) { stampBite(D, w, h, e[0], e[1], rnd); stampScratch(D, w, h, p[0] + 2, p[1] - 1, rnd); }
+}
+
+// ---- the live car: marks and soot baked onto its own sprite
+const carDmgCache = new Map();
+function carDmgSprite(name, marks, e) {
+  const q = Math.min(DMG_SOOT_STEPS, Math.round(e * DMG_SOOT_STEPS)), base = SPR.car[name];
+  if (!marks.length && q === 0) return base;
+  const key = name + '|' + marks.map(m => m.seed).join(',') + '|' + q;
+  let cv = carDmgCache.get(key);
+  if (cv) return cv;
+  const w = base.width, h = base.height;
+  cv = canvasOf(w, h);
+  const g = cv.getContext('2d'), im = (g.drawImage(base, 0, 0), g.getImageData(0, 0, w, h)), D = im.data;
+  for (const m of marks) stampMark(D, w, h, m);
+  applySoot(D, w, h, name, SPR.box[name], q / DMG_SOOT_STEPS);
+  g.putImageData(im, 0, 0);
+  if (carDmgCache.size > 400) carDmgCache.clear();
+  carDmgCache.set(key, cv);
+  return cv;
+}
+// the soot a car shows: jet scorch plus the baseline of worn engines (the pods sit in the thickest of it)
+const carSootLevel = c => Math.min(1, c.char + c.wear * 0.22);
+// a hit at car-space (px, py) of strength imp, or a scrape (kind 's')
+function addCarMark(c, px, py, imp, kind) {
+  if (c.marks.length >= DMG_MAX_MARKS) { const k = c.marks.findIndex(m => m.k === 's'); c.marks.splice(k < 0 ? 0 : k, 1); } // the oldest scratch gives way first
+  if (kind === 's' && c.marks.filter(m => m.k === 's').length >= 7) return;
+  const b = SPR.box[c.name];
+  c.marks.push({ u: Math.round((b.x0 + b.x1 + 1) / 2) + Math.round(px / S), v: Math.round((b.y0 + b.y1 + 1) / 2) + Math.round(py / S), imp, k: kind || 'h', seed: (Math.random() * 1e9) | 0 });
+}
+
+// thruster pod: worn engines go dull, rust-brown and heat-tempered
+const podCache = [];
+function podSprite(wear) {
+  const lv = Math.min(5, Math.round(wear * 5));
+  if (podCache[lv]) return podCache[lv];
+  const pod = canvasOf(7, 7), g = pod.getContext('2d'), t = lv / 5;
+  const mix = (a, b, k) => Math.round(a + (b - a) * k);
+  for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+    const r2 = x * x + y * y;
+    if (r2 > 10) continue;
+    let c = r2 > 6 ? [20, 22, 30] : (x + y < -1 ? [106, 112, 136] : [58, 63, 82]);
+    if (lv) {
+      if (r2 > 6) c = [mix(20, 56, t), mix(22, 40, t), mix(30, 62, t)]; // a tempered, blue-brown rim
+      else c = [mix(c[0], 74, t * 0.8), mix(c[1], 56, t * 0.8), mix(c[2], 46, t * 0.8)];
+      if (r2 <= 2 && lv >= 3) c = [mix(c[0], 30, 0.7), mix(c[1], 24, 0.7), mix(c[2], 24, 0.7)]; // a sooty mouth
+    }
+    g.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; g.fillRect(x + 3, y + 3, 1, 1);
+  }
+  return podCache[lv] = pod;
+}
+
+// ---- wrecks
+function makeWreck(img, box, kind, seed) {
+  const w = img.width, h = img.height, g0 = copyImg(img).getContext('2d'), S0 = g0.getImageData(0, 0, w, h).data;
+  const cv = canvasOf(w, h), g = cv.getContext('2d'), im = g.createImageData(w, h), D = im.data, rnd = dmgRand(seed), emb = [];
+  const bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1, cx = box.x0 + bw / 2, cy = box.y0 + bh / 2;
+  // the windscreen and canopy: smoked over, with ragged holes (glass is the light blue in the upper half)
+  const glass = (x, y) => { const i = (y * w + x) * 4; return S0[i + 3] > 40 && y < cy + 1 && S0[i + 2] > 170 && S0[i + 1] > 130 && S0[i + 2] > S0[i]; };
+  const src = (x, y) => x >= 0 && y >= 0 && x < w && y < h && S0[(y * w + x) * 4 + 3] > 40;
+  const put = (X, Y, x, y) => { const j = (Y * w + X) * 4, i = (y * w + x) * 4; D[j] = S0[i]; D[j + 1] = S0[i + 1]; D[j + 2] = S0[i + 2]; D[j + 3] = S0[i + 3]; };
+  const xs = box.x0 + 0.62 * bw, xt0 = box.x0 + 0.44 * bw;
+  const tearX = Y => Math.round(xt0 + Math.sin(Y * 1.35 + seed) * 1.3);
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+    if (kind === 'crash') {
+      const tx = tearX(Y);
+      let sx = X, sy = Y, gap = false;
+      if (X > tx + 1) { sx = X - 1; sy = Y - 1; } else if (X >= tx) gap = true;
+      if (!gap && sx > xs) { const t = Math.min(1, (sx - xs) / (box.x1 - xs)); sx = Math.round(xs + (sx - xs) / 0.84); sy -= Math.round(t * t * 3.4); } // the nose is pushed in and droops
+      if (gap) { if (src(X, Y) || src(X - 1, Y - 1)) { const j = (Y * w + X) * 4; D[j] = 24; D[j + 1] = 17; D[j + 2] = 18; D[j + 3] = 255; if (Y > cy - 1 && rnd() < 0.75) emb.push([X, Y]); } continue; }
+      if (src(sx, sy)) put(X, Y, sx, sy);
+    } else if (src(X, Y)) put(X, Y, X, Y);
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { // smoked glass
+    const i = (y * w + x) * 4;
+    if (!glass(x, y) || D[i + 3] < 40) continue;
+    D[i] = 26; D[i + 1] = 30; D[i + 2] = 40; // dark, sooty glass (no cracks)
+    if (!src(x - 1, y - 1) || !src(x, y - 1)) { D[i] = 58; D[i + 1] = 66; D[i + 2] = 84; } // a dull gloss along its upper edge
+  }
+  const take = () => { const a = rnd() * Math.PI * 2; return dNear(D, w, h, Math.round(cx + Math.cos(a) * bw * 0.4), Math.round(cy + Math.sin(a) * bh * 0.6), 9, true); };
+  if (kind === 'crash') {
+    for (let i = 0; i < 3; i++) { const p = take(); if (p) stampBite(D, w, h, p[0], p[1], rnd); }
+    stampDent(D, w, h, Math.round(box.x0 + bw * 0.25), Math.round(cy), 3.4); stampDent(D, w, h, Math.round(box.x0 + bw * 0.8), Math.round(cy + 1), 2.8);
+    stampScratch(D, w, h, Math.round(box.x0 + bw * 0.3), Math.round(cy + 2), rnd); stampScratch(D, w, h, Math.round(box.x0 + bw * 0.7), Math.round(cy - 1), rnd);
+  }
+  if (kind === 'ice') { // punched through from above: a ragged hole with a bent rim and frost
+    const hx = Math.round(cx - 3 + rnd() * 6), hy = Math.round(cy - 2);
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const d = Math.hypot(dx * 0.85, dy), x = hx + dx, y = hy + dy;
+      if (!dOp(D, w, h, x, y)) continue;
+      const i = (y * w + x) * 4, jag = rnd() * 0.9;
+      if (d < 1.9 + jag * 0.5) { D[i] = 12; D[i + 1] = 10; D[i + 2] = 16; }
+      else if (d < 3 + jag * 0.8) { if (dx + dy < 0) dShade(D, i, 1.3, 10); else dShade(D, i, 0.5); }
+      if (d >= 2.4 && d < 3.8 && dy >= 1 && rnd() < 0.2) dMix(D, i, 190, 216, 236, 0.7); // frost around the lower lip
+    }
+    for (let i = 0; i < 2; i++) { const p = take(); if (p) stampBite(D, w, h, p[0], p[1], rnd); }
+    stampDent(D, w, h, Math.round(box.x0 + bw * 0.78), Math.round(cy), 2.6); stampScratch(D, w, h, Math.round(box.x0 + bw * 0.25), Math.round(cy), rnd);
+  }
+  dropSpecks(D, w, h);
+  applySoot(D, w, h, 'wreck' + kind + seed, box, kind === 'crash' ? 0.8 : kind === 'lava' ? 0.7 : 0.3);
+  for (const [x, y] of emb) { // glowing metal along the tear
+    const i = (y * w + x) * 4, k = rnd();
+    D[i] = 255; D[i + 1] = k < 0.3 ? 200 : k < 0.7 ? 130 : 80; D[i + 2] = k < 0.3 ? 80 : 24;
+    if (rnd() < 0.5 && dOp(D, w, h, x + 1, y + 1)) dMix(D, ((y + 1) * w + x + 1) * 4, 255, 110, 30, 0.55); // glow spilling on the plating
+  }
+  if (kind === 'lava') { // glowing from below, cooling crust above
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (D[i + 3] < 40) continue;
+      const m = Math.pow(Math.max(0, (y - (box.y0 + bh * 0.35)) / (bh * 0.65)), 1.1) + (vnoise(x * 0.6, y * 0.9, seed) - 0.5) * 0.35 + (BAYER2[(y & 1) * 2 + (x & 1)] / 4 - 0.4) * 0.07;
+      if (m > 0.78) dMix(D, i, 255, 176, 64, 0.88); else if (m > 0.55) dMix(D, i, 236, 98, 26, 0.8); else if (m > 0.32) dMix(D, i, 150, 48, 20, 0.62);
+    }
+  }
+  g.putImageData(im, 0, 0);
+  return cv;
+}
+
 function ignite(c, ex, ey) {
   const cs = Math.cos(c.a), sn = Math.sin(c.a), qx = -ey, qy = ex;
   for (const [px0, py] of PODS) {
     const lx = px0 * c.face, x = c.x + lx * cs - py * sn + ex * 18, y = c.y + lx * sn + py * cs + ey * 18;
     for (let i = 0; i < 6; i++) addParticle({ x, y, vx: c.vx * 0.5 + ex * (300 + Math.random() * 300) + qx * (Math.random() - 0.5) * 200,
       vy: c.vy * 0.5 + ey * (300 + Math.random() * 300) + qy * (Math.random() - 0.5) * 200, life: 0.15 + Math.random() * 0.15, max: 0.3, size: 3, kind: 'fire' });
-    for (let i = 0; i < 8; i++) { const a = (i / 8 - 0.5) * 2.4; addParticle({ x: x + ex * 10, y: y + ey * 10,
-      vx: c.vx * 0.4 + ex * 260 + qx * Math.sin(a) * 160, vy: c.vy * 0.4 + ey * 260 + qy * Math.sin(a) * 160, life: 0.8 + Math.random() * 0.6, max: 1.4, size: 8 + Math.random() * 6, kind: 'smoke', hot: 1 }); }
+    addMushroom(x, y, ex, ey, c, cs * (Math.sign(lx) || 1), sn * (Math.sign(lx) || 1)); // the mushroom of fire spat out of the nozzle is a thing of its own from here on; only a little smoke goes with it
+    for (let i = 0; i < 3; i++) { const a = (i / 3 - 0.5) * 1.6; addParticle({ x: x + ex * 6, y: y + ey * 6,
+      vx: c.vx * 0.4 + ex * 150 + qx * Math.sin(a) * 60, vy: c.vy * 0.4 + ey * 150 + qy * Math.sin(a) * 60, life: 0.9 + Math.random() * 0.5, max: 1.4, size: 5 + Math.random() * 3, kind: 'smoke', hot: 1 }); }
     // the cross-section of a smoke ring: two opposite vortices travelling with the exhaust
     for (const sd of [-1, 1]) addVortex(x + qx * sd * 14, y + qy * sd * 14, ex * 300, ey * 300, sd * 4200, 10, 0.8); // q = e turned 90°, so +q side spins to push the middle along e
   }
@@ -1747,7 +2038,7 @@ function updateParticles(dt) {
       airVel(p.x, p.y);
       const drag = k === 'wisp' ? 5 : k === 'dust' ? 2.4 : 2.8, a = 1 - Math.exp(-drag * dt);
       p.vx += (AX - p.vx) * a; p.vy += (AY - p.vy) * a;
-      if (k === 'smoke') p.vy -= (p.pal === 'steam' ? 60 : 22) * dt;
+      if (k === 'smoke') p.vy -= (p.pal === 'steam' ? 60 : p.pal === 'thick' ? 55 : 22) * dt;
       else if (k === 'blob') p.vy -= 50 * dt;
       else if (k === 'dust') p.vy += (T.key === 'ice' ? 50 : 90) * dt;
     } else if (k === 'spark' || k === 'lava' || k === 'ice' || k === 'grit' || k === 'ember') p.vy += P.gravity * (k === 'spark' ? 0.8 : k === 'grit' ? 1.2 : k === 'ember' ? 0.55 : 1.4) * dt;
@@ -1832,6 +2123,7 @@ function physStep(c, dt, racing) {
     if (!c.overheated) {
       c.overheats++;
       if (!T.test) c.wear = Math.min(1, c.wear + WEAR_PER_OVERHEAT);
+      c.hicT = HIC_N * HIC_GAP; c.hicK = -1; // the engine hiccups (visual and sound only, see coughFx)
       if (c === player) { say('PŘEHŘÁTO!', 1.6); SND.alarm(); }
     }
     c.overheated = true;
@@ -1858,7 +2150,8 @@ function physStep(c, dt, racing) {
   c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.w * dt;
 
   // collisions: each point against the nearest wall, sequential impulses
-  let impact = 0, ix = 0, iy = 0, inx = 0, iny = 0;
+  let impact = 0, ix = 0, iy = 0, inx = 0, iny = 0, ilx = 0, ily = 0;
+  c.markT -= dt; c.scrT -= dt;
   for (const p of PTS) {
     const cs = Math.cos(c.a), sn = Math.sin(c.a), lx = p.x * c.face;
     const rx = lx * cs - p.y * sn, ry = lx * sn + p.y * cs;
@@ -1876,7 +2169,7 @@ function physStep(c, dt, racing) {
     const e = -vn > 150 ? 0.3 : 0;
     const jn = -(1 + e) * vn / (1 / MASS + rn * rn / INERTIA);
     c.vx += jn * nx / MASS; c.vy += jn * ny / MASS; c.w += (rx * jn * ny - ry * jn * nx) / INERTIA;
-    if (-vn > impact) { impact = -vn; ix = px; iy = py; inx = nx; iny = ny; }
+    if (-vn > impact) { impact = -vn; ix = px; iy = py; inx = nx; iny = ny; ilx = p.x; ily = p.y; }
 
     const tx = -ny, ty = nx;
     const vt = (c.vx - c.w * ry) * tx + (c.vy + c.w * rx) * ty;
@@ -1885,9 +2178,11 @@ function physStep(c, dt, racing) {
     const jt = Math.max(-lim, Math.min(lim, -vt / (1 / MASS + rt * rt / INERTIA)));
     c.vx += jt * tx / MASS; c.vy += jt * ty / MASS; c.w += (rx * jt * ty - ry * jt * tx) / INERTIA;
     if (Math.abs(vt) > 120 && Math.random() < dt * 25 && nearCam(px, py, 100)) scrapeDust(px, py, nx, ny, vt, 2);
+    if (p.mu > 0 && Math.abs(vt) > 220 && c.scrT <= 0 && Math.random() < dt * 10) { addCarMark(c, p.x, p.y, 0, 's'); c.scrT = 0.6; } // sliding along rock scratches the paint
   }
 
   const seen = nearCam(c.x, c.y, 200);
+  if (impact > 260 && impact <= P.crash && c.markT <= 0) { addCarMark(c, ilx, ily, impact); c.markT = 0.2; } // a hit that did not wreck it leaves its mark
   if (impact > 220 && seen) {
     sparks(ix, iy, inx, iny, Math.min(30, impact / 40) | 0, impact * 0.4);
     scrapeDust(ix, iy, inx, iny, (Math.random() - 0.5) * impact, Math.min(24, impact / 40) | 0);
@@ -1895,12 +2190,12 @@ function physStep(c, dt, racing) {
     if (c === player) shake = Math.max(shake, Math.min(14, impact / 70));
   }
   if (impact > P.crash && c.invulnT <= 0) {
-    c.alive = false; c.wreckT = 1.3; c.crashes++; c.inLava = false;
+    c.alive = false; c.wreckT = 1.3; c.crashes++; c.inLava = false; c.wreckKind = 'crash';
     c.thrusting = false;
     if (seen) explode(c);
     if (c === player) { shake = 22; say('HAVÁRIE', 1.3); }
   } else if (z && c.y + 12 > z.level) { // fell into the lava
-    c.alive = false; c.wreckT = 1.6; c.crashes++; c.lavaDeaths = (c.lavaDeaths || 0) + 1; c.inLava = true;
+    c.alive = false; c.wreckT = 1.6; c.crashes++; c.lavaDeaths = (c.lavaDeaths || 0) + 1; c.inLava = true; c.wreckKind = 'lava';
     c.thrusting = false; c.vx = c.vy = 0;
     if (seen) { explode(c); splash(c.x, z.level); SND.splash(sndVol(c.x, c.y)); }
     if (c === player) { shake = 22; say('LÁVA!', 1.3); }
@@ -1909,8 +2204,8 @@ function physStep(c, dt, racing) {
 }
 
 // A car destroyed by something other than an impact (lava, icicle)
-function wreck(c, msg) {
-  c.alive = false; c.wreckT = 1.3; c.crashes++; c.thrusting = false;
+function wreck(c, msg, kind = 'ice') {
+  c.alive = false; c.wreckT = 1.3; c.crashes++; c.thrusting = false; c.wreckKind = kind;
   if (nearCam(c.x, c.y, 200)) explode(c);
   if (c === player) { shake = 22; say(msg, 1.3); }
 }
@@ -2071,7 +2366,7 @@ function setupProps() {
         : [[-hw, -hh * 0.7], [-hw * 0.7, -hh], [hw * 0.7, -hh], [hw, -hh * 0.7], [-hw, hh * 0.7], [-hw * 0.7, hh], [hw * 0.7, hh], [hw, hh * 0.7],
            [0, hh], [0, -hh], [-hw, 0], [hw, 0]];
       const area = Math.min(1.2, Math.max(0.3, bw * bh / CAR_AREA));
-      props.push({ name: d.img, img, b, def, hw, hh, m, I: m * (hw * hw + hh * hh) / 3, pts, area, drag: 0.08 * area / m,
+      props.push({ name: d.img, img, b, def, task: !!d.task, hw, hh, m, I: m * (hw * hw + hh * hh) / 3, pts, area, drag: 0.08 * area / m,
         rad: Math.hypot(hw, hh), x: d.x, y: d.y - hh + 2, a: 0, vx: 0, vy: 0, w: 0, sleep: false, still: 0, dead: false });
     } else if (d.up && BREAKS[d.img]) {
       props.push({ name: d.img, img, b, def: BREAKS[d.img], fixed: true, hw: bw / 2 * 0.8, hh: bh / 2 * 0.85, rad: Math.hypot(bw, bh) / 2,
@@ -2582,11 +2877,11 @@ const TEST_TASKS = [
   { type: 'hover', name: 'Vzlet', desc: 'Vznes se a vis 3 s v zelené zóně', x: 380, y: 760, w: 240, h: 170, hold: 3, spawn: [300, 1110] },
   { type: 'land', name: 'Přistání', desc: 'Přistaň na žluté plošině a postůj', x0: 670, x1: 890, y: 960, hold: 1.2, spawn: [300, 1110] },
   { type: 'candles', name: 'Svíčky', desc: 'Zapal plamenem všech 5 svíček na dortu – a nesfoukni je', spawn: [780, 940] },
-  { type: 'gates', name: 'Slalom', desc: 'Proleť branami 1–4 zleva doprava', spawn: [1000, 1110],
-    gates: [[1520, 850, 1520, 1070], [1780, 270, 1780, 490], [2080, 770, 2080, 990], [2340, 220, 2340, 440]] },
+  { type: 'push', name: 'Odstrkávání', desc: 'Odstrč sud do označeného pole na zemi – proudem z trysek nebo nárazem', spawn: [1000, 1110],
+    x0: 1930, x1: 2220, floor: 1140, hold: 0.8 }, // the barrel itself is a decor entry in buildTest
   { type: 'hover', name: 'Přesnost', desc: 'Vis 3 s v malé zóně nad římsou', x: 1840, y: 465, w: 130, h: 80, hold: 3, spawn: [1600, 1110] },
   { type: 'land', name: 'Římsa', desc: 'Přistaň na úzké římse', x0: 1720, x1: 1960, y: 560, hold: 1.2, spawn: [1600, 1110] },
-  { type: 'gates', name: 'Tunel', desc: 'Proleť nízkým tunelem pod deskou', spawn: [2250, 1110],
+  { type: 'gates', name: 'Tunel', desc: 'Proleť nízkým tunelem pod deskou', spawn: [2300, 1110],
     gates: [[2560, 1020, 2560, 1140], [3170, 1020, 3170, 1140]] },
   { type: 'speed', name: 'Rychlost', desc: 'Rozjeď se na 300 km/h', v: 300, spawn: [3300, 1110] },
   { type: 'land', name: 'Cíl', desc: 'Zastav v cílovém boxu u startu', x0: 160, x1: 460, y: 1140, hold: 1, spawn: [1000, 1110] },
@@ -2604,14 +2899,15 @@ function buildTest() {
     { x0: 650, y0: 960, x1: 910, y1: 1200, r: 8 },      // landing platform
     { x0: 1700, y0: 560, x1: 1980, y1: 614, r: 14 },    // floating ledge
     { x0: 2580, y0: 970, x1: 3150, y1: 1020, r: 14 },   // tunnel roof
+    { x0: 2222, y0: 1100, x1: 2262, y1: 1200, r: 8 },   // curb behind the barrel pad (a barrel rammed too hard stops against it)
   ];
   t.cake = { x: 1290, floor: 1140 };
   t.col = makeCapsCollider(t);
   t.col.solids = t.solids;
   t.decor = [
-    { x: 200, y: 1140, img: 'cones', up: true }, { x: 1080, y: 1140, img: 'toolcart', up: true }, { x: 1440, y: 1140, img: 'barrels', up: true },
+    { x: 200, y: 1140, img: 'cones', up: true }, { x: 1080, y: 1140, img: 'toolcart', up: true },
     { x: 2420, y: 1140, img: 'cones', up: true }, { x: 3350, y: 1140, img: 'barrels', up: true }, { x: 3450, y: 1140, img: 'cones', up: true },
-    { x: 2000, y: 1140, img: 'toolcart', up: true },
+    { x: 1560, y: 1140, img: 'barrels', up: true, task: true }, // the barrel of the pushing task (setupTest finds it by `task`; buildTest runs before TEST_TASKS exists)
   ];
   for (let x = 300; x < 3500; x += 460) t.decor.push({ x, y: 100, img: 'floodlight', up: false });
   return t;
@@ -2666,6 +2962,13 @@ function setupTest() {
   test = { i: 0, t: 0, banT: TASK_BANNER, hold: 0, gate: 0, splits: [], over: false, passed: false, px: TEST_START[0], py: TEST_START[1],
     candles: (T.cake.candles || []).map(c => ({ ...c, lit: false, heat: 0, blow: 0 })) };
   placeAt(player, TEST_START[0], TEST_START[1]);
+  test.obj = props.find(p => p.task); // the barrel of the pushing task and where it stands at the start
+  if (test.obj) test.home = [test.obj.x, test.obj.y];
+}
+function resetTestObj() { // the barrel goes back to its place (pushed out of the hall, lost, or the task is starting)
+  const o = test.obj;
+  if (!o || !test.home) return;
+  o.x = test.home[0]; o.y = test.home[1]; o.a = o.vx = o.vy = o.w = 0; o.dead = false; o.sleep = true; o.still = 0;
 }
 function testRespawn(c) { const s = (TEST_TASKS[Math.min(test.i, TEST_TASKS.length - 1)] || {}).spawn || TEST_START; placeAt(c, s[0], s[1]); test.hold = 0; }
 
@@ -2698,6 +3001,14 @@ function updateTest(dt) {
         if (test.gate < task.gates.length) say(`Brána ${test.gate}/${task.gates.length}`, 0.8);
       }
       done = test.gate >= task.gates.length;
+    } else if (task.type === 'push') {
+      const o = test.obj;
+      if (!o || o.dead || o.x < 160 || o.x > 2480 || o.y > task.floor + 120) { resetTestObj(); test.hold = 0; say('Sud vrácen na místo', 1.5); }
+      else {
+        const inZone = o.x > task.x0 + 10 && o.x < task.x1 - 10 && Math.abs(o.y + o.hh - task.floor) < 30 && Math.hypot(o.vx, o.vy) < 40;
+        test.hold = inZone ? test.hold + dt : 0;
+        done = test.hold >= task.hold;
+      }
     } else if (task.type === 'speed') {
       done = Math.hypot(c.vx, c.vy) * 0.36 >= task.v;
     } else if (task.type === 'candles') {
@@ -2708,6 +3019,7 @@ function updateTest(dt) {
   if (done) {
     test.splits.push(test.t);
     test.i++; test.hold = 0; test.gate = 0; test.banT = TASK_BANNER;
+    if ((TEST_TASKS[test.i] || {}).type === 'push') resetTestObj(); // it may have been blown into the pad on the way
     if (test.i >= TEST_TASKS.length) {
       test.over = true; test.passed = true; state = 'done';
       say('ZKOUŠKA SLOŽENA!', 3); SND.finish(); resultsT = 1.5;
@@ -2781,6 +3093,14 @@ function drawTest(ox, oy, now) {
     for (let x = x0; x < x1; x++) { bx.fillStyle = ((x - ox) >> 2) & 1 ? '#ffd21e' : '#1a1a1a'; px(x, y - 1, 1, 2); }
     for (const x of [x0, x1 - 1]) { bx.fillStyle = '#6a7080'; px(x, y - 8, 1, 7); bx.fillStyle = blink ? '#ffd21e' : '#7a5a10'; px(x - 1, y - 10, 3, 2); }
     if (prog > 0) { bx.fillStyle = '#78ffaa'; px(x0, y - 14, Math.round((x1 - x0) * prog), 2); }
+  } else if (task.type === 'push') { // the target bay on the floor and a blinking arrow over the barrel
+    const x0 = X(task.x0), x1 = X(task.x1), y = Y(task.floor), h = 24, col = test.hold > 0 ? '#b4ffd0' : '#78ffaa';
+    bx.fillStyle = test.hold > 0 ? 'rgba(120,255,170,0.3)' : 'rgba(120,255,170,0.14)'; bx.fillRect(x0, y - h, x1 - x0, h);
+    for (let x = x0; x < x1; x++) { bx.fillStyle = ((x - ox) >> 2) & 1 ? '#78ffaa' : '#1a1a1a'; px(x, y - 2, 1, 2); }
+    pixLine(x0, y - h, x1, y - h, col, 3, 2); pixLine(x0, y - h, x0, y, col, 3, 2); pixLine(x1, y - h, x1, y, col, 3, 2);
+    if (prog > 0) { bx.fillStyle = '#78ffaa'; px(x0, y - h - 4, Math.round((x1 - x0) * prog), 2); }
+    const o = test.obj;
+    if (o && !o.dead && blink && !test.hold) { const ax = X(o.x), ay = Y(o.y - o.hh) - 10; bx.fillStyle = '#ffd21e'; px(ax - 2, ay, 5, 1); px(ax - 1, ay + 1, 3, 1); px(ax, ay + 2, 1, 1); }
   } else if (task.type === 'gates') {
     task.gates.forEach((g, i) => {
       if (i < test.gate) return;
@@ -2804,6 +3124,7 @@ function testTarget() {
   if (!t) return null;
   if (t.type === 'hover') return [t.x, t.y];
   if (t.type === 'land') return [(t.x0 + t.x1) / 2, t.y - 30];
+  if (t.type === 'push') { const o = test.obj; return o && Math.hypot(player.x - o.x, player.y - o.y) > 450 ? [o.x, o.y] : [(t.x0 + t.x1) / 2, t.floor - 30]; }
   if (t.type === 'gates') { const g = t.gates[test.gate] || t.gates[0]; return [(g[0] + g[2]) / 2, (g[1] + g[3]) / 2]; }
   if (t.type === 'candles') return [T.cake.x, T.cake.top || 1000];
   return null;
@@ -2941,7 +3262,7 @@ function aiControl(c, dt) {
   if (c.pushT > 0) { c.pushT -= dt; if (c.overheated) c.pushT = 0; }
   else if (state === 'race' && !c.overheated && c.heat < 0.5) {
     const rivalAhead = cars.some(o => o !== c && o.alive && o.prog > c.prog && o.prog - c.prog < 30);
-    if (Math.random() < dt * s.risk * (rivalAhead ? 1 : 0.3)) c.pushT = 2.5 + Math.random() * 3.5;
+    if (Math.random() < dt * s.risk * (rivalAhead ? 1.5 : 0.7)) c.pushT = 3 + Math.random() * 4;
   }
   const push = c.pushT > 0;
   const fallAhead = !push && T.icicles && T.icicles.some(ic => (ic.st === 1 || ic.st === 2) && Math.abs(ic.x - c.x) < 400 && (ic.x - c.x) * c.vx > 0 && c.y > ic.y);
@@ -3011,7 +3332,7 @@ document.addEventListener('pointerlockchange', () => {
   const was = locked;
   locked = document.pointerLockElement === cv;
   if (locked) lockWorked = true;
-  if (locked && !was && !lockTold) { lockTold = true; say('Myš zamčena · Esc ji uvolní', 2.5); }
+  if (locked && !was && !lockTold) { lockTold = true; say('Esc = pauza a menu', 2.5); }
   if (locked && !was && player) { // start the aim where the cursor was
     const csx = ((player.x - cam.x) / S + BW / 2) * K, csy = ((player.y - cam.y) / S + BH / 2) * K;
     aimOff.x = mouse.x - csx; aimOff.y = mouse.y - csy;
@@ -3133,11 +3454,12 @@ for (const b of touchUi.querySelectorAll('button')) b.addEventListener('pointerd
 function updateTouchUi() {
   const show = isTouch && state !== 'menu' && resultsEl.hidden;
   if (touchUi.hidden === show) touchUi.hidden = !show;
-  const panel = isTouch && state === 'pause';
+  const panel = state === 'pause'; // for mouse players too: Esc frees the cursor and the buttons are right there
   if (pausePanel.hidden === panel) pausePanel.hidden = !panel;
 }
 document.getElementById('resumeBtn').addEventListener('click', () => doKey('p'));
 document.getElementById('pauseMenuBtn').addEventListener('click', toMenu);
+document.getElementById('pauseAgainBtn').addEventListener('click', () => { pausePanel.hidden = true; again(); });
 
 // ============================================================ results
 function showResults() {
@@ -3255,8 +3577,8 @@ function buildSprites() {
   const add = (name, img, key) => {
     SPR.car[name] = img.tagName ? copyImg(img) : img;
     SPR.box[name] = alphaBox(img);
-    const w = IMG['wreck_' + key];
-    SPR.wreck[name] = w ? copyImg(w) : tinted(SPR.car[name], 'rgba(25,18,14,0.75)');
+    SPR.wreck[name] = {}; // one wreck per cause, painted from the car itself (see "car damage")
+    for (const kind of ['crash', 'lava', 'ice']) SPR.wreck[name][kind] = makeWreck(SPR.car[name], SPR.box[name], kind, name.length * 31 + kind.length * 7 + name.charCodeAt(0));
   };
   add('Ty', IMG.car, 'ty');
   for (const r of RIVALS) add(r.name, IMG[r.sprite] || recolor(IMG.car, r.hue, r.lMul || 1), r.sprite.slice(4));
@@ -3758,7 +4080,7 @@ const FLAME = ['#fffbe0', '#fff1a0', '#ffd35a', '#ffb03a', '#ff8a2a', '#f0602a',
 // Animated PixelLab flame (pointing down in the sprite, nozzle end on top), turned to the exhaust
 // direction; as the thrusters heat up the flame turns yellow-white and then blue.
 const FLAME_SCALE = 1;
-function drawFlame(x, y, ux, uy, c) {
+function drawFlame(x, y, ux, uy, c, wx, wy, pi) {
   if (!SPR.flame) return drawFlamePx(x, y, ux, uy);
   const now = performance.now(), on = c.thrusting, b = SPR.flameBox;
   const ign = on && c.cold && c.burnT < 0.22; // sputtering ignition
@@ -3771,12 +4093,25 @@ function drawFlame(x, y, ux, uy, c) {
   const gap = on ? 0 : Math.min(9, c.offT * 32); // the dying flame lets go of the nozzle
   // colour: a white flash at a cold ignition, then three stages of heat; cooling red when dying
   const set = !on ? SPR.flameCool : c.cold && c.burnT < 0.07 ? SPR.flameWhite : c.heat > 0.8 ? SPR.flameHot : c.heat > 0.5 ? SPR.flameWhite : SPR.flame;
+  // the flame is a stream of gas: crossflow, vortices and other jets bend it, and rock in its way squashes and splays it
+  const H = b.y1 - b.y0 + 1, bent = Q.bend && wx !== undefined && flameBend(c, pi, ux, uy, wx + ux * (2 + gap) * S, wy + uy * (2 + gap) * S, H * len);
+  if (bent) len *= FCUT;
   bx.save();
   if (!on) bx.globalAlpha = Math.min(1, c.fl * 2.2);
   bx.translate(Math.round(x + ux * (2 + gap)), Math.round(y + uy * (2 + gap)));
   bx.rotate(Math.atan2(uy, ux) - Math.PI / 2);
-  bx.scale(wid, len);
-  bx.drawImage(set[k], -Math.round((b.x0 + b.x1 + 1) / 2), -b.y0);
+  if (!bent) {
+    bx.scale(wid, len);
+    bx.drawImage(set[k], -Math.round((b.x0 + b.x1 + 1) / 2), -b.y0);
+  } else { // drawn in slices, each shifted sideways (local x) by the bend and widened where the flame flares out
+    const img = set[k], cc = Math.round((b.x0 + b.x1 + 1) / 2), n = FL_SLICES;
+    for (let j = 0; j < n; j++) {
+      const r0 = b.y0 + Math.round(H * j / n), r1 = b.y0 + Math.round(H * (j + 1) / n), sh = r1 - r0 + (j < n - 1 ? 1 : 0); // one row of overlap hides the seams
+      if (sh <= 0) continue;
+      const u = (j + 0.5) / n, wj = wid * (1 + FLARE * 1.3 * u * u);
+      bx.drawImage(img, 0, r0, img.width, sh, (FLO[j] + FLO[j + 1]) / 2 - cc * wj, (r0 - b.y0) * len, img.width * wj, sh * len);
+    }
+  }
   bx.restore();
   if (on && c.cold && c.burnT < 0.08) { // ignition flash at the nozzle
     const r = c.burnT < 0.04 ? 4 : 3;
@@ -3790,11 +4125,19 @@ function drawFlame(x, y, ux, uy, c) {
     const fl = (performance.now() / 40 + c.flamePhase) | 0;
     // white-hot core inside the flame
     bx.globalAlpha = 0.9 * sp;
-    pixLine(x + ux * 3, y + uy * 3, x + ux * L * 0.55, y + uy * L * 0.55, hot ? '#f0fbff' : '#fffbe8');
+    const coreCol = hot ? '#f0fbff' : '#fffbe8', Lc = H * len;
+    if (!bent) pixLine(x + ux * 3, y + uy * 3, x + ux * L * 0.55, y + uy * L * 0.55, coreCol);
+    else { // the core follows the bend of the flame
+      let ax = x + ux * 3, ay = y + uy * 3;
+      for (let m = 1; m <= 3; m++) {
+        const d = 3 + (L * 0.55 - 3) * m / 3, o = flameOffAt((d - 2) / Lc), nx = x + ux * d + uy * o, ny = y + uy * d - ux * o;
+        pixLine(ax, ay, nx, ny, coreCol); ax = nx; ay = ny;
+      }
+    }
     const edge = hot ? '#6ac8ff' : c.heat > 0.5 ? '#ffe070' : '#ffb840', mid = hot ? '#e0f6ff' : '#fff8d8';
     for (let i = 0; i < 4; i++) {
       if ((fl + i * 5) % 9 === 0) continue; // flicker
-      const d = L * 0.75 + i * 5, cx = Math.round(x + ux * d), cy = Math.round(y + uy * d);
+      const d = L * 0.75 + i * 5, o = bent ? flameOffAt((d - 2) / Lc) : 0, cx = Math.round(x + ux * d + uy * o), cy = Math.round(y + uy * d - ux * o);
       bx.globalAlpha = sp * (0.95 - i * 0.2);
       bx.fillStyle = edge; px(cx - 1, cy); px(cx + 1, cy); px(cx, cy - 1); px(cx, cy + 1);
       if (i < 3) { px(cx - ux * 2.5, cy - uy * 2.5); } // faint link between diamonds
@@ -3802,6 +4145,167 @@ function drawFlame(x, y, ux, uy, c) {
     }
     bx.globalAlpha = 1;
   }
+}
+
+// ---- the flame follows the air (visual only, never feeds back into the physics)
+// The exhaust is a stream of gas, so the same air that moves the smoke bends it: the crossflow (the car's own speed
+// through the air, vortices, other jets, wind) shears it sideways like a streamline, and rock in its way cuts it
+// short and splays it. `flameBend` fills FLO (sideways offset in art px at the edges of FL_SLICES slices, local x of
+// the flame), FCUT (length factor) and FLARE (0..1 widening) and returns false when the flame stays straight.
+const FL_SLICES = 8, FLAME_V = 520, FLAME_BEND = 0.3, FLAME_LEAN = 0.6; // FLAME_V: the speed of the exhaust (see the jets in updateAir); FLAME_LEAN: the steepest slope, the flame still has to show where the thrust points
+const FLO = new Float32Array(FL_SLICES + 1);
+let FCUT = 1, FLARE = 0;
+function flameBend(c, pi, ux, uy, wx, wy, Lf) {
+  FCUT = 1; FLARE = 0;
+  const lx = uy, ly = -ux, now = performance.now(); // (lx, ly): the flame's sideways axis in the world
+  const st = (c.flB || (c.flB = []))[pi] || (c.flB[pi] = { t: now, s: [0, 0, 0, 0], sp: 0 });
+  const k = 1 - Math.exp(-Math.min(0.05, (now - st.t) / 1000) * 18); st.t = now; // smooth, so it does not jitter with the particles
+  // rock in the way: a jet that hits the ground is shortened and spreads sideways along the surface
+  let side = 0;
+  const hit = Lf > 4 ? rayWall(wx, wy, ux, uy, Lf * S + 16) : -1;
+  if (hit >= 0 && hit / S < Lf) {
+    const room = Math.max(3, hit / S - 1);
+    FCUT = room / Lf; FLARE = 1 - FCUT; Lf = room;
+    side = -RNY * lx + RNX * ly; // the surface tangent seen along the flame's sideways axis
+  }
+  st.sp += (side - st.sp) * k;
+  // crossflow at four points along the flame: the slope of the stream there (sideways speed relative to the exhaust speed)
+  const carLat = c.vx * lx + c.vy * ly, ds = Lf / 4;
+  let o = 0, max = 0;
+  const at = [0];
+  for (let m = 0; m < 4; m++) {
+    airVel(wx + ux * ds * (m + 1) * S, wy + uy * ds * (m + 1) * S);
+    const slope = Math.max(-FLAME_LEAN, Math.min(FLAME_LEAN, ((AX * lx + AY * ly) - carLat) / FLAME_V * FLAME_BEND));
+    st.s[m] += (slope - st.s[m]) * k;
+    o += st.s[m] * ds; at.push(o);
+  }
+  for (let j = 0; j <= FL_SLICES; j++) {
+    const u = j / FL_SLICES, f = u * 4, i = Math.min(3, f | 0);
+    FLO[j] = at[i] + (at[i + 1] - at[i]) * (f - i) + st.sp * FLARE * 7 * u * u; // the splay of a flame pressed on the ground
+    max = Math.max(max, Math.abs(FLO[j]));
+  }
+  return max > 0.4 || FLARE > 0.02;
+}
+function flameOffAt(u) { // sideways offset at the fraction u (0..1) of the flame's length
+  const f = Math.max(0, Math.min(1, u)) * FL_SLICES, i = Math.min(FL_SLICES - 1, f | 0);
+  return FLO[i] + (FLO[i + 1] - FLO[i]) * (f - i);
+}
+
+// The ignition mushroom: when a thruster lights it spits a small mushroom cloud of fire out of the nozzle. From that
+// moment it is its own thing in the world, not part of the car or the flame, and it is a cloud of PARTICLES (puffs),
+// not a rigid picture: the puffs are held in the mushroom shape by a soft pull towards their place in it, while the air
+// (the swirl of vortices, wind) carries the whole cloud and pulls each puff a little differently, so a vortex smears and
+// distorts the shape but never turns it round as one piece. The shape: two lobes of puffs rolling round the rim of the
+// cap (the torus of a mushroom cloud), a core, a curled skirt; there is no stalk, just the cap. It is stopped and
+// flattened by rock and ends as smoke. Visual only. (a, s = distance along the cap's axis and sideways, in art px.)
+const CAP_PAL = [ // [core, mid, rim, skirt] for the three stages of heat
+  ['#fff6c0', '#ffc84a', '#f0702a', '#a8401a'],
+  ['#ffffff', '#fff1a0', '#ffb03a', '#e0601c'],
+  ['#f4fdff', '#bfeaff', '#4aa8ff', '#2a62d0'],
+];
+// puff palettes [light, mid, dark] for each heat and each stage of cooling (a bright puff at the start, a dark one at the end)
+const CAP_TRI = CAP_PAL.map(pl => [0, 1, 2, 3].map(k => [pl[k], pl[Math.min(3, k + 1)], pl[Math.min(3, k + 2)]]));
+const MUSH_LIFE = 1.1, mushrooms = []; // seconds a mushroom lasts; the live ones
+const mushR = m => { const g = Math.min(1, m.t / 0.6); return 3 + 13 * (1 - (1 - g) * (1 - g)); }; // radius of the cap (art px): swells, then holds
+function addMushroom(x, y, ex, ey, c, ox, oy) { // (x, y): in front of the nozzle, (ex, ey): the exhaust direction, (ox, oy): the way from the car's middle to this pod, so the two clouds part
+  if (mushrooms.length > 8) return;
+  const dp = ox * ex + oy * ey, qx = ox - dp * ex, qy = oy - dp * ey, ql = Math.hypot(qx, qy) || 1;
+  const m = { x, y, vx: c.vx * 0.6 + ex * 480 + qx / ql * 70, vy: c.vy * 0.6 + ey * 480 + qy / ql * 70,
+    dx: ex, dy: ey, t: 0, flat: 0, heat: c.heat, ph: Math.random() * 6.3, puffs: [] };
+  const n = FX < 0.5 ? 0.6 : 1, pf = m.puffs, rnd = Math.random;
+  // kind 1 skirt, 2 core, 3 lobe (with a side sg = -1/+1 and an angle round the lobe); k: how closely it holds to its place. No stalk: just the cap
+  for (let i = 0; i < 8 * n; i++) pf.push({ kind: 1, sg: i % 2 ? 1 : -1, f: rnd(), ox: 0, oy: 0, k: 11, lag: 0.9 });
+  for (let i = 0; i < 9 * n; i++) pf.push({ kind: 2, ra: rnd(), rs: rnd() - 0.5, ox: 0, oy: 0, k: 13, lag: 1 });
+  for (let sg = -1; sg <= 1; sg += 2) for (let i = 0; i < 12 * n; i++)
+    pf.push({ kind: 3, sg, th: rnd() * 6.3, rho: 0.5 + 0.5 * rnd(), ox: 0, oy: 0, k: 15, lag: 1 });
+  mushrooms.push(m);
+  // the puffs start squeezed at the nozzle and unfold from there
+  m.t = 0; placePuffs(m, 0, true);
+}
+// where a puff would sit in the ideal mushroom (art px along the axis and sideways), for the age and the squashing
+function puffPlace(m, q, R, RA, ph, out) {
+  const t = m.t;
+  if (q.kind === 1) { // the skirt, curled under the cap
+    out[0] = -1 - q.f * 4; out[1] = q.sg * R * (0.95 - q.f * 0.3);
+  } else if (q.kind === 2) { // the core of the dome
+    out[0] = RA * (0.25 + 0.5 * q.ra); out[1] = q.rs * R * 0.8;
+  } else { // the lobes rolling round the rim: material goes out along the top and curls back in underneath
+    const rl = R * 0.36, th = q.th - q.sg * (6 * (m.age || 0) + m.ph);
+    out[0] = RA * 0.52 + 0.8 * rl * q.rho * Math.sin(th); out[1] = q.sg * R * 0.62 + rl * q.rho * Math.cos(th);
+  }
+}
+const _pp = [0, 0];
+function placePuffs(m, dt, init) { // (init: put every puff on its place at once; otherwise they relax towards it)
+  const R = mushR(m) * (1 + 0.5 * m.flat), RA = mushR(m) * 0.85 * (1 - 0.55 * m.flat);
+  const ux = m.dx, uy = m.dy, qx = -uy, qy = ux, decay = 1 - 0.7 * m.t;
+  let cax = 0, cay = 0;
+  if (!init) { airVel(m.x, m.y, m); cax = AX; cay = AY; } // the swirl in the middle of the cloud, to compare each puff with
+  for (const q of m.puffs) {
+    puffPlace(m, q, R, RA, m.ph, _pp);
+    const tx = (ux * _pp[0] + qx * _pp[1]) * S, ty = (uy * _pp[0] + qy * _pp[1]) * S; // the place in world px, relative to the middle of the cap
+    if (init) { q.ox = tx; q.oy = ty; continue; }
+    const r = 1 - Math.exp(-q.k * decay * dt);
+    q.ox += (tx - q.ox) * r; q.oy += (ty - q.oy) * r;
+    // each puff feels the swirl a little differently from the middle of the cloud: that smears and bends the cloud
+    airVel(m.x + q.ox, m.y + q.oy, m);
+    q.ox += (AX - cax) * 0.8 * dt; q.oy += (AY - cay) * 0.8 * dt;
+    // the puffs do not go through rock either
+    sdfAt(m.x + q.ox, m.y + q.oy);
+    if (SD < 2) { q.ox += SNX * (2 - SD); q.oy += SNY * (2 - SD); }
+  }
+}
+function updateMushrooms(dt) {
+  for (let i = mushrooms.length - 1; i >= 0; i--) {
+    const m = mushrooms[i];
+    m.t += dt / MUSH_LIFE; m.age = m.t * MUSH_LIFE;
+    if (m.t >= 1) { // it has cooled and thinned out: a last bit of smoke
+      for (let k = 0; k < 3; k++) addParticle({ x: m.x + (Math.random() - 0.5) * 16, y: m.y + (Math.random() - 0.5) * 16, vx: m.vx * 0.2, vy: m.vy * 0.2 - 15,
+        life: 0.8 + Math.random() * 0.6, max: 1.4, size: 6 + Math.random() * 4, kind: 'smoke', hot: 1 });
+      mushrooms[i] = mushrooms[mushrooms.length - 1]; mushrooms.pop(); continue;
+    }
+    // the middle of the cloud relaxes towards the air around it (the swirl of the ring and the wind, not the car's own
+    // jets), rises a little, being hot, and is stopped by rock
+    airVel(m.x, m.y, m); // (a skip object that is no vortex: only the vortices count)
+    if (!T.enclosed) AX += WIND;
+    const a = 1 - Math.exp(-3 * dt);
+    m.vx += (AX * 0.4 - m.vx) * a; m.vy += (AY * 0.4 - m.vy) * a - 55 * dt;
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    const rw = mushR(m) * S * 0.6;
+    sdfAt(m.x, m.y);
+    if (SD < rw) {
+      m.x += SNX * (rw - SD); m.y += SNY * (rw - SD);
+      const vn = m.vx * SNX + m.vy * SNY;
+      if (vn < 0) { m.vx -= SNX * vn; m.vy -= SNY * vn; }
+      m.flat = Math.min(1, m.flat + dt * 7);
+      m.dx += (-SNX - m.dx) * 0.35; m.dy += (-SNY - m.dy) * 0.35; // the dome presses against the surface
+      const dl = Math.hypot(m.dx, m.dy) || 1; m.dx /= dl; m.dy /= dl;
+    } else m.flat = Math.max(0, m.flat - dt * 2);
+    placePuffs(m, dt, false);
+  }
+}
+function drawMushrooms(ox, oy) {
+  for (const m of mushrooms) {
+    const X = m.x / S + ox, Y = m.y / S + oy, t = m.t;
+    if (!onBuf(X, Y, 60)) continue;
+    const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+    if (fade <= 0.02) continue;
+    const tri = CAP_TRI[m.heat > 0.8 ? 2 : m.heat > 0.5 ? 1 : 0];
+    const sh = t > 0.7 ? 2 : t > 0.4 ? 1 : 0; // the cloud cools: bright, orange, dark
+    const kk = mushR(m) / 16;
+    bx.globalAlpha = 0.95 * fade;
+    // back to front: the skirt, the lobes (their outer puffs cooler than the core), the core on top
+    for (let pass = 0; pass < 3; pass++) {
+      const kind = [1, 3, 2][pass];
+      for (const q of m.puffs) {
+        if (q.kind !== kind) continue;
+        const x = (m.x + q.ox) / S + ox, y = (m.y + q.oy) / S + oy;
+        const r = kind === 1 ? Math.max(1, Math.round(2.4 * kk)) : kind === 2 ? Math.max(1, Math.round(4 * kk)) : Math.max(1, Math.round(3.2 * kk));
+        const st = Math.min(3, sh + (kind === 3 ? 1 : kind === 1 ? 2 : 0));
+        bx.drawImage(puff(tri[st], r), Math.round(x - r), Math.round(y - r));
+      }
+    }
+  }
+  bx.globalAlpha = 1;
 }
 
 // hot air behind the nozzles bends the light: shift thin strips of what is already drawn by a pixel
@@ -3854,7 +4358,7 @@ function podPositions(pose, X, Y) {
 
 function drawCarPx(c, ox, oy, opt = {}) {
   const pose = opt.pose || c;
-  const X = pose.x / S + ox, Y = pose.y / S + oy;
+  const X = pose.x / S + ox, Y = pose.y / S + oy - (opt.ghost || opt.wreck ? 0 : hicPulse(c) * 2); // the hiccup hops the car
   if (!onBuf(X, Y, 40)) return null;
   const pods = podPositions(pose, X, Y);
   const nd = c.thrustDir + Math.PI, ux = Math.cos(nd), uy = Math.sin(nd);
@@ -3862,13 +4366,12 @@ function drawCarPx(c, ox, oy, opt = {}) {
   bx.save();
   bx.globalAlpha = opt.alpha ?? 1;
   bx.translate(Math.round(X), Math.round(Y)); bx.rotate(pose.a); bx.scale(pose.face, 1);
-  bx.drawImage(opt.sprite || SPR.car[c.name], -Math.round(cx), -Math.round(cy));
-  if (c.char > 0.04 && !opt.ghost && !opt.wreck) bx.drawImage(charOverlay('car:' + c.name, SPR.car[c.name], charLevel(c.char)), -Math.round(cx), -Math.round(cy));
+  bx.drawImage(opt.sprite || carDmgSprite(c.name, c.marks, carSootLevel(c)), -Math.round(cx), -Math.round(cy)); // with its scratches, dents and soot
   bx.restore();
   if (opt.ghost || opt.wreck) return [X, Y];
-  if (c.fl > 0.04) for (const [x, y] of pods) drawFlame(x, y, ux, uy, c); // over the body, under the pods
+  if (c.fl > 0.04) pods.forEach(([x, y], pi) => drawFlame(x, y, ux, uy, c, (x - X) * S + pose.x, (y - Y) * S + pose.y, pi)); // over the body, under the pods (world position and pod index let the flame bend with the air)
   for (const [x, y] of pods) {
-    bx.drawImage(SPR.pod, Math.round(x) - 3, Math.round(y) - 3);
+    bx.drawImage(podSprite(c.wear), Math.round(x) - 3, Math.round(y) - 3);
     // rotating nozzle
     const qx = -uy, qy = ux;
     for (let t = 1; t <= 5; t++) {
@@ -3903,7 +4406,7 @@ function render(now) {
   drawProps(ox, oy, now);
   if (!T.enclosed) drawChevrons(ox, oy);
   drawGates(ox, oy);
-  if (Q.haze) drawHaze(ox, oy);
+  drawHaze(ox, oy);
   if (Q.shimmer) drawShimmer(ox, oy, now);
 
   // ghost (time trial)
@@ -3923,7 +4426,7 @@ function render(now) {
     if (p.kind === 'smoke') {
       const r = Math.max(1, Math.round(p.size * (1.8 - t) / S / 2));
       const pal = SMOKE_PAL[p.pal || (p.hot && t > 0.7 ? 'hot' : cave ? 'cave' : 'light')];
-      bx.globalAlpha = (cave ? 0.32 : 0.45) * t;
+      bx.globalAlpha = p.pal === 'thick' ? 0.82 * Math.min(1, t * 1.6) : (cave ? 0.32 : 0.45) * t;
       bx.drawImage(puff(pal, r), Math.round(x - r), Math.round(y - r));
       bx.globalAlpha = 1;
     } else if (p.kind === 'blob') {
@@ -3966,12 +4469,13 @@ function render(now) {
     }
   }
 
+  drawMushrooms(ox, oy);
   if (window.__dbgAir) for (const v of vortices) {
     bx.strokeStyle = v.g > 0 ? '#ff00ff' : '#00ffff'; bx.beginPath(); bx.arc(v.x / S + ox, v.y / S + oy, v.rc / S, 0, 7); bx.stroke();
   }
   // wrecks stay where they crashed until respawn, then fade
   for (const c of cars) if (!c.alive) {
-    drawCarPx(c, ox, oy, { sprite: SPR.wreck[c.name], wreck: true, alpha: Math.min(1, c.wreckT * 3) });
+    drawCarPx(c, ox, oy, { sprite: SPR.wreck[c.name][c.wreckKind] || SPR.wreck[c.name].crash, wreck: true, alpha: Math.min(1, c.wreckT * 3) });
   }
   // explosion animation (PixelLab frames)
   for (let i = booms.length - 1; i >= 0; i--) {
@@ -4028,13 +4532,14 @@ function render(now) {
   drawHUD(now);
   drawMinimap();
 
-  if (locked && state !== 'pause') { // while the mouse is locked, a quiet reminder how to get it back
+  if (!isTouch && state !== 'pause' && state !== 'menu' && !T.test) { // a quiet standing reminder: the way out of the race (nobody reads the menu)
+    const hint = 'Esc – pauza a menu';
     ctx.font = `400 18px ${FONT}`; ctx.textBaseline = 'bottom';
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText('Esc – uvolnit myš', 17, H - 13);
-    ctx.fillStyle = 'rgba(230,224,214,0.75)'; ctx.fillText('Esc – uvolnit myš', 16, H - 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(hint, 17, H - 13);
+    ctx.fillStyle = 'rgba(230,224,214,0.75)'; ctx.fillText(hint, 16, H - 14);
     ctx.textBaseline = 'top';
   }
-  if (state !== 'menu') { // pixel crosshair
+  if (state !== 'menu' && state !== 'pause') { // pixel crosshair
     const q = Math.max(2, K), mx = Math.round(mouse.x), my = Math.round(mouse.y);
     ctx.fillStyle = '#000';
     for (const [x, y, w, h] of [[-6, -1, 4, 3], [3, -1, 4, 3], [-1, -6, 3, 4], [-1, 3, 3, 4]]) ctx.fillRect(mx + x * q / 2, my + y * q / 2, w * q / 2, h * q / 2);
@@ -4151,13 +4656,7 @@ function drawHUD(now) {
     bigText(message, 40, H * 0.16, ['HAVÁRIE', 'PŘEHŘÁTO!', 'LÁVA!', 'RAMPOUCH!'].includes(message) ? '#ff7a5c' : '#ffe2b8');
     ctx.globalAlpha = 1;
   }
-  if (state === 'pause') {
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
-    bigText('PAUZA', 52, H / 2 - 30, '#ffffff');
-    ctx.textAlign = 'center'; ctx.font = `400 24px ${FONT}`; ctx.fillStyle = '#c9c3ba';
-    if (!isTouch) ctx.fillText('klikni do hry nebo P pro pokračování', W / 2, H / 2 + 50);
-    ctx.textAlign = 'left';
-  }
+  // the pause itself is the HTML panel #pausePanel (Pokračovat / Znovu / Zpět do menu); the game shows through, dimmed
 }
 
 function drawMinimap() {
@@ -4243,7 +4742,8 @@ function frameBody(now) {
       const cs = Math.cos(c.a), sn = Math.sin(c.a);
       const ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed);
       // puffs per second and thruster as the look was tuned at 60 fps, whatever the frame rate; fewer when frames run slow
-      let n = 0;
+      let n = 0, m = 0;
+      if (c.overheated) { c.smkAcc += dt * (60 + 100 * c.heat) * FX; m = Math.floor(c.smkAcc); c.smkAcc -= m; } else c.smkAcc = 0;
       if (c.thrusting) { c.puffAcc = (c.puffAcc || 0) + dt * (c === player ? 120 : 60) * FX; n = Math.floor(c.puffAcc); c.puffAcc -= n; }
       for (const [px0, py] of PODS) {
         const lx = px0 * c.face;
@@ -4257,16 +4757,17 @@ function frameBody(now) {
             if (Math.random() < 0.5) addParticle({ x: wx, y: wy, vx: c.vx * 0.5 + dx * sp * 1.4, vy: c.vy * 0.5 + dy * sp * 1.4,
               life: 0.15 + Math.random() * 0.15, max: 0.3, size: 3, kind: 'fire' });
           }
-        } else if (c.overheated && Math.random() < dt * 25) {
-          addParticle({ x: wx - ex * 12, y: wy - ey * 12, vx: c.vx * 0.5 + (Math.random() - 0.5) * 40, vy: c.vy * 0.5 - 60,
-            life: 0.8 + Math.random() * 0.5, max: 1.3, size: 4 + Math.random() * 4, kind: 'smoke' });
+        } else for (let i = 0; i < m; i++) { // overheated: a thick black column rising from the nozzles
+          addParticle({ x: wx - ex * 10 + (Math.random() - 0.5) * 8, y: wy - ey * 10, vx: c.vx * 0.5 + (Math.random() - 0.5) * 70, vy: c.vy * 0.5 - 50 - Math.random() * 70,
+            life: 1.4 + Math.random() * 1.0, max: 2.4, size: 28 + Math.random() * 22, kind: 'smoke', pal: 'thick' });
         }
+        if (c.overheated && !c.thrusting && Math.random() < dt * 4 * FX) sparks(wx, wy, 0, -1, 1, 90);
       }
     }
   }
 
   if (state !== 'pause') {
-    if (dt > 0) { if (running) adaptFx(dt); updateAir(dt); if (running) burnFx(dt); updateParticles(dt); updateHaze(dt); }
+    if (dt > 0) { if (running) adaptFx(dt); updateAir(dt); if (running) burnFx(dt); updateParticles(dt); updateMushrooms(dt); updateHaze(dt); }
     // the jets rumble through the car: more when spooled up, near the ground or in someone's blast
     if (player && player.alive && running) {
       if (player.thrusting) shake = Math.max(shake, 1.6 + 2.2 * player.spool + 5 * player.groundI);

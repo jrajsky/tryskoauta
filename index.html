@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tryskoauta – draft</title>
-<meta name="claude:search" content="Pixel-art side-view racing game where cars have rotating rocket thrusters instead of wheels. Aim the thrusters with the mouse and fire with the left button while gravity pulls the car down, like a lunar lander or cave flyer; thrusters overheat. Race computer opponents in a cave tunnel loop, an outdoor course around a floating island a volcano with lava pits and rising hot air, an ice cave with a slippery floor and falling icicles, or a figure-eight gold mine whose tunnels cross, an open desert canyon with mesas, a rock overhang and floating slabs, ride a six-race championship for points, a time trial against your best-lap ghost, or a timed pilot test of precision tasks in a hangar: hovering in zones, landing on pads, pushing a barrel onto a target pad, a low tunnel and lighting birthday-cake candles with the thruster flame. Crates, barrels, cones, carts and rocks are physics props that the jet blast blows about. Synthesised sound effects.">
+<meta name="claude:search" content="Pixel-art side-view racing game where cars have rotating rocket thrusters instead of wheels. Aim the thrusters with the mouse and fire with the left button while gravity pulls the car down, like a lunar lander or cave flyer; thrusters overheat. Race computer opponents in a cave tunnel loop, an outdoor course around a floating island a volcano with lava pits and rising hot air, an ice cave with a slippery floor, or a figure-eight gold mine whose tunnels cross, an open desert canyon with mesas, a rock overhang and floating slabs, or take a timed pilot test of precision tasks in a hangar: hovering in zones, landing on pads, pushing a barrel onto a target pad, a low tunnel and lighting birthday-cake candles with the thruster flame. Crates, barrels, cones, carts and rocks are physics props that the jet blast blows about. Synthesised sound effects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
   #touchUi button[hidden] { display: none; }
   .touchOnly { display: none; }
   body.touch .mouseOnly { display: none; }
-  body.touch .touchOnly { display: list-item; }
+  body.touch .touchOnly { display: revert; }
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(8, 9, 14, .6); overflow: auto; }
   .overlay > .card { margin: auto; }
@@ -37,25 +37,45 @@
   h1 { margin: 0; font-size: 56px; font-weight: 400; color: #ff6b4a; text-shadow: 3px 3px 0 #5a1a10; letter-spacing: 1px; }
   h2 { margin: 0 0 12px; font-size: 40px; color: #ffd2a6; text-shadow: 2px 2px 0 #000; }
   .sub { margin: 0; color: #8b91a5; font-size: 20px; }
-  .label { font-size: 19px; color: #8b91a5; margin: 12px 0 6px; }
   .choice { display: flex; gap: 8px; flex-wrap: wrap; }
   button { font: inherit; cursor: pointer; border-radius: 0; }
   .choice button { font-size: 21px; padding: 8px 14px; background: #262b3d; color: #d9d3ca;
     border: 3px solid #07080d; box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.08); }
-  #trackSel { display: grid; grid-template-columns: repeat(4, 1fr); }
+  /* the menu has three sections (draft 52): Tutoriál (the pilot test, one wide steel-blue tile), Závody (the six
+     race tracks, 3 columns, 2 on narrow screens) and Pokyny (the illustrated help) */
+  .sec { display: flex; align-items: center; gap: 12px; margin: 20px 0 8px; font-size: 27px; font-weight: 400; color: #ffd2a6; text-shadow: 2px 2px 0 #000; }
+  .sec span { font-size: 18px; color: #8b91a5; text-shadow: none; }
+  .sec::after { content: ''; flex: 1; border-top: 3px dashed #3a4060; }
+  #trackSel { display: block; }
+  #trackSel .tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #trackSel #testBtn { width: 100%; display: grid; grid-template-columns: 200px 1fr; column-gap: 16px; row-gap: 3px;
+    align-content: center; justify-items: start; text-align: left; background: #1f2c38; }
+  #trackSel #testBtn > img { grid-row: 1 / 4; width: 200px; }
+  #testBtn > :not(img) { grid-column: 2; }
+  #testBtn .tt { font-size: 21px; }
+  #testBtn .td { font-size: 16px; color: #8fb0c8; }
+  #trackSel #testBtn.on { background: #1d5266; box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(140,220,255,.35); }
+  #testBtn.on .td { color: #d6f0ff; }
+  @media (max-width: 620px) { #trackSel .tracks { grid-template-columns: repeat(2, 1fr); } #trackSel #testBtn { grid-template-columns: 120px 1fr; } #trackSel #testBtn > img { width: 120px; } }
   #trackSel button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 7px 5px; font-size: 18px; line-height: 1.05; }
   #trackSel button img { width: 100%; aspect-ratio: 144 / 66; object-fit: cover; image-rendering: pixelated; border: 2px solid #07080d; }
   #trackSel small { font-size: 15px; color: #8b91a5; }
-  #modeSel.off, #dirSel.off { opacity: 0.35; }
   #trackSel button.on small { color: #ffd2a6; }
   .choice button.on { background: #7a2c1c; color: #fff; box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,160,120,.35); }
-  ul { padding-left: 18px; margin: 14px 0 10px; font-size: 20px; }
-  li { margin: 2px 0; }
+  .help { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 8px 0 10px; }
+  .help > div { display: flex; align-items: center; gap: 12px; }
+  .help img { width: 96px; height: 96px; flex: none; image-rendering: pixelated; }
+  .help p { margin: 0; font-size: 20px; }
+  @media (max-width: 620px) { .help { grid-template-columns: 1fr; } }
+  .keys { font-size: 18px; color: #8b91a5; }
   b { color: #ffd2a6; font-weight: 400; }
   p { margin: 0 0 14px; color: #c9c3ba; font-size: 19px; }
-  .go, .btns button { font-weight: 400; font-size: 25px; padding: 9px 22px; background: #ff6b4a; color: #1a0d08;
+  .btns button { font-weight: 400; font-size: 25px; padding: 9px 22px; background: #ff6b4a; color: #1a0d08;
     border: 3px solid #07080d; box-shadow: inset -4px -4px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.35); }
-  .go:disabled { background: #4a4f63; color: #aab; cursor: wait; }
+  /* there is no Start button (draft 53): a click on a tile starts it, so the tiles show they are clickable */
+  #trackSel.loading button { opacity: 0.5; cursor: wait; }
+  #trackSel:not(.loading) button:hover { outline: 3px solid #ffd2a6; outline-offset: -3px; filter: brightness(1.12); }
+  #loadMsg { margin: 10px 0 0; }
   .btns { display: flex; gap: 10px; margin-top: 16px; }
   .btns button.alt { background: #3a4060; color: #f2ece4; }
   #results { background: rgba(8, 9, 14, .3); }
@@ -63,10 +83,6 @@
   td { padding: 4px 12px 4px 0; border-bottom: 2px solid #262b3a; }
   td.sw span { display: inline-block; width: 12px; height: 12px; vertical-align: 0; }
   tr.me td { color: #ffd2a6; }
-  #cupBox h3 { margin: 18px 0 6px; font-weight: 400; font-size: 24px; color: #8b91a5; }
-  #cupChamp { margin: 10px 0 0; font-size: 26px; color: #ffd27a; }
-  td.pts { color: #78ffaa; text-align: right; }
-  #cupTable { width: auto; min-width: 55%; }
   #tune { position: fixed; top: 12px; right: 12px; background: #1a1d2b; border: 3px solid #07080d;
     box-shadow: inset 0 0 0 2px #3a4060; padding: 12px 14px; font-size: 18px; width: 260px; }
   #tune h3 { margin: 0 0 8px; font-size: 19px; font-weight: 400; color: #8b91a5; }
@@ -81,7 +97,7 @@
 
 <div id="touchUi" hidden>
   <button data-k="p" aria-label="Pauza">II</button>
-  <button data-k="r" aria-label="Zpět na checkpoint">↺</button>
+  <button data-k="r" aria-label="Zpět na trať">↺</button>
   <button data-k="z" aria-label="Zvuk">♪</button>
   <button data-k="f" aria-label="Celá obrazovka" id="fsBtn">⛶</button>
 </div>
@@ -97,39 +113,29 @@
   <div class="card">
     <img id="banner" alt="">
     <div class="hero"><img id="heroCar" alt=""><div><h1>TRYSKOAUTA</h1>
-      <p class="sub">draft 46: start – auta stojí na zemi v řadě s rozestupy (už ne na sobě ani na předmětech) a do startu se nepohnou; draft 45: menší HUD; draft 44: žádné brány – kolo se počítá podle uletěné trasy</p></div></div>
-    <div class="label">Trať</div>
-    <div class="choice" id="trackSel">
-      <button data-v="test" id="testBtn">Zkouška pilota</button>
-      <button data-v="cave" class="on">Jeskyně</button>
-      <button data-v="outdoor">Létající ostrov</button>
-      <button data-v="volcano">Sopka</button>
-      <button data-v="ice">Ledová jeskyně</button>
-      <button data-v="mine">Důl – křižovatka</button>
-      <button data-v="desert">Pouštní kaňon</button>
+      <p class="sub">draft 55: obloha s plynulým přechodem, sytější výš nad zemí; draft 54: stálá nápověda Esc; draft 53: bez tlačítka Start</p></div></div>
+    <p id="loadMsg" class="sub">Načítám grafiku…</p>
+    <div class="choice loading" id="trackSel">
+      <h3 class="sec">Tutoriál</h3>
+      <button data-v="test" id="testBtn"><span class="tt">Zkouška pilota</span><span class="td">9 úkolů na čas v hangáru, sám bez soupeřů</span></button>
+      <h3 class="sec">Závody <span>3 kola · 4 soupeři</span></h3>
+      <div class="tracks">
+        <button data-v="cave" class="on">Jeskyně</button>
+        <button data-v="outdoor">Létající ostrov</button>
+        <button data-v="volcano">Sopka</button>
+        <button data-v="ice">Ledová jeskyně</button>
+        <button data-v="mine">Důl – křižovatka</button>
+        <button data-v="desert">Pouštní kaňon</button>
+      </div>
     </div>
-    <div class="label">Režim</div>
-    <div class="choice" id="modeSel">
-      <button data-v="race" class="on">Závod · 3 kola · 4 soupeři</button>
-      <button data-v="trial">Na čas · s duchem</button>
-      <button data-v="cup">Šampionát · 6 tratí</button>
+    <h3 class="sec">Pokyny</h3>
+    <div class="help">
+      <div><img class="mouseOnly" data-img="help_fly" alt=""><img class="touchOnly" data-img="help_touch" alt=""><p><span class="mouseOnly"><b>Myš</b> míří, <b>levé tlačítko</b> zážeh: auto letí ke kurzoru.</span><span class="touchOnly"><b>Drž prst</b> na obrazovce: auto letí k prstu.</span></p></div>
+      <div><img data-img="help_heat" alt=""><p>Trysky se <b>přehřívají</b>. Každé přehřátí motory trvale poškodí.</p></div>
+      <div><img data-img="help_crash" alt=""><p><b>Tvrdý náraz</b> nebo pád do lávy je havárie.</p></div>
+      <div><img data-img="help_route" alt=""><p>Leť po <b>zelených šipkách</b>, kolo se počítá jen po trase.</p></div>
     </div>
-    <div class="label">Směr</div>
-    <div class="choice" id="dirSel">
-      <button data-v="fwd" class="on">Po šipkách</button>
-      <button data-v="rev">Opačně</button>
-    </div>
-    <ul>
-      <li><b>Myš</b> míří trysky (auto je tlačeno ke kurzoru), <b>levé tlačítko</b> zážeh.<span class="mouseOnly"> Kliknutím do hry se myš <b>zamkne</b> (nevyjede z okna), <b>Esc</b> ji uvolní a hru pozastaví.</span></li>
-      <li class="touchOnly"><b>Dotyk</b>: drž prst na obrazovce – trysky hoří a auto je tlačeno k prstu. Vpravo nahoře pauza, návrat na checkpoint, zvuk a celá obrazovka.</li>
-      <li><b>Zkouška pilota</b>: žádný závod, ale 9 úkolů na čas v hangáru – visení v zóně, přistání, odstrčení sudu do pole, tunel… a zapálit plamenem svíčky na dortu (proud za plamenem je zase sfoukne).</li>
-      <li>Trysky se zážehem <b>zahřívají</b>; přehřáté chvíli nejdou. Na zemi chladnou rychleji. <b>Každé přehřátí motory trvale poškodí</b> – tah pak občas na chvilku vypadne (až po pěti přehřátích je to nejhorší).</li>
-      <li><b>Předměty</b> na trati (bedny, sudy, kužely, vozíky, kameny) odfoukne proud z trysek nebo odhodí náraz, lucerny se rozhoupou. Krystaly a houby se při rychlém nárazu roztříští a časem dorostou.</li>
-      <li><b>Sopka</b>: pád do lávy je havárie; horký vzduch nad ní nadnáší, ale hřeje trysky. <b>Led</b>: podlaha klouže a rampouch utržený autem před tebou padá na tebe. <b>Důl</b>: trať je osmička – na křižovatce potkáš auta letící napříč.</li>
-      <li><b>R</b> checkpoint · <b>N</b> znovu · <b>M</b> menu · <b>P</b> pauza · <b>G</b> duch · <b>I</b> obrátit tah · <b>T</b> fyzika · <b>Z</b> zvuk · <b>F</b> celá obrazovka · <b>L</b> zámek myši</li>
-    </ul>
-    <p>Jede se po šipkách (nebo opačně – rekordy a duch se ukládají zvlášť pro každý směr). Tvrdý dopad nebo náraz do stěny znamená havárii. Šampionát boduje 10 · 6 · 4 · 2 · 1. Rekordy a duch se ukládají v prohlížeči.</p>
-    <button id="start" class="go" disabled>Načítám…</button>
+    <p class="keys mouseOnly"><b>Esc</b> pauza a menu · <b>R</b> zpět na trať · <b>N</b> znovu · <b>Z</b> zvuk · <b>F</b> celá obrazovka</p>
   </div>
 </div>
 
@@ -137,7 +143,6 @@
   <div class="card">
     <h2 id="resTitle"></h2>
     <table id="resTable"></table>
-    <div id="cupBox" hidden><h3 id="cupTitle"></h3><table id="cupTable"></table><p id="cupChamp"></p></div>
     <div class="btns"><button id="again">Znovu (N)</button><button id="toMenu" class="alt">Menu (M)</button></div>
   </div>
 </div>
@@ -498,7 +503,8 @@ function buildVolcano() {
   return t;
 }
 
-// Ice cave: a slippery floor (low grip) and big icicles that break off when someone flies under them.
+// Ice cave: a slippery floor (low grip). (Falling icicles were removed in draft 47: players crashed on them
+// without ever noticing why.)
 function buildIce() {
   const t = buildTunnel({ key: 'ice', sIdx: 45, grip: 0.12, coolGround: 3 }, [
     [500, 1700, 280], [1000, 1760, 270], [1500, 1700, 260], [1900, 1560, 260], [2300, 1480, 270],
@@ -510,15 +516,6 @@ function buildIce() {
     // a narrow ice crevasse up through the right lobe
     { from: [3757, 1623], to: [3339, 533], tan: [130, 150], w: 170, name: 'Trhlina' },
   ]);
-  // big icicles on level stretches of ceiling, away from the start grid (a respawn spot keeps clear of them, see hazardAt)
-  t.icicles = [];
-  const near = (i, j, d) => Math.min((i - j + t.N) % t.N, (j - i + t.N) % t.N) < d;
-  for (let i = 0; i < t.N; i += 3) {
-    if (Math.abs(t.TAN[i][1]) > 0.3 || near(i, t.sIdx - 10, 48)) continue;
-    if (t.icicles.length && near(i, t.icicles[t.icicles.length - 1].i, 46)) continue;
-    const [a, b] = t.gate(i), top = a[1] < b[1] ? a : b;
-    t.icicles.push({ i, x: top[0], y: top[1], st: 0, t: 0, dy: 0, vy: 0 });
-  }
   return t;
 }
 
@@ -745,9 +742,9 @@ function buildDesert() {
 }
 
 const TRACKS = { cave: buildCave(), outdoor: buildOutdoor(), volcano: buildVolcano(), ice: buildIce(), mine: buildMine(), desert: buildDesert(), test: buildTest() };
-// a respawn spot must not be over lava or under an icicle
+// a respawn spot must not be over lava
 function hazardAt(x, y) {
-  return lavaAt(x, y, 90) || (T.icicles && T.icicles.some(ic => Math.abs(ic.x - x) < 90 && y > ic.y && y - ic.y < 520));
+  return lavaAt(x, y, 90);
 }
 // lava zone under a world point (with a margin), or null
 function lavaAt(x, y, m = 0) {
@@ -903,35 +900,29 @@ function makeCar(name, color, skill) {
 // ============================================================ game state
 let state = 'menu';              // menu | countdown | race | done | pause
 let pausedFrom = 'race';
-let mode = 'race';               // race | trial
+let mode = 'race';               // race | test (the pilot test); the time trial and the championship were removed in draft 50
 let trackKey = 'cave';
 let cars = [], player = null, standings = [], finishOrder = [];
 let raceSteps = 0, countT = 0;
-let rec = [], ghostOn = true, invert = false;
-let reverse = false;             // drive the track backwards (not in the pilot test)
-// records and ghosts are kept separately for each direction
+let invert = false;
+let reverse = false;             // drive the track backwards (not in the pilot test); chosen at random for each new race (pickDir)
+// records are kept separately for each direction
 const recKey = (k = trackKey) => k + (reverse && k !== 'test' ? '~' : '');
-// best laps and time-trial ghosts are kept in the browser between visits
+// best laps are kept in the browser between visits (old saves may still hold time-trial ghosts in save.ghosts: unused)
 // One-time move of saved data from the old game name (Raketoauta) to the new one.
 try { for (const k of ['v1', 'quality', 'lock']) { const o = localStorage.getItem('raketoauta-' + k);
   if (o !== null && localStorage.getItem('tryskoauta-' + k) === null) localStorage.setItem('tryskoauta-' + k, o); } } catch (e) { /* no storage */ }
 const SAVE_KEY = 'tryskoauta-v1';
-const save = { ghosts: {}, best: {} };
+const save = { best: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { /* storage unavailable */ }
-const ghosts = save.ghosts;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage full or blocked */ } }
 let message = '', messageT = 0, resultsT = 0, lastCount = 0;
-// championship: three races in a row, points by finishing place
-const CUP_TRACKS = ['cave', 'outdoor', 'volcano', 'ice', 'mine', 'desert'];
-const CUP_POINTS = [10, 6, 4, 2, 1];
-const TRACK_NAMES = { cave: 'Jeskyně', outdoor: 'Létající ostrov', volcano: 'Sopka', ice: 'Ledová jeskyně', mine: 'Důl', desert: 'Pouštní kaňon', test: 'Zkušební hangár' };
-let cupMode = false, cup = null; // cup: { round, pts: { name: points } }
 
 function say(text, t = 2) { message = text; messageT = t; }
 
 // ---- The starting grid. One slot per car behind the start line, each at least GRID_GAP px from the previous one
 // sideways (in a side view two cars closer than a car's length in x overlap, also on a slope), standing on the
-// floor and tilted with it, clear of lava and icicles. The cars are held there until the start (simStep).
+// floor and tilted with it, clear of lava. The cars are held there until the start (simStep).
 // dir 1 = the direction the track was built in, -1 = reversed; worked out on the forward centerline, so that
 // prerender can clear the decor from both directions' grids at once.
 const GRID_GAP = 106, GRID_FIRST = 5, GRID_SLOPE = 0.4;
@@ -975,7 +966,7 @@ function spawnAt(c, i) {
 }
 // Back on the route a little behind where the car's progress stands (c.pIdx, see routeStep), so a crash costs
 // only the wreck's time and the short way back; a stuck computer driver (ahead) is put a little ahead instead,
-// past whatever held it. The spot is moved further (back, or ahead) until it is clear of icicles and has a
+// past whatever held it. The spot is moved further (back, or ahead) until it has a
 // run-up of RESPAWN_LAVA px before any lava (a car starting at rest right at the edge of a pit falls in again).
 // The distance flown changes by the same number of points, so nothing is gained or lost on the lap count.
 const RESPAWN_BACK = 15, RESPAWN_AHEAD = 20, RESPAWN_LAVA = 320;
@@ -1012,11 +1003,10 @@ function setupRace() {
     c.pIdx = c.cIdx; c.dist = routeOff(T.sIdx, c.cIdx);
   });
   finishOrder = []; standings = cars.slice();
-  raceSteps = 0; rec = [];
+  raceSteps = 0;
   particles.length = 0; booms.length = 0; mushrooms.length = 0; vortices.length = 0; trails.length = 0; trailPts = 0; hazeTiles.clear();
   qs.skip = 30; qs.t = qs.n = 0;
   T.scorch = null;
-  for (const ic of T.icicles || []) { ic.st = 0; ic.t = 0; }
   setupProps();
   test = null;
   if (T.test) setupTest();
@@ -1123,7 +1113,6 @@ const SND = (() => {
       burst(1.3, 7000, 2500, 0.18, 'highpass');
     },
     splash(v) { burst(0.5, 900, 120, 0.7 * v); burst(1.5, 7000, 3000, 0.25 * v, 'highpass', 0.1); },
-    creak(v) { tone(180, 0.3, 0.12 * v, 'sawtooth', 0, 120); burst(0.25, 1200, 600, 0.15 * v, 'bandpass'); },
     shatter(v) { burst(0.4, 9000, 3000, 0.5 * v, 'highpass'); [2600, 3300, 2100, 3900].forEach((f, i) => tone(f, 0.12, 0.05 * v, 'triangle', i * 0.04)); },
   };
 })();
@@ -1682,7 +1671,7 @@ const STATIC_MAT = { pine: 'soft', pine_tall: 'soft', tree_oak: 'soft', bush: 's
   sign: 'wood', sign_cross: 'wood', pickaxe: 'metal', vent: 'metal', flag: 'soft', lantern: 'metal', floodlight: 'metal', ice_lamp: 'glass',
   glow_pool: 'glass', windmill: 'wood', apple_tree: 'soft', steam_pipes: 'metal', drill_rig: 'metal', snow_pine: 'glass', igloo: 'glass', frost_stalactite: 'glass',
   timber_frame: 'wood', totem: 'wood', oil_derrick: 'wood', water_tower: 'wood',
-  crystal: 'glass', ice_crystal: 'glass', icicles: 'glass', icicle_big: 'glass', snowdrift: 'glass', frozen_mammoth: 'glass', drip: 'glass' };
+  crystal: 'glass', ice_crystal: 'glass', icicles: 'glass', snowdrift: 'glass', frozen_mammoth: 'glass', drip: 'glass' };
 const charProf = p => CHAR_PROF[p.def.mat || p.def.snd] || NO_CHAR;
 function ember(x, y, vx, vy) { addParticle({ x, y, vx, vy, life: 0.7 + Math.random() * 1.8, max: 2.5, size: 1 + (Math.random() < 0.4), kind: 'ember' }); }
 function flame(x, y, vx = 0, vy = 0) { addParticle({ x, y, vx: vx + (Math.random() - 0.5) * 30, vy: vy - 50 - Math.random() * 60, life: 0.25 + Math.random() * 0.3, max: 0.55, size: 2, kind: 'fire' }); }
@@ -1767,7 +1756,7 @@ const charLevel = ch => Math.min(CHAR_LV, Math.round(ch * CHAR_LV));
 //    from other cars' jets, `c.wear` from overheating); three tones, dithered only where they meet
 //  - marks: where the car actually hit something (`c.marks`): scratches, chipped paint showing steel, dents
 //    (shaded on one side, lit on the other) and, after a hard hit, a bitten-off edge
-//  - wrecks: one per cause (crash: crumpled and torn in two; lava: molten glow from below; icicle: punctured)
+//  - wrecks: one per cause (crash: crumpled and torn in two; lava: molten glow from below)
 // Each combination is baked once into a small canvas and cached.
 const DMG_MAX_MARKS = 18, DMG_SOOT_STEPS = 10;
 function dmgRand(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1982,19 +1971,6 @@ function makeWreck(img, box, kind, seed) {
     for (let i = 0; i < 3; i++) { const p = take(); if (p) stampBite(D, w, h, p[0], p[1], rnd); }
     stampDent(D, w, h, Math.round(box.x0 + bw * 0.25), Math.round(cy), 3.4); stampDent(D, w, h, Math.round(box.x0 + bw * 0.8), Math.round(cy + 1), 2.8);
     stampScratch(D, w, h, Math.round(box.x0 + bw * 0.3), Math.round(cy + 2), rnd); stampScratch(D, w, h, Math.round(box.x0 + bw * 0.7), Math.round(cy - 1), rnd);
-  }
-  if (kind === 'ice') { // punched through from above: a ragged hole with a bent rim and frost
-    const hx = Math.round(cx - 3 + rnd() * 6), hy = Math.round(cy - 2);
-    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-      const d = Math.hypot(dx * 0.85, dy), x = hx + dx, y = hy + dy;
-      if (!dOp(D, w, h, x, y)) continue;
-      const i = (y * w + x) * 4, jag = rnd() * 0.9;
-      if (d < 1.9 + jag * 0.5) { D[i] = 12; D[i + 1] = 10; D[i + 2] = 16; }
-      else if (d < 3 + jag * 0.8) { if (dx + dy < 0) dShade(D, i, 1.3, 10); else dShade(D, i, 0.5); }
-      if (d >= 2.4 && d < 3.8 && dy >= 1 && rnd() < 0.2) dMix(D, i, 190, 216, 236, 0.7); // frost around the lower lip
-    }
-    for (let i = 0; i < 2; i++) { const p = take(); if (p) stampBite(D, w, h, p[0], p[1], rnd); }
-    stampDent(D, w, h, Math.round(box.x0 + bw * 0.78), Math.round(cy), 2.6); stampScratch(D, w, h, Math.round(box.x0 + bw * 0.25), Math.round(cy), rnd);
   }
   dropSpecks(D, w, h);
   applySoot(D, w, h, 'wreck' + kind + seed, box, kind === 'crash' ? 0.8 : kind === 'lava' ? 0.7 : 0.3);
@@ -2250,47 +2226,6 @@ function physStep(c, dt, racing) {
   if (c.vx > 60) c.face = 1; else if (c.vx < -60) c.face = -1;
 }
 
-// A car destroyed by something other than an impact (lava, icicle)
-function wreck(c, msg, kind = 'ice') {
-  c.alive = false; c.wreckT = 1.3; c.crashes++; c.thrusting = false; c.wreckKind = kind;
-  if (nearCam(c.x, c.y, 200)) explode(c);
-  if (c === player) { shake = 22; say(msg, 1.3); }
-}
-const ICICLE_SHAKE = 0.35, ICICLE_REGROW = 7;
-function updateIcicles(dt) {
-  if (!T.icicles || !SPR.decorBox.icicle_big) return;
-  const b = SPR.decorBox.icicle_big, len = (b.y1 - b.y0) * S;
-  for (const ic of T.icicles) {
-    ic.t += dt;
-    if (ic.ad) { ic.ad.y = ic.y + (ic.st === 2 ? ic.dy : 0) + ic.ad.len / 2; if (ic.st === 3) ic.ad.char = 0; ic.ad.dead = ic.st === 3; } // a fresh one grows back clean
-    if (ic.st === 0) { // hanging: a car flying underneath breaks it off
-      if (state !== 'race' && state !== 'done') continue;
-      if (cars.some(c => c.alive && Math.abs(c.x - ic.x) < 55 && c.y > ic.y && c.y - ic.y < 520)) {
-        ic.st = 1; ic.t = 0; SND.creak(sndVol(ic.x, ic.y));
-      }
-    } else if (ic.st === 1) { // cracking
-      if (ic.t > ICICLE_SHAKE) { ic.st = 2; ic.t = 0; ic.vy = 0; ic.dy = 0; }
-    } else if (ic.st === 2) { // falling
-      ic.vy += 1500 * dt; ic.dy += ic.vy * dt;
-      const tip = ic.y + ic.dy + len;
-      let hit = false;
-      for (const c of cars) if (c.alive && c.invulnT <= 0 && Math.abs(c.x - ic.x) < 34 && c.y > ic.y + ic.dy - 10 && c.y < tip + 18) {
-        c.icicleHits = (c.icicleHits || 0) + 1; wreck(c, 'RAMPOUCH!'); hit = true;
-      }
-      wallQuery(ic.x, tip);
-      if (hit || hitD < 0) { // shatter
-        ic.st = 3; ic.t = 0;
-        const sy = Math.min(tip, ic.y + ic.dy + len * 0.7);
-        if (nearCam(ic.x, sy, 200)) for (let k = 0; k < 36; k++) {
-          const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, sp = 80 + Math.random() * 380;
-          addParticle({ x: ic.x + (Math.random() - 0.5) * 20, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5 + Math.random() * 0.5, max: 1, size: 2, kind: 'ice' });
-        }
-        SND.shatter(sndVol(ic.x, sy));
-      }
-    } else if (ic.t > ICICLE_REGROW) { ic.st = 0; ic.t = 0; } // grown back
-  }
-}
-
 // ============================================================ loose props
 // Crates, barrels, cones, carts and rocks on the floor are rigid bodies: the jet blast blows them about
 // and cars knock them over. Lamps hanging from the ceiling swing. Everything else stays painted in the rock.
@@ -2385,14 +2320,12 @@ let props = [], swings = [], statics = [];
 
 function setupProps() {
   props = []; swings = []; statics = [];
-  // things drawn on their own (animated decor, icicles) char through the same records
+  // things drawn on their own (animated decor) char through the same records
   const own = (name, x, y, hw, hh, mat) => { const o = { name, self: true, def: { mat }, hw, hh, rad: Math.hypot(hw, hh), x, y, a: 0, vx: 0, vy: 0, char: 0, burnT: 0 }; statics.push(o); return o; };
   for (const a of T.anims || []) {
     const b = SPR.decorBox[a.name];
     a.st = own(a.name, (T.tx0 + a.cx) * S, (T.ty0 + a.cy) * S, (b.x1 - b.x0 + 1) * S * 0.4, (b.y1 - b.y0 + 1) * S * 0.4, STATIC_MAT[a.name] || 'metal');
   }
-  const ib = SPR.decorBox.icicle_big;
-  for (const ic of T.icicles || []) { ic.ad = ib ? own('icicle_big', ic.x, ic.y + (ib.y1 - ib.y0) * S / 2, 14, (ib.y1 - ib.y0) * S * 0.45, 'glass') : null; ic.ad && (ic.ad.len = (ib.y1 - ib.y0) * S); }
   for (const d of T.statics || []) { // painted-in decor can char too: a soot overlay drawn over the terrain
     const mat = STATIC_MAT[d.name] || 'rock', b = d.b, h = d.img.height;
     const y0 = d.flip ? h - 1 - b.y1 : b.y0, y1 = d.flip ? h - 1 - b.y0 : b.y1;
@@ -2849,10 +2782,7 @@ function simStep() {
   jetBlast();
   if (!hold) carCollisions();
   propStep(STEP);
-  if (racing) {
-    raceSteps++;
-    if (mode === 'trial' && player.lap > 0 && (raceSteps - player.lapStart) % 4 === 0) rec.push(player.x, player.y, player.a, player.face);
-  }
+  if (racing) raceSteps++;
 }
 
 // ============================================================ laps, progress, standings
@@ -2922,7 +2852,7 @@ function updateProgress(c, dt) {
 const OFF_ROUTE_T = 1, WRONG_WAY_T = 0.8;
 function startLap(c, n) {
   c.lap = n; c.lapStart = raceSteps;
-  if (c === player) { rec = []; if (n > 1) SND.lap(); if (mode === 'race') say((n === LAPS ? 'Poslední kolo!' : 'Kolo ' + n) + (n > 1 && c.lastLap ? '  ·  ' + fmt(c.lastLap) : ''), n > 1 ? 2 : 1.2); }
+  if (c === player) { if (n > 1) SND.lap(); if (mode === 'race') say((n === LAPS ? 'Poslední kolo!' : 'Kolo ' + n) + (n > 1 && c.lastLap ? '  ·  ' + fmt(c.lastLap) : ''), n > 1 ? 2 : 1.2); }
 }
 function completeLap(c) {
   const t = (raceSteps - c.lapStart) * STEP;
@@ -2930,14 +2860,6 @@ function completeLap(c) {
   const best = c.bestLap === null || t < c.bestLap;
   if (best) c.bestLap = t;
   if (c === player && !(save.best[recKey()] <= t)) { save.best[recKey()] = t; persist(); }
-  if (c === player && mode === 'trial') {
-    const g = ghosts[recKey()];
-    if (!g || t < g.time) {
-      ghosts[recKey()] = { time: t, rec: rec.map(v => Math.round(v * 100) / 100) }; persist();
-      say('Nejlepší kolo! ' + fmt(t), 2.5);
-    }
-    else say('Kolo ' + fmt(t) + '  (+' + (t - g.time).toFixed(2) + ')', 2.5);
-  }
   if (mode === 'race' && c.lap >= LAPS) {
     c.finished = true; c.finishTime = raceSteps * STEP;
     finishOrder.push(c);
@@ -3349,10 +3271,9 @@ function aiControl(c, dt) {
     if (Math.random() < dt * s.risk * (rivalAhead ? 1.5 : 0.7)) c.pushT = 3 + Math.random() * 4;
   }
   const push = c.pushT > 0;
-  const fallAhead = !push && T.icicles && T.icicles.some(ic => (ic.st === 1 || ic.st === 2) && Math.abs(ic.x - c.x) < 400 && (ic.x - c.x) * c.vx > 0 && c.y > ic.y);
   // slower at the mouth of the shortcut it has chosen, so as to make the turn in
   const mouth = T.alts.some(al => c.cIdx >= al.a - 40 && c.cIdx < al.a + 25 && altPlan(c, al).want);
-  const v = s.v * (push ? 1.3 : fallAhead ? 0.4 : 1) * Math.min(1, 0.45 + pw / 380) * (mouth ? 0.62 : 1), gain = s.gain * (push ? 1.4 : 1);
+  const v = s.v * (push ? 1.3 : 1) * Math.min(1, 0.45 + pw / 380) * (mouth ? 0.62 : 1), gain = s.gain * (push ? 1.4 : 1);
   const vAim = route && c.flow > 0 ? Math.max(v, FLOW_V * 1.05) : v; // inside the draft, do not fight it
   const vdx = dx / d * vAim, vdy = Math.min(dy / d * vAim, route ? 900 : push ? 480 : 380); // careful when going down (not in a shortcut: the draft holds the car)
   const ax = (vdx - c.vx) * gain, ay = (vdy - c.vy) * gain - P.gravity;
@@ -3440,76 +3361,57 @@ for (const inp of tune.querySelectorAll('input')) {
 }
 
 const menuEl = document.getElementById('menu');
-// The pilot test is the first entry of the track list (it has its own hangar); picking it sets mode 'test' and dims the
-// mode row. Picking a real track or a mode again leaves the test and goes back to the last real track.
-const trackBox = document.getElementById('trackSel'), modeBox = document.getElementById('modeSel'), dirBox = document.getElementById('dirSel');
-let lastRealTrack = trackBox.querySelector('.on').dataset.v;
-const selectIn = (box, v) => { for (const o of box.children) o.classList.toggle('on', o.dataset.v === v); };
-for (const box of [trackBox, modeBox, dirBox]) {
-  box.addEventListener('click', e => {
+// The menu chooses only the track: every track is a race (3 laps, 4 rivals); the pilot test is the first entry
+// of the track list (it has its own hangar) and sets mode 'test'.
+const trackBox = document.getElementById('trackSel');
+const selectIn = (box, v) => { for (const o of box.querySelectorAll('button')) o.classList.toggle('on', o.dataset.v === v); };
+{
+  trackBox.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !IMG.car) return;
     const v = b.dataset.v;
-    if (box === trackBox) {
-      selectIn(trackBox, v);
-      if (v === 'test') { mode = 'test'; cupMode = false; }
-      else {
-        lastRealTrack = v;
-        if (mode === 'test') { mode = 'race'; cupMode = false; selectIn(modeBox, 'race'); }
-      }
-    } else if (box === dirBox) {
-      if (mode === 'test') return; // the hangar has one direction only
-      selectIn(dirBox, v); reverse = v === 'rev';
-    } else {
-      if (mode === 'test') selectIn(trackBox, lastRealTrack);
-      selectIn(modeBox, v); cupMode = v === 'cup'; mode = cupMode ? 'race' : v;
-    }
-    modeBox.classList.toggle('off', mode === 'test'); dirBox.classList.toggle('off', mode === 'test');
-    showRecords();
-    trackKey = trackBox.querySelector('.on').dataset.v;
-    T = TRACKS[trackKey]; COL = T.col; setupRace(); state = 'menu';
+    selectIn(trackBox, v); // the last one played stays marked, Enter starts it again
+    mode = v === 'test' ? 'test' : 'race';
+    trackKey = v;
+    startGame(); // a tile is the start button (draft 53)
   });
 }
+// The direction is not chosen in the menu (draft 49): every new race on a track goes one way or the other at
+// random. A retry of the same race (N, Znovu) keeps it, so a retry is like for like.
+function pickDir() { reverse = Math.random() < 0.5; }
 function startGame() {
   menuEl.hidden = true; SND.init();
-  cup = cupMode ? { round: 0, pts: {} } : null;
-  if (cup) trackKey = CUP_TRACKS[0];
+  pickDir();
   setupRace();
 }
 function showRecords() {
   for (const b of document.querySelectorAll('#trackSel button')) {
     let r = b.querySelector('small');
     if (!r) { r = document.createElement('small'); b.append(r); }
-    const t = save.best[recKey(b.dataset.v)];
+    const k = b.dataset.v, a = save.best[k], z = save.best[k + '~']; // the better of the two directions
+    const t = Math.min(a || Infinity, z || Infinity) < Infinity ? Math.min(a || Infinity, z || Infinity) : 0;
     r.textContent = t ? 'rekord ' + fmt(t) : 'bez rekordu';
   }
 }
 function toMenu() {
   unlockMouse();
-  document.getElementById('results').hidden = true; menuEl.hidden = false; cup = null; showRecords();
+  document.getElementById('results').hidden = true; menuEl.hidden = false; showRecords();
   trackKey = document.querySelector('#trackSel .on').dataset.v;
   setupRace(); state = 'menu';
 }
-// N / the results button: in a championship, after the finish, bank the points and go on
+// N / the results button: the same race again
 function again() {
-  if (cup && state === 'done') {
-    standings.forEach((c, i) => { cup.pts[c.name] = (cup.pts[c.name] || 0) + (CUP_POINTS[i] || 0); });
-    if (++cup.round >= CUP_TRACKS.length) cup = { round: 0, pts: {} };
-    trackKey = CUP_TRACKS[cup.round];
-  }
   setupRace();
 }
-document.getElementById('start').addEventListener('click', startGame);
 document.getElementById('again').addEventListener('click', again);
 document.getElementById('toMenu').addEventListener('click', toMenu);
 
 addEventListener('keydown', e => doKey(e.key.toLowerCase()));
 function doKey(k) {
   if (k === 'f') return toggleFullscreen();
-  if (state === 'menu') { if (k === 'enter' && !startBtn.disabled) startGame(); return; }
+  if (state === 'menu') { if (k === 'enter' && IMG.car) startGame(); return; }
   if (k === 'r') { if (player.alive && !player.ai) respawn(player); }
   else if (k === 'n') again();
   else if (k === 'm') toMenu();
-  else if (k === 'g') { ghostOn = !ghostOn; say(ghostOn ? 'Duch zapnut' : 'Duch vypnut', 1); }
   else if (k === 'i') { invert = !invert; say(invert ? 'Tah od kurzoru (tryska míří na myš)' : 'Tah ke kurzoru', 1.5); }
   else if (k === 't') tune.hidden = !tune.hidden;
   else if (k === 'z') say(SND.toggle() ? 'Zvuk zapnut' : 'Zvuk vypnut', 1);
@@ -3552,29 +3454,15 @@ function showResults() {
   const box = document.getElementById('results');
   box.hidden = false;
   const pos = finishOrder.indexOf(player) + 1;
-  const pts = i => cup ? `<td class="pts">+${CUP_POINTS[i] || 0}</td>` : '';
   const faceOf = (c, sz) => IMG[c.pilot] ? `<img src="${IMG[c.pilot].src}" alt="" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;border:3px solid ${c.color};vertical-align:middle">` : `<span style="background:${c.color}"></span>`;
-  document.getElementById('resTitle').textContent = cup
-    ? `Závod ${cup.round + 1}/${CUP_TRACKS.length} · ${TRACK_NAMES[trackKey]}${reverse ? ' (opačně)' : ''}: ${pos}. místo`
-    : `Cíl! ${pos}. místo z ${cars.length}`;
+  document.getElementById('resTitle').textContent = `Cíl! ${pos}. místo z ${cars.length}`;
   const rows = standings.map((c, i) => {
     const time = c.finished ? fmt(c.finishTime) : 'na trati…';
     return `<tr class="${c === player ? 'me' : ''}"><td>${i + 1}.</td><td class="sw">${faceOf(c, 40)}</td>` +
-      `<td>${c.name}</td><td>${time}</td><td>nejl. kolo ${fmt(c.bestLap)}</td>${pts(i)}</tr>`;
+      `<td>${c.name}</td><td>${time}</td><td>nejl. kolo ${fmt(c.bestLap)}</td></tr>`;
   });
   document.getElementById('resTable').innerHTML = rows.join('');
-  const cupBox = document.getElementById('cupBox'), againBtn = document.getElementById('again');
-  cupBox.hidden = !cup;
-  againBtn.textContent = 'Znovu (N)';
-  if (!cup) return;
-  // championship table including this race's points (they are banked when moving on)
-  const last = cup.round + 1 === CUP_TRACKS.length;
-  const tot = standings.map((c, i) => ({ c, p: (cup.pts[c.name] || 0) + (CUP_POINTS[i] || 0) })).sort((a, b) => b.p - a.p);
-  document.getElementById('cupTitle').textContent = last ? 'Konečné pořadí šampionátu' : `Šampionát po ${cup.round + 1}. závodě`;
-  document.getElementById('cupTable').innerHTML = tot.map(({ c, p }, i) =>
-    `<tr class="${c === player ? 'me' : ''}"><td>${i + 1}.</td><td class="sw">${faceOf(c, 28)}</td><td>${c.name}</td><td class="pts">${p} b.</td></tr>`).join('');
-  document.getElementById('cupChamp').textContent = !last ? '' : tot[0].c === player ? 'Vyhrál jsi šampionát!' : `Mistr šampionátu: ${tot[0].c.name}`;
-  againBtn.textContent = last ? 'Nový šampionát (N)' : `Další: ${TRACK_NAMES[CUP_TRACKS[cup.round + 1]]} (N)`;
+  document.getElementById('again').textContent = 'Znovu (N)';
 }
 
 // ============================================================ camera
@@ -3662,17 +3550,16 @@ function buildSprites() {
     SPR.car[name] = img.tagName ? copyImg(img) : img;
     SPR.box[name] = alphaBox(img);
     SPR.wreck[name] = {}; // one wreck per cause, painted from the car itself (see "car damage")
-    for (const kind of ['crash', 'lava', 'ice']) SPR.wreck[name][kind] = makeWreck(SPR.car[name], SPR.box[name], kind, name.length * 31 + kind.length * 7 + name.charCodeAt(0));
+    for (const kind of ['crash', 'lava']) SPR.wreck[name][kind] = makeWreck(SPR.car[name], SPR.box[name], kind, name.length * 31 + kind.length * 7 + name.charCodeAt(0));
   };
   add('Ty', IMG.car, 'ty');
   for (const r of RIVALS) add(r.name, IMG[r.sprite] || recolor(IMG.car, r.hue, r.lMul || 1), r.sprite.slice(4));
-  SPR.ghost = tinted(IMG.car, '#e4f3ff', 'source-in');
   SPR.boom = Object.keys(IMG).filter(k => /^boom_\d+$/.test(k)).sort((a, b) => a.slice(5) - b.slice(5)).map(k => IMG[k]);
   if (!SPR.boom.length && IMG.explosion) SPR.boom = [IMG.explosion];
   SPR.decorBox = {};
   for (const k of ['crystal', 'stalagmite', 'stalactite', 'mushrooms', 'lantern', 'pine', 'pine_tall', 'tree_oak', 'bush', 'boulder', 'flowers', 'roots', 'flag',
     'obsidian', 'magma_rock', 'vent', 'dead_tree', 'drip', 'sign',
-    'ice_crystal', 'snowdrift', 'frozen_mammoth', 'icicles', 'ice_lamp', 'icicle_big',
+    'ice_crystal', 'snowdrift', 'frozen_mammoth', 'icicles', 'ice_lamp',
     'ore_pile', 'crates', 'pickaxe', 'mine_cart', 'cobweb', 'sign_cross', 'cones', 'barrels', 'floodlight', 'toolcart',
     'cactus', 'cactus_small', 'desert_rock', 'dead_bush', 'skull', 'palm'].concat(NEW_DECOR))
     if (IMG[k]) SPR.decorBox[k] = alphaBox(IMG[k]);
@@ -3951,24 +3838,49 @@ function heatRGB(h) {
   return `rgb(${140 + 115 * h | 0},${146 - 90 * h | 0},${166 - 140 * h | 0})`;
 }
 
+// The sky of the open tracks (draft 55; before it was 9 flat bands fixed to the screen, which the user found odd):
+// one smooth gradient from deep blue up high to the warm haze at the horizon, ordered-dithered (Bayer 4x4)
+// between finely interpolated shades so it stays pixel art without visible steps. It is a world backdrop at the
+// far mountains' parallax (SKY_F, like their strip in drawBackground), so the horizon colour stays behind the
+// mountains and flying high shows more of the deep blue. Baked once per track as a 4 px wide column (skyCanvas)
+// and laid over the buffer as a horizontally repeating pattern; the sun is fixed on the screen.
+const SKY_F = 0.2, SKY_U0 = -150, SKY_U1 = 480, SKY_POW = 1.8; // parallax factor; gradient from SKY_U0 (top) to SKY_U1 (horizon, the far strip's base)
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function buildSky() {
-  skyCanvas = canvasOf(BW, BH); skyCanvas.key = T.key;
-  const g = skyCanvas.getContext('2d');
-  const bands = T.key === 'desert' ? ['#2c64c0', '#3d79cf', '#5690da', '#72a8e2', '#97bfe6', '#c2d4e2', '#ecd9b8', '#f6caa0', '#f0b684']
+  const stops = T.key === 'desert' ? ['#2c64c0', '#3d79cf', '#5690da', '#72a8e2', '#97bfe6', '#c2d4e2', '#ecd9b8', '#f6caa0', '#f0b684']
     : ['#3a66b8', '#4777c6', '#5689d3', '#689cdd', '#7fb1e5', '#9bc5ec', '#bad6ee', '#dcdcd2', '#f0d4a6'];
-  const bh = BH / bands.length;
-  bands.forEach((col, i) => {
-    g.fillStyle = col; g.fillRect(0, Math.floor(i * bh), BW, Math.ceil(bh) + 1);
-    if (i + 1 < bands.length) { // dithered seam into the next band
-      g.fillStyle = bands[i + 1];
-      const y = Math.floor((i + 1) * bh);
-      for (let x = 0; x < BW; x += 2) { g.fillRect(x, y - 2, 1, 1); g.fillRect(x + 1, y - 1, 1, 1); g.fillRect(x, y - 1, 1, 1); }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const S0 = stops.map(rgb), at = t => { // the smooth colour at 0..1 down the sky
+    const f = t * (S0.length - 1), i = Math.min(S0.length - 2, Math.floor(f)), k = f - i;
+    return S0[i].map((v, j) => v + (S0[i + 1][j] - v) * k);
+  };
+  // fine shades to dither between; SKY_POW keeps most of the sky blue and the warm colours close to the horizon
+  const N = 40, ramp = Array.from({ length: N }, (_, i) => at(Math.pow(i / (N - 1), SKY_POW)).map(Math.round));
+  const h = Math.round((SKY_U1 - SKY_U0) / S), w = 4;
+  const c = canvasOf(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+  for (let y = 0; y < h; y++) {
+    const L = (y / (h - 1)) * (N - 1), i = Math.min(N - 2, Math.floor(L)), fr = L - i;
+    for (let x = 0; x < w; x++) {
+      const col = fr > (BAYER4[(y & 3) * 4 + x] + 0.5) / 16 ? ramp[i + 1] : ramp[i], o = (y * w + x) * 4;
+      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
     }
-  });
+  }
+  g.putImageData(im, 0, 0);
   // pixel sun with a halo ring
-  const sx = Math.round(BW * 0.8), sy = Math.round(BH * 0.2);
-  const disc = (r, col) => { g.fillStyle = col; for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y + r * 0.8)); g.fillRect(sx - w, sy + y, 2 * w + 1, 1); } };
+  const sun = canvasOf(48, 48), sg = sun.getContext('2d');
+  const disc = (r, col) => { sg.fillStyle = col; for (let y = -r; y <= r; y++) { const q = Math.floor(Math.sqrt(r * r - y * y + r * 0.8)); sg.fillRect(24 - q, 24 + y, 2 * q + 1, 1); } };
   disc(22, 'rgba(255,240,190,0.25)'); disc(17, 'rgba(255,240,190,0.45)'); disc(13, '#fff1b8'); disc(10, '#fffbe6');
+  const css = v => `rgb(${v[0]},${v[1]},${v[2]})`;
+  skyCanvas = { key: T.key, col: c, pat: bx.createPattern(c, 'repeat-x'), top: css(ramp[0]), bottom: css(ramp[N - 1]), sun };
+}
+function drawSky() {
+  if (!skyCanvas || skyCanvas.key !== T.key) buildSky();
+  const sk = skyCanvas, h = sk.col.height, y0 = Math.round(BH / 2 + (SKY_U0 - cam.y * SKY_F) / S);
+  const a = Math.max(0, y0), b = Math.min(BH, y0 + h);
+  if (a > 0) { bx.fillStyle = sk.top; bx.fillRect(0, 0, BW, a); }
+  if (b > a) { sk.pat.setTransform(new DOMMatrix([1, 0, 0, 1, 0, y0])); bx.fillStyle = sk.pat; bx.fillRect(0, a, BW, b - a); }
+  if (b < BH) { bx.fillStyle = sk.bottom; bx.fillRect(0, Math.max(0, b), BW, BH - Math.max(0, b)); }
+  bx.drawImage(sk.sun, Math.round(BW * 0.8) - 24, Math.round(BH * 0.2) - 24);
 }
 
 const DUST = (() => { const r = rng(11); return Array.from({ length: 260 }, () => ({
@@ -4008,8 +3920,7 @@ function drawBackground(ox, oy, now) {
     }
     return;
   }
-  if (!skyCanvas || skyCanvas.key !== T.key) buildSky();
-  bx.drawImage(skyCanvas, 0, 0);
+  drawSky();
   for (const cl of T.clouds) {
     const sc = cl.s > 1.1 ? 2 : 1, f = 0.3, img = SPR.clouds[cl.v % SPR.clouds.length];
     const x = Math.round(BW / 2 + (cl.x - cam.x * f) / S), y = Math.round(BH / 2 + (cl.y - cam.y * f) / S);
@@ -4077,21 +3988,6 @@ function drawAnims(ox, oy, now) {
     const gr = bx.createRadialGradient(lx, ly, 2, lx, ly, 34);
     gr.addColorStop(0, `rgba(120,210,255,${(0.2 + 0.05 * Math.sin(now * 0.004 + l.phase)).toFixed(3)})`); gr.addColorStop(1, 'rgba(120,200,255,0)');
     bx.globalCompositeOperation = 'lighter'; bx.fillStyle = gr; bx.fillRect(lx - 34, ly - 34, 68, 68); bx.globalCompositeOperation = 'source-over';
-  }
-  const ib = SPR.decorBox.icicle_big;
-  if (ib) for (const ic of T.icicles || []) {
-    let x = Math.round(ic.x / S + ox - (ib.x0 + ib.x1) / 2), y = Math.round(ic.y / S + oy - ib.y0) - 2;
-    if (!onBuf(x + 16, y + 32, 64)) continue;
-    if (ic.st === 1) x += Math.round(Math.sin(now * 0.09)); // trembling
-    if (ic.st === 2) y += Math.round(ic.dy / S);
-    if (ic.st === 3) { // growing back
-      const k = (ic.t - ICICLE_REGROW + 2) / 2;
-      if (k <= 0) continue;
-      bx.globalAlpha = k;
-    }
-    bx.drawImage(IMG.icicle_big, x, y);
-    if (ic.ad && ic.ad.char > 0.04) bx.drawImage(charOverlay('icicle_big', IMG.icicle_big, charLevel(ic.ad.char)), x, y);
-    bx.globalAlpha = 1;
   }
   for (const a of T.anims || []) {
     const fr = SPR.anim[a.name], x = a.x + T.tx0 + ox, y = a.y + T.ty0 + oy;
@@ -4457,17 +4353,17 @@ function podPositions(pose, X, Y) {
 
 function drawCarPx(c, ox, oy, opt = {}) {
   const pose = opt.pose || c;
-  const X = pose.x / S + ox, Y = pose.y / S + oy - (opt.ghost || opt.wreck ? 0 : hicPulse(c) * 2); // the hiccup hops the car
+  const X = pose.x / S + ox, Y = pose.y / S + oy - (opt.wreck ? 0 : hicPulse(c) * 2); // the hiccup hops the car
   if (!onBuf(X, Y, 40)) return null;
   const pods = podPositions(pose, X, Y);
   const nd = c.thrustDir + Math.PI, ux = Math.cos(nd), uy = Math.sin(nd);
-  const b = SPR.box[opt.ghost ? 'Ty' : c.name], cx = (b.x0 + b.x1 + 1) / 2, cy = (b.y0 + b.y1 + 1) / 2;
+  const b = SPR.box[c.name], cx = (b.x0 + b.x1 + 1) / 2, cy = (b.y0 + b.y1 + 1) / 2;
   bx.save();
   bx.globalAlpha = opt.alpha ?? 1;
   bx.translate(Math.round(X), Math.round(Y)); bx.rotate(pose.a); bx.scale(pose.face, 1);
   bx.drawImage(opt.sprite || carDmgSprite(c.name, c.marks, carSootLevel(c)), -Math.round(cx), -Math.round(cy)); // with its scratches, dents and soot
   bx.restore();
-  if (opt.ghost || opt.wreck) return [X, Y];
+  if (opt.wreck) return [X, Y];
   if (c.fl > 0.04) pods.forEach(([x, y], pi) => drawFlame(x, y, ux, uy, c, (x - X) * S + pose.x, (y - Y) * S + pose.y, pi)); // over the body, under the pods (world position and pod index let the flame bend with the air)
   for (const [x, y] of pods) {
     bx.drawImage(podSprite(c.wear), Math.round(x) - 3, Math.round(y) - 3);
@@ -4507,14 +4403,6 @@ function render(now) {
   drawStartLine(ox, oy);
   drawHaze(ox, oy);
   if (Q.shimmer) drawShimmer(ox, oy, now);
-
-  // ghost (time trial)
-  const g = ghosts[recKey()];
-  if (mode === 'trial' && ghostOn && g && player.lap > 0) {
-    const gi = Math.floor((raceSteps - player.lapStart) / 4) * 4;
-    if (gi < g.rec.length) drawCarPx(player, ox, oy, { pose: { x: g.rec[gi], y: g.rec[gi + 1], a: g.rec[gi + 2], face: g.rec[gi + 3] },
-      alpha: 0.35, sprite: SPR.ghost, ghost: true });
-  }
 
   // particles as chunky pixels
   const cave = T.enclosed;
@@ -4645,13 +4533,7 @@ function render(now) {
   drawHUD(now);
   drawMinimap();
 
-  if (!isTouch && state !== 'pause' && state !== 'menu' && !T.test) { // a quiet standing reminder: the way out of the race (nobody reads the menu)
-    const hint = 'Esc – pauza a menu';
-    ctx.font = `400 18px ${FONT}`; ctx.textBaseline = 'bottom';
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(hint, 17, H - 13);
-    ctx.fillStyle = 'rgba(230,224,214,0.75)'; ctx.fillText(hint, 16, H - 14);
-    ctx.textBaseline = 'top';
-  }
+  if (!isTouch && state !== 'pause' && state !== 'menu') drawEscHint(); // the way out, shown all the time (draft 54)
   if (state !== 'menu' && state !== 'pause') { // pixel crosshair
     const q = Math.max(2, K), mx = Math.round(mouse.x), my = Math.round(mouse.y);
     ctx.fillStyle = '#000';
@@ -4666,6 +4548,24 @@ function heatColor(h, over) {
   return h < 0.5 ? '#6fdc7a' : h < 0.8 ? '#ffc34a' : '#ff7a3a';
 }
 
+// The way out of the game, always in the bottom-left corner while playing (races and the pilot test alike):
+// a drawn ESC keycap and what it does. The user wants it visible the whole time, not only as a hint at the start.
+function drawEscHint() {
+  const text = 'pauza / ukončit';
+  ctx.font = `400 20px ${FONT}`; ctx.textBaseline = 'middle';
+  const kw = 46, kh = 28, tw = Math.ceil(ctx.measureText(text).width), w = 10 + kw + 10 + tw + 12, h = kh + 14;
+  const x = 14, y = H - 14 - h;
+  panel(x, y, w, h);
+  const kx = x + 10, ky = y + 7; // keycap: dark rim, light top face, shaded bottom edge
+  ctx.fillStyle = '#07080d'; ctx.fillRect(kx - 2, ky - 2, kw + 4, kh + 4);
+  ctx.fillStyle = '#8b91a5'; ctx.fillRect(kx, ky, kw, kh);
+  ctx.fillStyle = '#d9d3ca'; ctx.fillRect(kx, ky, kw, kh - 5);
+  ctx.fillStyle = '#1a1d2b'; ctx.textAlign = 'center'; ctx.font = `400 19px ${FONT}`;
+  ctx.fillText('ESC', kx + kw / 2, ky + (kh - 5) / 2 + 1);
+  ctx.textAlign = 'left'; ctx.font = `400 20px ${FONT}`;
+  shadowText(text, kx + kw + 10, y + h / 2 + 1, '#f2ece4');
+  ctx.textBaseline = 'top';
+}
 function panel(x, y, w, h) {
   ctx.fillStyle = 'rgba(14,16,26,0.86)'; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = '#07080d';
@@ -4693,41 +4593,26 @@ function drawFace(c, x, y, sz, now) {
 }
 const shadowText = (t, x, y, col) => { ctx.fillStyle = '#000'; ctx.fillText(t, x + 2, y + 2); ctx.fillStyle = col; ctx.fillText(t, x, y); };
 // The HUD is one small panel top left. Race: the place, big, and the field as portraits in running order,
-// then the lap and the race time. Time trial: the lap time, big, and the record. Thruster heat and engine
+// then the lap and the race time. Thruster heat and engine
 // wear are shown on the bar over the player's car (drawCarPx's caller), where the player is looking.
 function drawHUD(now) {
   if (state === 'menu' || !player) return;
-  const p = player, race = mode === 'race';
+  const p = player;
   ctx.textBaseline = 'top';
-  let below = 14;
   if (T.test && test) drawTestHud(now);
   else {
-    const lapT = p.lap > 0 && !p.finished ? (raceSteps - p.lapStart) * STEP : 0;
-    const FS = 34, w = race ? 66 + cars.length * 34 : 236;
-    panel(14, 14, w, 86); below = 108;
-    if (race) {
-      ctx.font = `400 39px ${FONT}`;
-      shadowText(`${standings.indexOf(p) + 1}.`, 26, 20, '#ffd2a6');
-      standings.forEach((c, i) => drawFace(c, 76 + i * 34, 22, 30, now));
-      ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-      ctx.fillText(p.lap === 0 ? 'NA STARTU' : `KOLO ${Math.min(p.lap, LAPS)}/${LAPS}`, 26, 68);
-      ctx.font = `400 21px ${FONT}`; ctx.textAlign = 'right';
-      shadowText(fmt(p.finished ? p.finishTime : raceSteps * STEP), 14 + w - 12, 66, '#f2ece4');
-      ctx.textAlign = 'left';
-    } else {
-      ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-      ctx.fillText(p.lap === 0 ? 'PROJEĎ STARTEM' : `KOLO ${p.lap}`, 26, 22);
-      const g = ghosts[recKey()];
-      ctx.textAlign = 'right'; ctx.fillText(g ? 'rekord ' + fmt(g.time) : 'bez rekordu', 14 + w - 12, 22); ctx.textAlign = 'left';
-      ctx.font = `400 ${FS + 5}px ${FONT}`;
-      shadowText(fmt(lapT), 26, 44, '#f2ece4');
-    }
+    const w = 66 + cars.length * 34;
+    panel(14, 14, w, 86);
+    ctx.font = `400 39px ${FONT}`;
+    shadowText(`${standings.indexOf(p) + 1}.`, 26, 20, '#ffd2a6');
+    standings.forEach((c, i) => drawFace(c, 76 + i * 34, 22, 30, now));
+    ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
+    ctx.fillText(p.lap === 0 ? 'NA STARTU' : `KOLO ${Math.min(p.lap, LAPS)}/${LAPS}`, 26, 68);
+    ctx.font = `400 21px ${FONT}`; ctx.textAlign = 'right';
+    shadowText(fmt(p.finished ? p.finishTime : raceSteps * STEP), 14 + w - 12, 66, '#f2ece4');
+    ctx.textAlign = 'left';
   }
 
-  if (race && cup) {
-    ctx.font = `400 16px ${FONT}`; ctx.fillStyle = '#8b91a5';
-    ctx.fillText(`ŠAMPIONÁT ${cup.round + 1}/${CUP_TRACKS.length}`, 16, below);
-  }
   const bigText = (text, size, yy, col) => {
     ctx.textAlign = 'center'; ctx.font = `400 ${Math.round(size * 1.3)}px ${FONT}`;
     ctx.fillStyle = '#000'; ctx.fillText(text, W / 2 + size / 10, yy + size / 10);
@@ -4737,7 +4622,7 @@ function drawHUD(now) {
   if (state === 'countdown') bigText(String(Math.ceil(countT)), 96, H * 0.16, '#ffe2b8');
   if (messageT > 0) {
     ctx.globalAlpha = Math.min(1, messageT * 2);
-    bigText(message, 40, H * 0.16, ['HAVÁRIE', 'PŘEHŘÁTO!', 'LÁVA!', 'RAMPOUCH!', 'ŠPATNÝ SMĚR', 'ZPĚT NA TRAŤ'].includes(message) ? '#ff7a5c' : '#ffe2b8');
+    bigText(message, 40, H * 0.16, ['HAVÁRIE', 'PŘEHŘÁTO!', 'LÁVA!', 'ŠPATNÝ SMĚR', 'ZPĚT NA TRAŤ'].includes(message) ? '#ff7a5c' : '#ffe2b8');
     ctx.globalAlpha = 1;
   }
   // the pause itself is the HTML panel #pausePanel (Pokračovat / Znovu / Zpět do menu); the game shows through, dimmed
@@ -4762,11 +4647,6 @@ function drawMinimap() {
   ctx.fillStyle = '#ff7a2a';
   for (const z of T.lava || []) ctx.fillRect(mx(z.sx0), my(z.level) - 1, Math.max(3, mx(z.sx1) - mx(z.sx0)), 5);
   const st = T.C[T.sIdx]; dot(st[0], st[1], 2, '#ffffff');
-  const g = ghosts[recKey()];
-  if (mode === 'trial' && ghostOn && g && player.lap > 0) {
-    const gi = Math.floor((raceSteps - player.lapStart) / 4) * 4;
-    if (gi < g.rec.length) dot(g.rec[gi], g.rec[gi + 1], 3, 'rgba(207,230,255,0.8)');
-  }
   for (const c of cars) if (c !== player && c.alive) dot(c.x, c.y, 3, c.color);
   dot(player.x, player.y, 4, '#ffffff'); dot(player.x, player.y, 3, player.color);
 }
@@ -4792,7 +4672,6 @@ function frameBody(now) {
       player.wantThrust = mouse.down;
     }
     for (const c of cars) if (c.ai) aiControl(c, dt);
-    if (state !== 'pause') updateIcicles(dt);
 
     acc += dt;
     while (acc >= STEP) { simStep(); acc -= STEP; }
@@ -4875,13 +4754,13 @@ function frameBody(now) {
 window.__game = { get cars() { return cars; }, get state() { return state; }, set state(s) { state = s; },
   setup(track, m, rev = false) { trackKey = track; mode = m; reverse = rev; setupRace(); }, simStep, updateProgress, aiControl,
   get standings() { return standings; }, set standings(s) { standings = s; }, get finishOrder() { return finishOrder; },
-  snap() { updateCamera(0, true); }, showResults, crash(i) { const c = cars[i]; c.alive = false; c.wreckT = 1.3; explode(c); }, get T() { return T; }, get nParts() { return particles.length; }, frame, mouse, get test() { return test; }, TEST_TASKS, scr: (x, y) => [((x - cam.x) / S + BW / 2) * K, ((y - cam.y) / S + BH / 2) * K], get nVort() { return vortices.length; }, wallQuery: (x, y) => (wallQuery(x, y), [hitD, hitNX, hitNY]), updateIcicles, get save() { return save; }, again, get cup() { return cup; }, set cupMode(v) { cupMode = v; }, startGame, RIVALS, P, STEP, get countT() { return countT; }, set countT(v) { countT = v; }, get props() { return props; }, propCars, propStep, get statics() { return statics; }, get swings() { return swings; }, get quality() { return qLevel; }, setQuality, get qs() { return qs; } };
+  snap() { updateCamera(0, true); }, showResults, crash(i) { const c = cars[i]; c.alive = false; c.wreckT = 1.3; explode(c); }, get T() { return T; }, get nParts() { return particles.length; }, frame, mouse, get test() { return test; }, TEST_TASKS, scr: (x, y) => [((x - cam.x) / S + BW / 2) * K, ((y - cam.y) / S + BH / 2) * K], get nVort() { return vortices.length; }, wallQuery: (x, y) => (wallQuery(x, y), [hitD, hitNX, hitNY]), get save() { return save; }, again, startGame, RIVALS, P, STEP, get countT() { return countT; }, set countT(v) { countT = v; }, get props() { return props; }, propCars, propStep, get statics() { return statics; }, get swings() { return swings; }, get quality() { return qLevel; }, setQuality, get qs() { return qs; } };
 
 // start once the pixel art is loaded
-const startBtn = document.getElementById('start');
 window.__ready = loadAssets().then(() => {
   document.getElementById('heroCar').src = IMG.car.src;
   if (IMG.menu_art) document.getElementById('banner').src = IMG.menu_art.src;
+  for (const e of document.querySelectorAll('img[data-img]')) if (IMG[e.dataset.img]) e.src = IMG[e.dataset.img].src;
   for (const b of document.querySelectorAll('#trackSel button')) {
     const im = IMG['thumb_' + b.dataset.v];
     if (im) { const e = document.createElement('img'); e.src = im.src; e.alt = ''; b.prepend(e); }
@@ -4890,9 +4769,9 @@ window.__ready = loadAssets().then(() => {
   buildSprites();
   setupRace();
   state = 'menu';
-  startBtn.disabled = false; startBtn.textContent = isTouch ? 'Start' : 'Start (Enter)';
+  trackBox.classList.remove('loading'); document.getElementById('loadMsg').hidden = true;
   if (!window.__manual) requestAnimationFrame(frame);
-}).catch(e => { startBtn.textContent = 'Chyba načítání grafiky'; console.error(e); });
+}).catch(e => { document.getElementById('loadMsg').textContent = 'Chyba načítání grafiky'; console.error(e); });
 }
 </script>
 </body>

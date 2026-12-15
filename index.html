@@ -96,16 +96,16 @@
 <canvas id="c"></canvas>
 
 <div id="touchUi" hidden>
-  <button data-k="p" aria-label="Pauza">II</button>
-  <button data-k="r" aria-label="Zpět na trať">↺</button>
-  <button data-k="z" aria-label="Zvuk">♪</button>
-  <button data-k="f" aria-label="Celá obrazovka" id="fsBtn">⛶</button>
+  <button data-k="p" aria-label="Pauza" data-en-label="Pause">II</button>
+  <button data-k="r" aria-label="Zpět na trať" data-en-label="Back onto the track">↺</button>
+  <button data-k="z" aria-label="Zvuk" data-en-label="Sound">♪</button>
+  <button data-k="f" aria-label="Celá obrazovka" data-en-label="Fullscreen" id="fsBtn">⛶</button>
 </div>
 
 <div id="pausePanel" class="overlay" hidden>
   <div class="card">
-    <h2>Pauza</h2>
-    <div class="btns"><button id="resumeBtn">Pokračovat (P)</button><button id="pauseAgainBtn" class="alt">Znovu (N)</button><button id="pauseMenuBtn" class="alt">Zpět do menu (M)</button></div>
+    <h2 data-en="Paused">Pauza</h2>
+    <div class="btns"><button id="resumeBtn" data-en="Resume (P)">Pokračovat (P)</button><button id="pauseAgainBtn" class="alt" data-en="Restart (N)">Znovu (N)</button><button id="pauseMenuBtn" class="alt" data-en="Back to menu (M)">Zpět do menu (M)</button></div>
   </div>
 </div>
 
@@ -113,29 +113,29 @@
   <div class="card">
     <img id="banner" alt="">
     <div class="hero"><img id="heroCar" alt=""><div><h1>TRYSKOAUTA</h1>
-      <p class="sub">draft 55: obloha s plynulým přechodem, sytější výš nad zemí; draft 54: stálá nápověda Esc; draft 53: bez tlačítka Start</p></div></div>
-    <p id="loadMsg" class="sub">Načítám grafiku…</p>
+      <p class="sub" data-en="draft 56: English version for non-Czech browsers; draft 55: smooth sky gradient; draft 54: Esc hint always shown">draft 56: anglická verze pro prohlížeče v jiném jazyce; draft 55: obloha s plynulým přechodem; draft 54: stálá nápověda Esc</p></div></div>
+    <p id="loadMsg" class="sub" data-en="Loading graphics…">Načítám grafiku…</p>
     <div class="choice loading" id="trackSel">
-      <h3 class="sec">Tutoriál</h3>
-      <button data-v="test" id="testBtn"><span class="tt">Zkouška pilota</span><span class="td">9 úkolů na čas v hangáru, sám bez soupeřů</span></button>
-      <h3 class="sec">Závody <span>3 kola · 4 soupeři</span></h3>
+      <h3 class="sec" data-en="Tutorial">Tutoriál</h3>
+      <button data-v="test" id="testBtn"><span class="tt" data-en="Pilot Test">Zkouška pilota</span><span class="td" data-en="9 timed tasks in a hangar, alone, no rivals">9 úkolů na čas v hangáru, sám bez soupeřů</span></button>
+      <h3 class="sec" data-en="Races <span>3 laps · 4 rivals</span>">Závody <span>3 kola · 4 soupeři</span></h3>
       <div class="tracks">
-        <button data-v="cave" class="on">Jeskyně</button>
-        <button data-v="outdoor">Létající ostrov</button>
-        <button data-v="volcano">Sopka</button>
-        <button data-v="ice">Ledová jeskyně</button>
-        <button data-v="mine">Důl – křižovatka</button>
-        <button data-v="desert">Pouštní kaňon</button>
+        <button data-v="cave" class="on" data-en="Cave">Jeskyně</button>
+        <button data-v="outdoor" data-en="Floating Island">Létající ostrov</button>
+        <button data-v="volcano" data-en="Volcano">Sopka</button>
+        <button data-v="ice" data-en="Ice Cave">Ledová jeskyně</button>
+        <button data-v="mine" data-en="Mine Crossing">Důl – křižovatka</button>
+        <button data-v="desert" data-en="Desert Canyon">Pouštní kaňon</button>
       </div>
     </div>
-    <h3 class="sec">Pokyny</h3>
+    <h3 class="sec" data-en="How to play">Pokyny</h3>
     <div class="help">
-      <div><img class="mouseOnly" data-img="help_fly" alt=""><img class="touchOnly" data-img="help_touch" alt=""><p><span class="mouseOnly"><b>Myš</b> míří, <b>levé tlačítko</b> zážeh: auto letí ke kurzoru.</span><span class="touchOnly"><b>Drž prst</b> na obrazovce: auto letí k prstu.</span></p></div>
-      <div><img data-img="help_heat" alt=""><p>Trysky se <b>přehřívají</b>. Každé přehřátí motory trvale poškodí.</p></div>
-      <div><img data-img="help_crash" alt=""><p><b>Tvrdý náraz</b> nebo pád do lávy je havárie.</p></div>
-      <div><img data-img="help_route" alt=""><p>Leť po <b>zelených šipkách</b>, kolo se počítá jen po trase.</p></div>
+      <div><img class="mouseOnly" data-img="help_fly" alt=""><img class="touchOnly" data-img="help_touch" alt=""><p><span class="mouseOnly" data-en="<b>Mouse</b> aims, <b>left button</b> fires: the car flies toward the cursor."><b>Myš</b> míří, <b>levé tlačítko</b> zážeh: auto letí ke kurzoru.</span><span class="touchOnly" data-en="<b>Hold a finger</b> on the screen: the car flies toward it."><b>Drž prst</b> na obrazovce: auto letí k prstu.</span></p></div>
+      <div><img data-img="help_heat" alt=""><p data-en="Thrusters <b>overheat</b>. Every overheat wears the engines for good.">Trysky se <b>přehřívají</b>. Každé přehřátí motory trvale poškodí.</p></div>
+      <div><img data-img="help_crash" alt=""><p data-en="A <b>hard hit</b> or a dip in lava is a crash."><b>Tvrdý náraz</b> nebo pád do lávy je havárie.</p></div>
+      <div><img data-img="help_route" alt=""><p data-en="Follow the <b>green arrows</b>: a lap only counts along the route.">Leť po <b>zelených šipkách</b>, kolo se počítá jen po trase.</p></div>
     </div>
-    <p class="keys mouseOnly"><b>Esc</b> pauza a menu · <b>R</b> zpět na trať · <b>N</b> znovu · <b>Z</b> zvuk · <b>F</b> celá obrazovka</p>
+    <p class="keys mouseOnly" data-en="<b>Esc</b> pause and menu · <b>R</b> back onto the track · <b>N</b> restart · <b>Z</b> sound · <b>F</b> fullscreen"><b>Esc</b> pauza a menu · <b>R</b> zpět na trať · <b>N</b> znovu · <b>Z</b> zvuk · <b>F</b> celá obrazovka</p>
   </div>
 </div>
 
@@ -143,21 +143,21 @@
   <div class="card">
     <h2 id="resTitle"></h2>
     <table id="resTable"></table>
-    <div class="btns"><button id="again">Znovu (N)</button><button id="toMenu" class="alt">Menu (M)</button></div>
+    <div class="btns"><button id="again" data-en="Restart (N)">Znovu (N)</button><button id="toMenu" class="alt">Menu (M)</button></div>
   </div>
 </div>
 
 <div id="tune" hidden>
-  <h3>LADĚNÍ FYZIKY (T)</h3>
-  <label><div class="row">Gravitace <span></span></div><input type="range" data-k="gravity" min="100" max="1000" step="10"></label>
-  <label><div class="row">Tah trysek <span></span></div><input type="range" data-k="thrust" min="300" max="2200" step="10"></label>
-  <label><div class="row">Přehřátí po (s zážehu) <span></span></div><input type="range" data-k="heatTime" min="1" max="15" step="0.5"></label>
-  <label><div class="row">Vychladnutí za (s) <span></span></div><input type="range" data-k="coolTime" min="0.5" max="10" step="0.5"></label>
-  <label><div class="row">Stabilizace ve vzduchu <span></span></div><input type="range" data-k="gyro" min="0" max="20" step="0.5"></label>
-  <label><div class="row">Odpor vzduchu <span></span></div><input type="range" data-k="drag" min="0" max="1.5" step="0.05"></label>
-  <label><div class="row">Havárie od rychlosti nárazu <span></span></div><input type="range" data-k="crash" min="300" max="3000" step="50"></label>
-  <label><div class="row">Tření trysek o zem <span></span></div><input type="range" data-k="podFriction" min="0" max="1" step="0.05"></label>
-  <div class="row">Efekty (automaticky) <span id="qInfo">plné</span></div>
+  <h3 data-en="PHYSICS TUNING (T)">LADĚNÍ FYZIKY (T)</h3>
+  <label><div class="row" data-en="Gravity <span></span>">Gravitace <span></span></div><input type="range" data-k="gravity" min="100" max="1000" step="10"></label>
+  <label><div class="row" data-en="Thrust <span></span>">Tah trysek <span></span></div><input type="range" data-k="thrust" min="300" max="2200" step="10"></label>
+  <label><div class="row" data-en="Overheats after (s of burn) <span></span>">Přehřátí po (s zážehu) <span></span></div><input type="range" data-k="heatTime" min="1" max="15" step="0.5"></label>
+  <label><div class="row" data-en="Cools down in (s) <span></span>">Vychladnutí za (s) <span></span></div><input type="range" data-k="coolTime" min="0.5" max="10" step="0.5"></label>
+  <label><div class="row" data-en="Stabilisation in the air <span></span>">Stabilizace ve vzduchu <span></span></div><input type="range" data-k="gyro" min="0" max="20" step="0.5"></label>
+  <label><div class="row" data-en="Air drag <span></span>">Odpor vzduchu <span></span></div><input type="range" data-k="drag" min="0" max="1.5" step="0.05"></label>
+  <label><div class="row" data-en="Crash above impact speed <span></span>">Havárie od rychlosti nárazu <span></span></div><input type="range" data-k="crash" min="300" max="3000" step="50"></label>
+  <label><div class="row" data-en="Thruster pod friction <span></span>">Tření trysek o zem <span></span></div><input type="range" data-k="podFriction" min="0" max="1" step="0.05"></label>
+  <div class="row" data-en="Effects (automatic) <span id=&quot;qInfo&quot;>full</span>">Efekty (automaticky) <span id="qInfo">plné</span></div>
 </div>
 
 <!-- pixel art made with PixelLab, embedded as data URIs (window.ASSETS) -->
@@ -165,6 +165,27 @@
 <script>
 'use strict';
 {
+// ============================================================ language
+// The game is in Czech; a browser that prefers another language gets English (draft 56). The first of the
+// browser's preferred languages that is Czech, Slovak or English decides; none of them means English.
+// ?lang=cs / ?lang=en in the address overrides it. Texts are kept as Czech/English pairs where they are used:
+// L('česky', 'English') in the script, data-en (innerHTML) and data-en-label (aria-label) in the markup.
+const LANG = (() => {
+  const q = /[?&]lang=(cs|en)\b/.exec(location.search);
+  if (q) return q[1];
+  for (const l of navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'cs']) {
+    if (/^(cs|sk)\b/i.test(l)) return 'cs';
+    if (/^en\b/i.test(l)) return 'en';
+  }
+  return 'en';
+})();
+const L = (cs, en) => LANG === 'en' ? en : cs;
+if (LANG === 'en') {
+  document.documentElement.lang = 'en';
+  for (const e of document.querySelectorAll('[data-en]')) e.innerHTML = e.dataset.en;
+  for (const e of document.querySelectorAll('[data-en-label]')) e.setAttribute('aria-label', e.dataset.enLabel);
+}
+
 // ============================================================ setup
 // The game is drawn into a small buffer (1 art pixel = S world pixels) that is scaled up
 // to the screen by a whole number K without smoothing, so everything stays pixel art.
@@ -919,6 +940,10 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 let message = '', messageT = 0, resultsT = 0, lastCount = 0;
 
 function say(text, t = 2) { message = text; messageT = t; }
+// the warnings, shown in red (render)
+const MSG = { crash: L('HAVÁRIE', 'CRASH'), heat: L('PŘEHŘÁTO!', 'OVERHEATED!'), lava: L('LÁVA!', 'LAVA!'), wrong: L('ŠPATNÝ SMĚR', 'WRONG WAY'), back: L('ZPĚT NA TRAŤ', 'BACK TO THE TRACK') };
+const placeEn = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+const nameOf = c => c === player ? L('Ty', 'You') : c.name; // the player's car keeps the name 'Ty' as its sprite key
 
 // ---- The starting grid. One slot per car behind the start line, each at least GRID_GAP px from the previous one
 // sideways (in a side view two cars closer than a car's length in x overlap, also on a slope), standing on the
@@ -1012,7 +1037,7 @@ function setupRace() {
   if (T.test) setupTest();
   countT = mode === 'race' ? 3 : 1.2; lastCount = 0;
   state = 'countdown';
-  if (reverse && !T.test) say('Opačný směr', 2.5);
+  if (reverse && !T.test) say(L('Opačný směr', 'Reverse direction'), 2.5);
   document.getElementById('results').hidden = true;
   updateCamera(0, true);
 }
@@ -1150,7 +1175,7 @@ function setQuality(l) {
 }
 function showQuality() { // in the tuning panel (T)
   const el = document.getElementById('qInfo');
-  if (el) el.textContent = (qLevel ? `úroveň ${qLevel}/${QUALITY.length - 1}` : 'plné') + (qs.fps ? ` · ${Math.round(qs.fps)} fps` : '');
+  if (el) el.textContent = (qLevel ? L(`úroveň ${qLevel}/${QUALITY.length - 1}`, `level ${qLevel}/${QUALITY.length - 1}`) : L('plné', 'full')) + (qs.fps ? ` · ${Math.round(qs.fps)} fps` : '');
 }
 function adaptFx(dt) { // every running frame
   if (qs.skip > 0) { qs.skip--; return; } // the first frames of a race build caches and stutter anyway
@@ -2145,7 +2170,7 @@ function physStep(c, dt, racing) {
       c.overheats++;
       if (!T.test) c.wear = Math.min(1, c.wear + WEAR_PER_OVERHEAT);
       c.hicT = HIC_N * HIC_GAP; c.hicK = -1; // the engine hiccups (visual and sound only, see coughFx)
-      if (c === player) { say('PŘEHŘÁTO!', 1.6); SND.alarm(); }
+      if (c === player) { say(MSG.heat, 1.6); SND.alarm(); }
     }
     c.overheated = true;
   }
@@ -2216,12 +2241,12 @@ function physStep(c, dt, racing) {
     c.alive = false; c.wreckT = 1.3; c.crashes++; c.inLava = false; c.wreckKind = 'crash';
     c.thrusting = false;
     if (seen) explode(c);
-    if (c === player) { shake = 22; say('HAVÁRIE', 1.3); }
+    if (c === player) { shake = 22; say(MSG.crash, 1.3); }
   } else if (z && c.y + 12 > z.level) { // fell into the lava
     c.alive = false; c.wreckT = 1.6; c.crashes++; c.lavaDeaths = (c.lavaDeaths || 0) + 1; c.inLava = true; c.wreckKind = 'lava';
     c.thrusting = false; c.vx = c.vy = 0;
     if (seen) { explode(c); splash(c.x, z.level); SND.splash(sndVol(c.x, c.y)); }
-    if (c === player) { shake = 22; say('LÁVA!', 1.3); }
+    if (c === player) { shake = 22; say(MSG.lava, 1.3); }
   }
   if (c.vx > 60) c.face = 1; else if (c.vx < -60) c.face = -1;
 }
@@ -2824,7 +2849,7 @@ function updateProgress(c, dt) {
   const N = T.N;
   c.cIdx = trackIdx(c);
   if (c.alt !== onAlt) { // taking a shortcut (a short message the first time in a race)
-    if (onAlt && c === player && !c.altSaid && mode !== 'test') { say('Zkratka!', 1); c.altSaid = true; }
+    if (onAlt && c === player && !c.altSaid && mode !== 'test') { say(L('Zkratka!', 'Shortcut!'), 1); c.altSaid = true; }
     c.alt = onAlt;
   }
   // the draft blows inside the passage, from 25 px in to 100 px in and the same at the other end (and only where
@@ -2844,15 +2869,15 @@ function updateProgress(c, dt) {
     c.offRouteT = on ? 0 : c.offRouteT + dt;
     c.wrongT = on && c.routeV < -8 ? c.wrongT + dt : 0;
     if (messageT < 0.15) {
-      if (c.offRouteT > OFF_ROUTE_T) say('ZPĚT NA TRAŤ', 1);
-      else if (c.wrongT > WRONG_WAY_T) say('ŠPATNÝ SMĚR', 1);
+      if (c.offRouteT > OFF_ROUTE_T) say(MSG.back, 1);
+      else if (c.wrongT > WRONG_WAY_T) say(MSG.wrong, 1);
     }
   }
 }
 const OFF_ROUTE_T = 1, WRONG_WAY_T = 0.8;
 function startLap(c, n) {
   c.lap = n; c.lapStart = raceSteps;
-  if (c === player) { if (n > 1) SND.lap(); if (mode === 'race') say((n === LAPS ? 'Poslední kolo!' : 'Kolo ' + n) + (n > 1 && c.lastLap ? '  ·  ' + fmt(c.lastLap) : ''), n > 1 ? 2 : 1.2); }
+  if (c === player) { if (n > 1) SND.lap(); if (mode === 'race') say((n === LAPS ? L('Poslední kolo!', 'Final lap!') : L('Kolo ', 'Lap ') + n) + (n > 1 && c.lastLap ? '  ·  ' + fmt(c.lastLap) : ''), n > 1 ? 2 : 1.2); }
 }
 function completeLap(c) {
   const t = (raceSteps - c.lapStart) * STEP;
@@ -2866,7 +2891,7 @@ function completeLap(c) {
     if (c === player) {
       state = 'done';
       player.ai = true; player.skill = RIVALS[2];
-      say(finishOrder.length + '. místo!', 3);
+      say(L(finishOrder.length + '. místo!', placeEn(finishOrder.length) + ' place!'), 3);
       SND.finish();
       resultsT = 1.2;
     }
@@ -2881,17 +2906,17 @@ const TEST_LIMIT = 150;               // seconds for the whole test
 const TEST_MEDALS = [75, 100];         // gold under, silver under (bronze = passed)
 const TEST_START = [300, 1110];
 const TEST_TASKS = [
-  { type: 'hover', name: 'Vzlet', desc: 'Vznes se a vis 3 s v zelené zóně', x: 380, y: 760, w: 240, h: 170, hold: 3, spawn: [300, 1110] },
-  { type: 'land', name: 'Přistání', desc: 'Přistaň na žluté plošině a postůj', x0: 670, x1: 890, y: 960, hold: 1.2, spawn: [300, 1110] },
-  { type: 'candles', name: 'Svíčky', desc: 'Zapal plamenem všech 5 svíček na dortu – a nesfoukni je', spawn: [780, 940] },
-  { type: 'push', name: 'Odstrkávání', desc: 'Odstrč sud do označeného pole na zemi – proudem z trysek nebo nárazem', spawn: [1000, 1110],
+  { type: 'hover', name: L('Vzlet', 'Take-off'), desc: L('Vznes se a vis 3 s v zelené zóně', 'Lift off and hover for 3 s in the green zone'), x: 380, y: 760, w: 240, h: 170, hold: 3, spawn: [300, 1110] },
+  { type: 'land', name: L('Přistání', 'Landing'), desc: L('Přistaň na žluté plošině a postůj', 'Land on the yellow pad and stay there'), x0: 670, x1: 890, y: 960, hold: 1.2, spawn: [300, 1110] },
+  { type: 'candles', name: L('Svíčky', 'Candles'), desc: L('Zapal plamenem všech 5 svíček na dortu – a nesfoukni je', 'Light all 5 candles on the cake with your flame – without blowing them out'), spawn: [780, 940] },
+  { type: 'push', name: L('Odstrkávání', 'Push'), desc: L('Odstrč sud do označeného pole na zemi – proudem z trysek nebo nárazem', 'Push the barrel onto the marked pad – with your jets or by ramming it'), spawn: [1000, 1110],
     x0: 1930, x1: 2220, floor: 1140, hold: 0.8 }, // the barrel itself is a decor entry in buildTest
-  { type: 'hover', name: 'Přesnost', desc: 'Vis 3 s v malé zóně nad římsou', x: 1840, y: 465, w: 130, h: 80, hold: 3, spawn: [1600, 1110] },
-  { type: 'land', name: 'Římsa', desc: 'Přistaň na úzké římse', x0: 1720, x1: 1960, y: 560, hold: 1.2, spawn: [1600, 1110] },
-  { type: 'gates', name: 'Tunel', desc: 'Proleť nízkým tunelem pod deskou', spawn: [2300, 1110],
+  { type: 'hover', name: L('Přesnost', 'Precision'), desc: L('Vis 3 s v malé zóně nad římsou', 'Hover for 3 s in the small zone above the ledge'), x: 1840, y: 465, w: 130, h: 80, hold: 3, spawn: [1600, 1110] },
+  { type: 'land', name: L('Římsa', 'Ledge'), desc: L('Přistaň na úzké římse', 'Land on the narrow ledge'), x0: 1720, x1: 1960, y: 560, hold: 1.2, spawn: [1600, 1110] },
+  { type: 'gates', name: L('Tunel', 'Tunnel'), desc: L('Proleť nízkým tunelem pod deskou', 'Fly through the low tunnel under the slab'), spawn: [2300, 1110],
     gates: [[2560, 1020, 2560, 1140], [3170, 1020, 3170, 1140]] },
-  { type: 'speed', name: 'Rychlost', desc: 'Rozjeď se na 300 km/h', v: 300, spawn: [3300, 1110] },
-  { type: 'land', name: 'Cíl', desc: 'Zastav v cílovém boxu u startu', x0: 160, x1: 460, y: 1140, hold: 1, spawn: [1000, 1110] },
+  { type: 'speed', name: L('Rychlost', 'Speed'), desc: L('Rozjeď se na 300 km/h', 'Reach 300 km/h'), v: 300, spawn: [3300, 1110] },
+  { type: 'land', name: L('Cíl', 'Finish'), desc: L('Zastav v cílovém boxu u startu', 'Stop in the finish box by the start'), x0: 160, x1: 460, y: 1140, hold: 1, spawn: [1000, 1110] },
 ];
 let test = null;
 const TASK_BANNER = 4.5; // seconds the current task is shown in the middle of the screen
@@ -3005,12 +3030,12 @@ function updateTest(dt) {
       const g = task.gates[test.gate];
       if (crossed(test.px, test.py, c.x, c.y, g)) {
         test.gate++; SND.cp();
-        if (test.gate < task.gates.length) say(`Brána ${test.gate}/${task.gates.length}`, 0.8);
+        if (test.gate < task.gates.length) say(L(`Brána ${test.gate}/${task.gates.length}`, `Gate ${test.gate}/${task.gates.length}`), 0.8);
       }
       done = test.gate >= task.gates.length;
     } else if (task.type === 'push') {
       const o = test.obj;
-      if (!o || o.dead || o.x < 160 || o.x > 2480 || o.y > task.floor + 120) { resetTestObj(); test.hold = 0; say('Sud vrácen na místo', 1.5); }
+      if (!o || o.dead || o.x < 160 || o.x > 2480 || o.y > task.floor + 120) { resetTestObj(); test.hold = 0; say(L('Sud vrácen na místo', 'Barrel put back'), 1.5); }
       else {
         const inZone = o.x > task.x0 + 10 && o.x < task.x1 - 10 && Math.abs(o.y + o.hh - task.floor) < 30 && Math.hypot(o.vx, o.vy) < 40;
         test.hold = inZone ? test.hold + dt : 0;
@@ -3029,11 +3054,11 @@ function updateTest(dt) {
     if ((TEST_TASKS[test.i] || {}).type === 'push') resetTestObj(); // it may have been blown into the pad on the way
     if (test.i >= TEST_TASKS.length) {
       test.over = true; test.passed = true; state = 'done';
-      say('ZKOUŠKA SLOŽENA!', 3); SND.finish(); resultsT = 1.5;
+      say(L('ZKOUŠKA SLOŽENA!', 'TEST PASSED!'), 3); SND.finish(); resultsT = 1.5;
       if (!(save.best.test <= test.t)) { save.best.test = test.t; test.record = true; persist(); }
-    } else { say('Splněno!', 1); SND.lap(); }
+    } else { say(L('Splněno!', 'Done!'), 1); SND.lap(); }
   } else if (test.t >= TEST_LIMIT) {
-    test.over = true; state = 'done'; say('ČAS VYPRŠEL', 3); SND.alarm(); resultsT = 1.5;
+    test.over = true; state = 'done'; say(L('ČAS VYPRŠEL', 'TIME IS UP'), 3); SND.alarm(); resultsT = 1.5;
   }
 }
 
@@ -3055,7 +3080,7 @@ function candleFlames(c, dt) {
         if (k.blow > 0.5) {
           k.lit = false; k.heat = 0; k.blow = 0; SND.puff();
           addParticle({ x: k.bx, y: k.by - 6, vx: ex * 40, vy: -40, life: 1.2, max: 1.2, size: 6, kind: 'smoke' });
-          say('Sfouknuto!', 0.8);
+          say(L('Sfouknuto!', 'Blown out!'), 0.8);
         }
       }
     }
@@ -3142,13 +3167,13 @@ function drawTestHud(now) {
   const left = Math.max(0, TEST_LIMIT - test.t);
   panel(14, 14, 330, 172);
   ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-  ctx.fillText('ZKOUŠKA PILOTA', 28, 24);
-  ctx.fillText(`ÚKOL ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, 250, 24);
+  ctx.fillText(L('ZKOUŠKA PILOTA', 'PILOT TEST'), 28, 24);
+  ctx.fillText(`${L('ÚKOL', 'TASK')} ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, 250, 24);
   ctx.font = `400 39px ${FONT}`;
   const big = fmt(left);
   ctx.fillStyle = '#000'; ctx.fillText(big, 30, 40);
   ctx.fillStyle = left < 15 && Math.floor(now / 250) % 2 ? '#ff6a4a' : left < 30 ? '#ffb07a' : '#f2ece4'; ctx.fillText(big, 28, 38);
-  ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5'; ctx.fillText('zbývá', 160, 56);
+  ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5'; ctx.fillText(L('zbývá', 'left'), 160, 56);
   ctx.font = `400 24px ${FONT}`; ctx.fillStyle = '#ffd27a'; ctx.fillText(task.name, 28, 84);
   ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#e6e0d6';
   // wrap the description into the panel
@@ -3161,8 +3186,8 @@ function drawTestHud(now) {
   // progress of this task
   let frac = 0, label = '';
   if (task.hold) { frac = test.hold / task.hold; label = test.hold.toFixed(1) + ' / ' + task.hold + ' s'; }
-  else if (task.type === 'gates') { frac = test.gate / task.gates.length; label = `brány ${test.gate}/${task.gates.length}`; }
-  else if (task.type === 'candles') { const n = test.candles.filter(k => k.lit).length; frac = n / 5; label = `hoří ${n}/5`; }
+  else if (task.type === 'gates') { frac = test.gate / task.gates.length; label = `${L('brány', 'gates')} ${test.gate}/${task.gates.length}`; }
+  else if (task.type === 'candles') { const n = test.candles.filter(k => k.lit).length; frac = n / 5; label = `${L('hoří', 'lit')} ${n}/5`; }
   else if (task.type === 'speed') { const v = Math.round(Math.hypot(p.vx, p.vy) * 0.36); frac = Math.min(1, v / task.v); label = `${v} / ${task.v} km/h`; }
   y = 160;
   ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(28, y, 200, 12);
@@ -3179,7 +3204,7 @@ function drawTestHud(now) {
     ctx.save(); ctx.globalAlpha = al;
     ctx.fillStyle = 'rgba(8,10,20,0.62)'; ctx.fillRect(cx - maxW / 2 - 30, cy - 50, maxW + 60, hh);
     ctx.textAlign = 'center';
-    ctx.font = `400 22px ${FONT}`; ctx.fillStyle = '#8b91a5'; ctx.fillText(`ÚKOL ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, cx, cy - 36);
+    ctx.font = `400 22px ${FONT}`; ctx.fillStyle = '#8b91a5'; ctx.fillText(`${L('ÚKOL', 'TASK')} ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, cx, cy - 36);
     const nsz = Math.round(Math.min(64, W / 16));
     ctx.font = `400 ${nsz}px ${FONT}`; ctx.fillStyle = '#000'; ctx.fillText(task.name, cx + 3, cy + 3); ctx.fillStyle = '#ffd27a'; ctx.fillText(task.name, cx, cy);
     ctx.font = `400 ${Math.round(Math.min(34, W / 28))}px ${FONT}`; ctx.fillStyle = '#f2ece4';
@@ -3204,16 +3229,15 @@ function drawTestHud(now) {
 function showTestResults() {
   const box = document.getElementById('results');
   box.hidden = false;
-  document.getElementById('cupBox').hidden = true;
-  document.getElementById('again').textContent = 'Znovu (N)';
-  const medal = test.t < TEST_MEDALS[0] ? 'ZLATO' : test.t < TEST_MEDALS[1] ? 'STŘÍBRO' : 'BRONZ';
-  document.getElementById('resTitle').textContent = test.passed ? `Zkouška složena za ${fmt(test.t)} · ${medal}` : `Čas vypršel – splněno ${test.splits.length}/${TEST_TASKS.length}`;
+  document.getElementById('again').textContent = L('Znovu (N)', 'Restart (N)');
+  const medal = test.t < TEST_MEDALS[0] ? L('ZLATO', 'GOLD') : test.t < TEST_MEDALS[1] ? L('STŘÍBRO', 'SILVER') : L('BRONZ', 'BRONZE');
+  document.getElementById('resTitle').textContent = test.passed ? L(`Zkouška složena za ${fmt(test.t)} · ${medal}`, `Test passed in ${fmt(test.t)} · ${medal}`) : L(`Čas vypršel – splněno ${test.splits.length}/${TEST_TASKS.length}`, `Time is up – ${test.splits.length}/${TEST_TASKS.length} done`);
   const rows = TEST_TASKS.map((t, i) => {
     const s = test.splits[i], prev = i ? test.splits[i - 1] : 0;
     return `<tr class="${i === test.splits.length && !test.passed ? 'me' : ''}"><td>${i + 1}.</td><td>${t.name}</td>` +
       `<td>${s !== undefined ? fmt(s) : '—'}</td><td>${s !== undefined ? '+' + (s - prev).toFixed(1) + ' s' : ''}</td></tr>`;
   });
-  rows.push(`<tr class="me"><td></td><td>${test.record ? 'Nový rekord!' : 'Rekord'}</td><td>${fmt(save.best.test)}</td><td>zlato pod ${fmt(TEST_MEDALS[0])}</td></tr>`);
+  rows.push(`<tr class="me"><td></td><td>${test.record ? L('Nový rekord!', 'New record!') : L('Rekord', 'Record')}</td><td>${fmt(save.best.test)}</td><td>${L('zlato pod', 'gold under')} ${fmt(TEST_MEDALS[0])}</td></tr>`);
   document.getElementById('resTable').innerHTML = rows.join('');
 }
 
@@ -3330,14 +3354,14 @@ function lockMouse() {
   try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => lockError()); } catch (e) { lockError(); }
 }
 // a refusal right after Esc is normal (the browser wants a pause); only say so if it never worked here
-function lockError() { if (!lockWorked && !lockWarned) { lockWarned = true; say('Zámek myši tu není povolen', 2); } }
+function lockError() { if (!lockWorked && !lockWarned) { lockWarned = true; say(L('Zámek myši tu není povolen', 'Mouse lock is not allowed here'), 2); } }
 function unlockMouse() { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }
 document.addEventListener('pointerlockerror', lockError);
 document.addEventListener('pointerlockchange', () => {
   const was = locked;
   locked = document.pointerLockElement === cv;
   if (locked) lockWorked = true;
-  if (locked && !was && !lockTold) { lockTold = true; say('Esc = pauza a menu', 2.5); }
+  if (locked && !was && !lockTold) { lockTold = true; say(L('Esc = pauza a menu', 'Esc = pause and menu'), 2.5); }
   if (locked && !was && player) { // start the aim where the cursor was
     const csx = ((player.x - cam.x) / S + BW / 2) * K, csy = ((player.y - cam.y) / S + BH / 2) * K;
     aimOff.x = mouse.x - csx; aimOff.y = mouse.y - csy;
@@ -3389,7 +3413,7 @@ function showRecords() {
     if (!r) { r = document.createElement('small'); b.append(r); }
     const k = b.dataset.v, a = save.best[k], z = save.best[k + '~']; // the better of the two directions
     const t = Math.min(a || Infinity, z || Infinity) < Infinity ? Math.min(a || Infinity, z || Infinity) : 0;
-    r.textContent = t ? 'rekord ' + fmt(t) : 'bez rekordu';
+    r.textContent = t ? L('rekord ', 'record ') + fmt(t) : L('bez rekordu', 'no record');
   }
 }
 function toMenu() {
@@ -3412,9 +3436,9 @@ function doKey(k) {
   if (k === 'r') { if (player.alive && !player.ai) respawn(player); }
   else if (k === 'n') again();
   else if (k === 'm') toMenu();
-  else if (k === 'i') { invert = !invert; say(invert ? 'Tah od kurzoru (tryska míří na myš)' : 'Tah ke kurzoru', 1.5); }
+  else if (k === 'i') { invert = !invert; say(invert ? L('Tah od kurzoru (tryska míří na myš)', 'Thrust away from the cursor (nozzle points at the mouse)') : L('Tah ke kurzoru', 'Thrust toward the cursor'), 1.5); }
   else if (k === 't') tune.hidden = !tune.hidden;
-  else if (k === 'z') say(SND.toggle() ? 'Zvuk zapnut' : 'Zvuk vypnut', 1);
+  else if (k === 'z') say(SND.toggle() ? L('Zvuk zapnut', 'Sound on') : L('Zvuk vypnut', 'Sound off'), 1);
   else if (k === 'escape') autoPause();
   else if (k === 'p') {
     if (state === 'pause') { state = pausedFrom; lockMouse(); } else { pausedFrom = state; state = 'pause'; unlockMouse(); }
@@ -3423,7 +3447,7 @@ function doKey(k) {
     lockOn = !lockOn;
     try { localStorage.setItem('tryskoauta-lock', JSON.stringify(lockOn)); } catch (e) { /* no storage */ }
     if (!lockOn) unlockMouse(); else if (inGame()) lockMouse();
-    say(lockOn ? 'Zámek myši zapnut' : 'Zámek myši vypnut', 1.5);
+    say(lockOn ? L('Zámek myši zapnut', 'Mouse lock on') : L('Zámek myši vypnut', 'Mouse lock off'), 1.5);
   }
 }
 function toggleFullscreen() {
@@ -3455,14 +3479,14 @@ function showResults() {
   box.hidden = false;
   const pos = finishOrder.indexOf(player) + 1;
   const faceOf = (c, sz) => IMG[c.pilot] ? `<img src="${IMG[c.pilot].src}" alt="" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;border:3px solid ${c.color};vertical-align:middle">` : `<span style="background:${c.color}"></span>`;
-  document.getElementById('resTitle').textContent = `Cíl! ${pos}. místo z ${cars.length}`;
+  document.getElementById('resTitle').textContent = L(`Cíl! ${pos}. místo z ${cars.length}`, `Finish! ${placeEn(pos)} of ${cars.length}`);
   const rows = standings.map((c, i) => {
-    const time = c.finished ? fmt(c.finishTime) : 'na trati…';
+    const time = c.finished ? fmt(c.finishTime) : L('na trati…', 'still racing…');
     return `<tr class="${c === player ? 'me' : ''}"><td>${i + 1}.</td><td class="sw">${faceOf(c, 40)}</td>` +
-      `<td>${c.name}</td><td>${time}</td><td>nejl. kolo ${fmt(c.bestLap)}</td></tr>`;
+      `<td>${nameOf(c)}</td><td>${time}</td><td>${L('nejl. kolo', 'best lap')} ${fmt(c.bestLap)}</td></tr>`;
   });
   document.getElementById('resTable').innerHTML = rows.join('');
-  document.getElementById('again').textContent = 'Znovu (N)';
+  document.getElementById('again').textContent = L('Znovu (N)', 'Restart (N)');
 }
 
 // ============================================================ camera
@@ -4525,8 +4549,8 @@ function render(now) {
   // name tags (screen space, pixel font)
   ctx.font = `400 ${9 * K}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   for (const [c, [X, Y]] of tags) {
-    ctx.fillStyle = '#000'; ctx.fillText(c.name, X * K + K, (Y - 18) * K + K);
-    ctx.fillStyle = c.color; ctx.fillText(c.name, X * K, (Y - 18) * K);
+    ctx.fillStyle = '#000'; ctx.fillText(nameOf(c), X * K + K, (Y - 18) * K + K);
+    ctx.fillStyle = c.color; ctx.fillText(nameOf(c), X * K, (Y - 18) * K);
   }
   ctx.textAlign = 'left';
 
@@ -4551,7 +4575,7 @@ function heatColor(h, over) {
 // The way out of the game, always in the bottom-left corner while playing (races and the pilot test alike):
 // a drawn ESC keycap and what it does. The user wants it visible the whole time, not only as a hint at the start.
 function drawEscHint() {
-  const text = 'pauza / ukončit';
+  const text = L('pauza / ukončit', 'pause / quit');
   ctx.font = `400 20px ${FONT}`; ctx.textBaseline = 'middle';
   const kw = 46, kh = 28, tw = Math.ceil(ctx.measureText(text).width), w = 10 + kw + 10 + tw + 12, h = kh + 14;
   const x = 14, y = H - 14 - h;
@@ -4607,7 +4631,7 @@ function drawHUD(now) {
     shadowText(`${standings.indexOf(p) + 1}.`, 26, 20, '#ffd2a6');
     standings.forEach((c, i) => drawFace(c, 76 + i * 34, 22, 30, now));
     ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-    ctx.fillText(p.lap === 0 ? 'NA STARTU' : `KOLO ${Math.min(p.lap, LAPS)}/${LAPS}`, 26, 68);
+    ctx.fillText(p.lap === 0 ? L('NA STARTU', 'ON THE GRID') : `${L('KOLO', 'LAP')} ${Math.min(p.lap, LAPS)}/${LAPS}`, 26, 68);
     ctx.font = `400 21px ${FONT}`; ctx.textAlign = 'right';
     shadowText(fmt(p.finished ? p.finishTime : raceSteps * STEP), 14 + w - 12, 66, '#f2ece4');
     ctx.textAlign = 'left';
@@ -4622,7 +4646,7 @@ function drawHUD(now) {
   if (state === 'countdown') bigText(String(Math.ceil(countT)), 96, H * 0.16, '#ffe2b8');
   if (messageT > 0) {
     ctx.globalAlpha = Math.min(1, messageT * 2);
-    bigText(message, 40, H * 0.16, ['HAVÁRIE', 'PŘEHŘÁTO!', 'LÁVA!', 'ŠPATNÝ SMĚR', 'ZPĚT NA TRAŤ'].includes(message) ? '#ff7a5c' : '#ffe2b8');
+    bigText(message, 40, H * 0.16, Object.values(MSG).includes(message) ? '#ff7a5c' : '#ffe2b8');
     ctx.globalAlpha = 1;
   }
   // the pause itself is the HTML panel #pausePanel (Pokračovat / Znovu / Zpět do menu); the game shows through, dimmed
@@ -4682,7 +4706,7 @@ function frameBody(now) {
     if (state === 'countdown') {
       if (mode === 'race' && Math.ceil(countT) !== lastCount) { lastCount = Math.ceil(countT); SND.count(false); }
       countT -= dt;
-      if (countT <= 0) { state = 'race'; say('START!', 1); if (mode === 'race') SND.count(true); }
+      if (countT <= 0) { state = 'race'; say(L('START!', 'GO!'), 1); if (mode === 'race') SND.count(true); }
     }
     messageT -= dt;
     if (test) test.banT -= dt;
@@ -4771,7 +4795,7 @@ window.__ready = loadAssets().then(() => {
   state = 'menu';
   trackBox.classList.remove('loading'); document.getElementById('loadMsg').hidden = true;
   if (!window.__manual) requestAnimationFrame(frame);
-}).catch(e => { document.getElementById('loadMsg').textContent = 'Chyba načítání grafiky'; console.error(e); });
+}).catch(e => { document.getElementById('loadMsg').textContent = L('Chyba načítání grafiky', 'The graphics failed to load'); console.error(e); });
 }
 </script>
 </body>

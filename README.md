@@ -1,10 +1,12 @@
+![Tryskoauta: rocket cars racing through a crystal cave](screenshots/banner.png)
+
 # Tryskoauta
 
 **Rocket cars without wheels.** Tryskoauta ("jet cars" in Czech) is a side-view pixel-art racing game for the browser. Your car has no wheels, only two rocket thrusters that you aim in any direction with the mouse, and gravity is always pulling you down. Think Lunar Lander crossed with a race against four computer rivals through caves, over lava and across the open sky.
 
 ### ▶ [Play it in your browser](https://jrajsky.github.io/tryskoauta/)
 
-Nothing to install. It runs on desktop (mouse) and on tablets (touch). The in-game text is in Czech, but you won't need to read much to play.
+Nothing to install. It runs on desktop (mouse) and on tablets (touch). The game speaks English, or Czech if your browser prefers Czech or Slovak (add `?lang=en` or `?lang=cs` to the address to choose).
 
 ![Five cars racing over the floating island](screenshots/race-floating-island.png)
 

@@ -1114,7 +1114,6 @@ const SND = (() => {
       if (k > 0.1 && Math.random() < dt * 5 * k) tone(110 + Math.random() * 90, 0.16, 0.2 * k, 'sine', 0, 55);
     },
     light() { tone(1568, 0.1, 0.07, 'triangle'); tone(2093, 0.14, 0.05, 'triangle', 0.06); },
-    puff() { burst(0.25, 2400, 500, 0.2, 'bandpass'); tone(660, 0.2, 0.05, 'triangle', 0, 330); },
     chuff(v) { burst(0.3, 900, 110, 0.3 * v); },
     cough(v) { burst(0.22, 450, 90, 0.8 * v); tone(58, 0.2, 0.4 * v, 'sawtooth', 0, 30); burst(0.08, 2500, 800, 0.3 * v, 'bandpass'); },
     sputter(v) { burst(0.1, 600, 120, 0.5 * v); tone(70, 0.12, 0.22 * v, 'sawtooth', 0, 42); },
@@ -2907,7 +2906,7 @@ const TEST_START = [300, 1110];
 const TEST_TASKS = [
   { type: 'hover', name: L('Vzlet', 'Take-off'), desc: L('Vznes se a vis 3 s v zelené zóně', 'Lift off and hover for 3 s in the green zone'), x: 380, y: 760, w: 240, h: 170, hold: 3, spawn: [300, 1110] },
   { type: 'land', name: L('Přistání', 'Landing'), desc: L('Přistaň na žluté plošině a postůj', 'Land on the yellow pad and stay there'), x0: 670, x1: 890, y: 960, hold: 1.2, spawn: [300, 1110] },
-  { type: 'candles', name: L('Svíčky', 'Candles'), desc: L('Zapal plamenem všech 5 svíček na dortu – a nesfoukni je', 'Light all 5 candles on the cake with your flame – without blowing them out'), spawn: [780, 940] },
+  { type: 'candles', name: L('Svíčky', 'Candles'), desc: L('Zapal plamenem všech 5 svíček na dortu', 'Light all 5 candles on the cake with your flame'), spawn: [780, 940] },
   { type: 'push', name: L('Odstrkávání', 'Push'), desc: L('Odstrč sud do označeného pole na zemi – proudem z trysek nebo nárazem', 'Push the barrel onto the marked pad – with your jets or by ramming it'), spawn: [1000, 1110],
     x0: 1930, x1: 2220, floor: 1140, hold: 0.8 }, // the barrel itself is a decor entry in buildTest
   { type: 'hover', name: L('Přesnost', 'Precision'), desc: L('Vis 3 s v malé zóně nad římsou', 'Hover for 3 s in the small zone above the ledge'), x: 1840, y: 465, w: 130, h: 80, hold: 3, spawn: [1600, 1110] },
@@ -2991,7 +2990,7 @@ function placeAt(c, x, y) {
 function setupTest() {
   cakeLayout(T);
   test = { i: 0, t: 0, banT: TASK_BANNER, hold: 0, gate: 0, splits: [], over: false, passed: false, px: TEST_START[0], py: TEST_START[1],
-    candles: (T.cake.candles || []).map(c => ({ ...c, lit: false, heat: 0, blow: 0 })) };
+    candles: (T.cake.candles || []).map(c => ({ ...c, lit: false, heat: 0 })) };
   placeAt(player, TEST_START[0], TEST_START[1]);
   test.obj = props.find(p => p.task); // the barrel of the pushing task and where it stands at the start
   if (test.obj) test.home = [test.obj.x, test.obj.y];
@@ -3061,9 +3060,8 @@ function updateTest(dt) {
   }
 }
 
-// The flame lights a wick it touches for a moment; the jet stream further on blows lit ones out.
+// The flame lights a wick it touches for a moment; a lit candle stays lit (draft 58: the user removed blowing them out).
 function candleFlames(c, dt) {
-  for (const k of test.candles) k.blow = Math.max(0, k.blow - dt * 0.6);
   if (!c.alive || c.fl < 0.3) return;
   const ex = -Math.cos(c.thrustDir), ey = -Math.sin(c.thrustDir), cs = Math.cos(c.a), sn = Math.sin(c.a);
   const reach = 50 * c.fl; // world px of visible flame past the nozzle
@@ -3074,13 +3072,6 @@ function candleFlames(c, dt) {
       if (!k.lit && c.thrusting && s > 4 && s < reach + 6 && lat < 12) {
         k.heat += dt;
         if (k.heat > 0.3) { k.lit = true; SND.light(); sparks(k.bx, k.by - 4, 0, -1, 6, 120); }
-      } else if (k.lit && c.thrusting && s > reach && s < 230 && lat < 14 + s * 0.12) {
-        k.blow += dt * 2 * (1.3 - s / 230) * c.spool;
-        if (k.blow > 0.5) {
-          k.lit = false; k.heat = 0; k.blow = 0; SND.puff();
-          addParticle({ x: k.bx, y: k.by - 6, vx: ex * 40, vy: -40, life: 1.2, max: 1.2, size: 6, kind: 'smoke' });
-          say(L('Sfouknuto!', 'Blown out!'), 0.8);
-        }
       }
     }
   }
@@ -3123,7 +3114,8 @@ function drawTest(ox, oy, now) {
     const x0 = X(task.x0), x1 = X(task.x1), y = Y(task.y);
     for (let x = x0; x < x1; x++) { bx.fillStyle = ((x - ox) >> 2) & 1 ? '#ffd21e' : '#1a1a1a'; px(x, y - 1, 1, 2); }
     for (const x of [x0, x1 - 1]) { bx.fillStyle = '#6a7080'; px(x, y - 8, 1, 7); bx.fillStyle = blink ? '#ffd21e' : '#7a5a10'; px(x - 1, y - 10, 3, 2); }
-    if (prog > 0) { bx.fillStyle = '#78ffaa'; px(x0, y - 14, Math.round((x1 - x0) * prog), 2); }
+    // the progress bar stands well above a car parked on the pad (the car is ~28 art px tall with its pods), draft 58
+    if (prog > 0) { bx.fillStyle = '#1a1a1a'; px(x0 - 1, y - 41, x1 - x0 + 2, 5); bx.fillStyle = '#78ffaa'; px(x0, y - 40, Math.round((x1 - x0) * prog), 3); }
   } else if (task.type === 'push') { // the target bay on the floor and a blinking arrow over the barrel
     const x0 = X(task.x0), x1 = X(task.x1), y = Y(task.floor), h = 24, col = test.hold > 0 ? '#b4ffd0' : '#78ffaa';
     bx.fillStyle = test.hold > 0 ? 'rgba(120,255,170,0.3)' : 'rgba(120,255,170,0.14)'; bx.fillRect(x0, y - h, x1 - x0, h);

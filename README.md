@@ -12,7 +12,7 @@ Nothing to install. It runs on desktop (mouse) and on tablets (touch). The game 
 
 ## How to play
 
-- **Aim with the mouse** and **hold the left button** to fire the thrusters. The car flies towards the cursor. On a tablet, keep your finger on the screen.
+- **Aim with the mouse** and **hold the left button** to fire the thrusters. The car flies towards the cursor. On a tablet, steer with the joystick in the bottom-right corner.
 - **Watch the heat.** Burn too long and the thrusters overheat: the engine coughs, smokes and cuts out. Every overheat also wears the engines out for the rest of the race.
 - **Don't hit things hard.** A hard crash or a dip in lava wrecks the car, and you respawn a little way back.
 - **Follow the green arrows.** A lap only counts along the route. If you stray or turn round, an arrow by your car shows the way back.

@@ -20,6 +20,62 @@
   #touchUi button:active { background: rgba(122, 44, 28, .85); }
   #touchUi button.wide { font-size: 22px; }
   #touchUi button[hidden] { display: none; }
+  /* draft 59: the touch stick sits bottom right, as in other tablet games, so the finger does not hide the car */
+  #stick { position: fixed; right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom));
+    padding: 22px; touch-action: none; }
+  #stick[hidden] { display: none; }
+  #stick .base { position: relative; width: var(--sd); height: var(--sd); border-radius: 50%; background: rgba(26, 29, 43, .55);
+    border: 3px solid #07080d; box-shadow: inset 0 0 0 3px rgba(255,255,255,.1), inset 0 0 0 calc(var(--sd) * .09) rgba(0,0,0,.18); }
+  #stick .base::after { content: ''; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 2px dashed rgba(242,236,228,.22); }
+  #stick .knob { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21% 0 0 -21%; border-radius: 50%;
+    background: rgba(242,236,228,.28); border: 3px solid #07080d; box-shadow: inset -3px -3px 0 rgba(0,0,0,.3), inset 3px 3px 0 rgba(255,255,255,.18); }
+  #stick.on .knob { background: rgba(255,122,42,.8); }
+  #stick { --sd: min(180px, 34vmin); }
+  @media (max-height: 520px) { #touchUi { flex-direction: row; } }
+  /* sound on/off (draft 60): the speaker shows waves when on, a cross when muted */
+  .spk { width: 1em; height: 1em; vertical-align: -0.15em; }
+  .spk .cross, body.mute .spk .waves { display: none; }
+  body.mute .spk .cross { display: inline; }
+  #touchUi .sndBtn .spk { width: 34px; height: 34px; vertical-align: middle; }
+  /* draft 64: on phones (short side under 560 px, as hudScale in the script) the buttons are 48 px, so they cover less of the view */
+  @media (max-height: 559px), (max-width: 559px) {
+    #touchUi { gap: 8px; }
+    #touchUi button { width: 48px; height: 48px; font-size: 23px; border-width: 2px; }
+    #touchUi button.wide { font-size: 17px; }
+    #touchUi .sndBtn .spk { width: 26px; height: 26px; }
+  }
+  body.mute #touchUi .sndBtn, body.mute #menuSnd { color: #ff7a5c; }
+  #menu .card { position: relative; }
+  #menuSnd { position: absolute; top: 12px; right: 12px; z-index: 1; width: 52px; height: 52px; padding: 0; font-size: 34px; line-height: 1;
+    color: #f2ece4; background: rgba(26, 29, 43, .82); border: 3px solid #07080d; cursor: pointer;
+    box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.1); }
+  #menuSnd:hover { outline: 3px solid #ffd27a; }
+  #menuSnd .spk { display: block; margin: auto; }
+  /* the pause panel (draft 61): one column of equal buttons, icon left, key right; sound below a line */
+  #pausePanel .card { width: min(370px, calc(100vw - 24px)); box-sizing: border-box; padding: 20px 22px 22px; }
+  #pausePanel h2 { margin: 0 0 16px; text-align: center; font-size: 46px; letter-spacing: 1px; }
+  .pbtns { display: flex; flex-direction: column; gap: 10px; }
+  .pbtns button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px 9px 14px; font-size: 25px; line-height: 1.1;
+    text-align: left; color: #f2ece4; background: #3a4060; border: 3px solid #07080d;
+    box-shadow: inset -4px -4px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.12); }
+  .pbtns button.main { background: #ff6b4a; color: #1a0d08; box-shadow: inset -4px -4px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .pbtns button.quiet { background: #262b3d; }
+  .pbtns button:hover, .pbtns button:focus-visible { outline: 3px solid #ffd2a6; outline-offset: -3px; filter: brightness(1.12); }
+  .pbtns .ico, .pbtns .spk { width: 22px; height: 22px; flex: none; vertical-align: 0; }
+  .pbtns .lbl { flex: 1; }
+  .pbtns kbd { flex: none; min-width: 16px; padding: 1px 6px 0; font: inherit; font-size: 18px; line-height: 22px; text-align: center;
+    color: #c9c3ba; background: rgba(0,0,0,.28); border: 2px solid rgba(0,0,0,.55); border-bottom-width: 4px; }
+  .pbtns .main kbd { color: #3a1408; background: rgba(255,255,255,.22); border-color: rgba(60,15,5,.6); }
+  body.touch .pbtns kbd { display: none; }
+  .pbtns .sep { margin: 4px 2px; border-top: 3px dashed #3a4060; }
+  .pbtns .state { flex: none; padding: 1px 8px 0; font-size: 18px; line-height: 22px; text-transform: uppercase; letter-spacing: 1px;
+    color: #10301c; background: #5cff9d; border: 2px solid #07080d; }
+  body.mute .pbtns .state { color: #f2ece4; background: #b8433a; }
+  body.mute #pauseSndBtn .spk { color: #ff7a5c; }
+  @media (max-height: 460px) { /* phones on their side: the whole panel fits without scrolling */
+    #pausePanel .card { padding: 12px 18px 14px; } #pausePanel h2 { margin-bottom: 8px; font-size: 34px; }
+    .pbtns { gap: 6px; } .pbtns button { padding: 6px 12px 6px 14px; font-size: 22px; } .pbtns .sep { margin: 1px 2px; } }
   .touchOnly { display: none; }
   body.touch .mouseOnly { display: none; }
   body.touch .touchOnly { display: revert; }
@@ -98,19 +154,28 @@
 <div id="touchUi" hidden>
   <button data-k="p" aria-label="Pauza" data-en-label="Pause">II</button>
   <button data-k="r" aria-label="Zpět na trať" data-en-label="Back onto the track">↺</button>
-  <button data-k="z" aria-label="Zvuk" data-en-label="Sound">♪</button>
+  <button data-k="z" class="sndBtn" aria-label="Zvuk" data-en-label="Sound"></button>
   <button data-k="f" aria-label="Celá obrazovka" data-en-label="Fullscreen" id="fsBtn">⛶</button>
 </div>
+
+<div id="stick" hidden><div class="base"><div class="knob"></div></div></div>
 
 <div id="pausePanel" class="overlay" hidden>
   <div class="card">
     <h2 data-en="Paused">Pauza</h2>
-    <div class="btns"><button id="resumeBtn" data-en="Resume (P)">Pokračovat (P)</button><button id="pauseAgainBtn" class="alt" data-en="Restart (N)">Znovu (N)</button><button id="pauseMenuBtn" class="alt" data-en="Back to menu (M)">Zpět do menu (M)</button></div>
+    <div class="pbtns">
+      <button id="resumeBtn" class="main"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="4" y="2" width="2" height="12"/><rect x="6" y="3" width="2" height="10"/><rect x="8" y="4" width="2" height="8"/><rect x="10" y="5" width="2" height="6"/><rect x="12" y="6" width="2" height="4"/></svg><span class="lbl" data-en="Resume">Pokračovat</span><kbd>P</kbd></button>
+      <button id="pauseAgainBtn"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="5" y="2" width="5" height="2"/><rect x="3" y="4" width="2" height="2"/><rect x="2" y="5" width="2" height="6"/><rect x="3" y="10" width="2" height="2"/><rect x="4" y="12" width="2" height="1"/><rect x="5" y="12" width="6" height="2"/><rect x="10" y="12" width="2" height="1"/><rect x="11" y="10" width="2" height="2"/><rect x="12" y="7" width="2" height="4"/><rect x="10" y="0" width="1" height="6"/><rect x="11" y="1" width="1" height="4"/><rect x="12" y="2" width="1" height="2"/></svg><span class="lbl" data-en="Restart">Znovu</span><kbd>N</kbd></button>
+      <button id="pauseMenuBtn"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></svg><span class="lbl" data-en="Back to menu">Zpět do menu</span><kbd>M</kbd></button>
+      <div class="sep"></div>
+      <button id="pauseSndBtn" class="sndBtn quiet"><span class="lbl" data-en="Sound">Zvuk</span><span class="state"></span><kbd>Z</kbd></button>
+    </div>
   </div>
 </div>
 
 <div id="menu" class="overlay">
   <div class="card">
+    <button id="menuSnd" class="sndBtn" aria-label="Zvuk" data-en-label="Sound"></button>
     <img id="banner" alt="">
     <div class="hero"><img id="heroCar" alt=""><div><h1>TRYSKOAUTA</h1></div></div>
     <p id="loadMsg" class="sub" data-en="Loading graphics…">Načítám grafiku…</p>
@@ -129,7 +194,7 @@
     </div>
     <h3 class="sec" data-en="How to play">Pokyny</h3>
     <div class="help">
-      <div><img class="mouseOnly" data-img="help_fly" alt=""><img class="touchOnly" data-img="help_touch" alt=""><p><span class="mouseOnly" data-en="<b>Mouse</b> aims, <b>left button</b> fires: the car flies toward the cursor."><b>Myš</b> míří, <b>levé tlačítko</b> zážeh: auto letí ke kurzoru.</span><span class="touchOnly" data-en="<b>Hold a finger</b> on the screen: the car flies toward it."><b>Drž prst</b> na obrazovce: auto letí k prstu.</span></p></div>
+      <div><img class="mouseOnly" data-img="help_fly" alt=""><img class="touchOnly" data-img="help_touch" alt=""><p><span class="mouseOnly" data-en="<b>Mouse</b> aims, <b>left button</b> fires: the car flies toward the cursor."><b>Myš</b> míří, <b>levé tlačítko</b> zážeh: auto letí ke kurzoru.</span><span class="touchOnly" data-en="<b>Joystick</b> bottom right: push it the way to fly, the thrusters fire."><b>Ovladač</b> vpravo dole: vychyl ho, kam chceš letět, trysky zažehnou.</span></p></div>
       <div><img data-img="help_heat" alt=""><p data-en="Thrusters <b>overheat</b>. Every overheat wears the engines for good.">Trysky se <b>přehřívají</b>. Každé přehřátí motory trvale poškodí.</p></div>
       <div><img data-img="help_crash" alt=""><p data-en="A <b>hard hit</b> or a dip in lava is a crash."><b>Tvrdý náraz</b> nebo pád do lávy je havárie.</p></div>
       <div><img data-img="help_route" alt=""><p data-en="Follow the <b>green arrows</b>: a lap only counts along the route.">Leť po <b>zelených šipkách</b>, kolo se počítá jen po trase.</p></div>
@@ -187,7 +252,12 @@ if (LANG === 'en') {
 
 // ============================================================ setup
 // The game is drawn into a small buffer (1 art pixel = S world pixels) that is scaled up
-// to the screen by a whole number K without smoothing, so everything stays pixel art.
+// to the screen by K screen (CSS) px per art pixel without smoothing, so everything stays pixel art.
+// K is a whole number from the window height, except on phones and tablets with a dense screen (draft 62: on a
+// phone the view showed too little of the track, in portrait one car length was a quarter of the width): there
+// K is lowered, and need not be whole, until the view is at least VIEW_SHORT art px on its short side and
+// VIEW_LONG on its long side. At 1.5+ device px per CSS px an art pixel one device px wider is not visible.
+const VIEW_SHORT = 500, VIEW_LONG = 800;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 const S = 2;
@@ -200,6 +270,10 @@ function resize() {
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
   K = Math.max(1, Math.round(H / 480));
+  if (DPR >= 1.5 && matchMedia('(pointer: coarse)').matches) {
+    const fit = Math.min(Math.min(W, H) / VIEW_SHORT, Math.max(W, H) / VIEW_LONG);
+    if (fit < K) K = Math.max(1.5 / DPR, fit);
+  }
   BW = Math.ceil(W / K); BH = Math.ceil(H / K);
   buf.width = BW; buf.height = BH;
   skyCanvas = null;
@@ -1038,13 +1112,36 @@ function setupRace() {
   state = 'countdown';
   if (reverse && !T.test) say(L('Opačný směr', 'Reverse direction'), 2.5);
   document.getElementById('results').hidden = true;
+  edgeA = 0;
   updateCamera(0, true);
+  warmCaches();
+}
+// Draft 65: what used to be built while the first seconds of a race ran (puff pixels, haze stamps, soot overlays,
+// the pods) is built here, so the first race after loading does not stutter more than the next ones. All the
+// caches are kept across races, so a track's second race builds almost nothing.
+function warmCaches() {
+  for (const pal of [...Object.values(SMOKE_PAL), ...FIRE_PAL, ...CAP_TRI.flat(), DUST_PAL[T.key] || DUST_PAL.cave])
+    for (let r = 1; r <= 24; r++) if (r < LAY_BIG) puffPx(pal, r); else puff(pal, r);
+  for (const r of [3, 4]) puff(['#ffffff', '#fff3b0', '#ffb347'], r); // the ignition flash (drawFlame)
+  const hc = HAZE_COL[T.key] || HAZE_COL.cave;
+  for (let r = 2; r <= HAZE_PAD - 3; r++) for (let k = 0; k < 16; k++) hazeSprite(hc, r, k & 3, k >> 2);
+  for (let l = 0; l <= 5; l++) podSprite(l / 5);
+  for (let l = 0; l <= CHAR_LV; l++) { // (a char just over 0.04 rounds to level 0)
+    for (const st of statics) if (!st.self) charOverlay(st.key, st.img, l);
+    for (const p of props) charOverlay(p.name, p.img, l);
+    for (const w of swings) { const fr = SPR.anim[w.name]; if (fr) fr.forEach((f, k) => charOverlay('sw:' + w.name + k, f, l)); else charOverlay('sw:' + w.name, w.img, l); }
+    for (const a of T.anims || []) if (a.st) SPR.anim[a.name].forEach((f, k) => charOverlay('an:' + a.name + k, f, l));
+  }
+  layBegin();
+  if (!shimCv) shimCv = canvasOf(2 * SHIM_R, 2 * SHIM_R);
 }
 
 // ============================================================ sound
 // Everything is synthesised with Web Audio (noise and oscillators), no sound files.
+// Sound on/off (draft 60) is kept in localStorage, so a player who muted the game finds it muted next time.
+function loadSoundOn() { try { return localStorage.getItem('tryskoauta-sound') !== 'off'; } catch (e) { return true; } }
 const SND = (() => {
-  let ac = null, out = null, noise = null, on = true, eng = null, riv = null, lava = null, hitT = 0, thudT = 0, rumble = null, whine = null;
+  let ac = null, out = null, noise = null, on = loadSoundOn(), eng = null, riv = null, lava = null, hitT = 0, thudT = 0, rumble = null, whine = null;
   const VOL = 0.55;
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -1091,6 +1188,7 @@ const SND = (() => {
   return {
     init,
     toggle() { on = !on; if (out) out.gain.setTargetAtTime(on ? VOL : 0, ac.currentTime, 0.05); return on; },
+    get on() { return on; },
     // continuous: own thrusters (brighter when hot), rivals nearby, lava rumble
     update(dt, active) {
       if (!ac) return;
@@ -1144,55 +1242,74 @@ for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, ()
 
 // ============================================================ particles
 const particles = [];
-// Automatic effects quality. When frames come too slowly, the effects are cut back one level at a time, the
-// costliest and least missed first; with frames to spare it steps back up. A step up that soon proves too much
-// is undone, and the next try from that level waits twice as long. Only visuals change, never the physics.
-// fx scales particle counts (cap and emission); vort caps the visual air vortices; trail scales how many points
-// the smoke lines may hold. The lines (smoke lines, air streaks) are what the eye misses most when they come
-// and go, so they are cut last and the smoke lines are never switched off, only shortened.
+// Automatic effects quality (draft 65, reworked after measuring what each effect costs since the particle layer):
+// heat shimmer stalls the GPU (it reads the drawn picture back) and the number of particles is the only other cost
+// worth cutting; air streaks, cave dust motes, bent flames, the vortex cap and the length of the smoke lines cost
+// under a millisecond together, yet they are what the eye misses when they come and go. So two controls:
+// - the particle budget FX (count cap and emission, FX_MIN..1) follows the frame rate fast and smoothly, every
+//   Q_WIN s: down by FX_DOWN in each slow window (the burst at a race start is caught within a second), back up
+//   by FX_UP in each good one. Fewer smoke and dust puffs are hard to notice, so it may move often;
+// - the visible levels (QUALITY) change rarely: the shimmer goes after Q_SHIM_SECS slow seconds, the last resort
+//   (level 2) only when the particles are already at FX_MIN and it is still slow for Q_SLOW_SECS. Particles come
+//   back before any level does. A step up that soon proves too much is undone and that level's next try waits
+//   twice as long. Only visuals change, never the physics.
 const QUALITY = [
-  { fx: 1, shimmer: 1, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 },    // everything
-  { fx: 0.75, shimmer: 0, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 }, // no heat shimmer, fewer particles
-  { fx: 0.5, shimmer: 0, wisps: 1, motes: 0, trail: 1, vort: 40, bend: 1 },  // no drifting dust in the caves, half the particles
-  { fx: 0.35, shimmer: 0, wisps: 1, motes: 0, trail: 0.75, vort: 24, bend: 1 }, // slightly shorter smoke lines
-  { fx: 0.25, shimmer: 0, wisps: 0, motes: 0, trail: 0.5, vort: 16, bend: 0 },  // no air streaks, half-length smoke lines, straight flames (bend: flames follow the air)
+  { shimmer: 1, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 },   // everything
+  { shimmer: 0, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 },   // no heat shimmer
+  { shimmer: 0, wisps: 0, motes: 0, trail: 0.5, vort: 24, bend: 0 }, // last resort: no air streaks or dust motes, half-length smoke lines, straight flames
 ];
-// ms per frame averaged over a second: under ~36 fps is slow (a tablet running at 45-55 fps is left alone), a steady 57+ is good
-const Q_SLOW = 28, Q_GOOD = 17.6, Q_SLOW_SECS = 3;
+// ms per frame averaged over a window: slower than FX_SLOW (~45 fps) cuts particles and, for long, the shimmer;
+// slower than Q_SLOW (~36 fps) with the particles at their minimum is the last resort; 57+ fps is good
+const Q_WIN = 0.5, FX_SLOW = 22, Q_SLOW = 28, Q_GOOD = 17.6, Q_SHIM_SECS = 2, Q_SLOW_SECS = 3;
+const FX_MIN = 0.25, FX_DOWN = 0.75, FX_UP = 1.08;
 const Q_KEY = 'tryskoauta-quality';
 let qLevel = 0, Q = QUALITY[0], FX = 1;
 const qs = { t: 0, n: 0, slow: 0, good: 0, clock: 0, upAt: -1e9, skip: 30, fps: 0, wait: QUALITY.map(() => 5) };
 try { const s = JSON.parse(localStorage.getItem(Q_KEY)); // start where the last session ended
-  if (s && s.level >= 0 && s.level < QUALITY.length) { qLevel = Math.min(s.level | 0, 2); Q = QUALITY[qLevel]; FX = Q.fx; } // (a bad spell last time must not cost the lines this time)
+  if (s && s.level >= 0) { qLevel = Math.min(s.level | 0, 1); Q = QUALITY[qLevel]; } // (a bad spell last time must not cost the lines this time)
+  if (s && s.fx > 0) FX = Math.min(1, Math.max(0.5, +s.fx)); // nor most of the particles
   if (s && Array.isArray(s.wait) && s.wait.length === QUALITY.length) qs.wait = s.wait.map(w => Math.min(120, Math.max(5, +w || 5)));
 } catch (e) { /* no storage */ }
 showQuality();
+function saveQuality() { try { localStorage.setItem(Q_KEY, JSON.stringify({ level: qLevel, fx: +FX.toFixed(2), wait: qs.wait })); } catch (e) { /* no storage */ } }
 function setQuality(l) {
-  qLevel = l; Q = QUALITY[l]; FX = Q.fx; showQuality();
-  try { localStorage.setItem(Q_KEY, JSON.stringify({ level: l, wait: qs.wait })); } catch (e) { /* no storage */ }
+  qLevel = l; Q = QUALITY[l]; showQuality(); saveQuality();
 }
 function showQuality() { // in the tuning panel (T)
   const el = document.getElementById('qInfo');
-  if (el) el.textContent = (qLevel ? L(`úroveň ${qLevel}/${QUALITY.length - 1}`, `level ${qLevel}/${QUALITY.length - 1}`) : L('plné', 'full')) + (qs.fps ? ` · ${Math.round(qs.fps)} fps` : '');
+  if (el) el.textContent = (qLevel ? L(`úroveň ${qLevel}/${QUALITY.length - 1}`, `level ${qLevel}/${QUALITY.length - 1}`) : L('plné', 'full'))
+    + L(` · částice ${Math.round(FX * 100)} %`, ` · particles ${Math.round(FX * 100)}%`) + (qs.fps ? ` · ${Math.round(qs.fps)} fps` : '');
 }
 function adaptFx(dt) { // every running frame
-  if (qs.skip > 0) { qs.skip--; return; } // the first frames of a race build caches and stutter anyway
+  if (qs.skip > 0) { qs.skip--; return; } // the first frames of a race stutter anyway
   qs.clock += dt; qs.t += Math.min(dt * 1000, 50); qs.n++;
-  if (qs.t < 1000) return;
+  if (qs.t < Q_WIN * 1000) return;
   const ms = qs.t / qs.n; qs.t = qs.n = 0; qs.fps = 1000 / ms;
-  showQuality();
-  const sinceUp = qs.clock - qs.upAt;
-  if (qLevel < QUALITY.length - 1 && (ms > Q_SLOW && (++qs.slow >= Q_SLOW_SECS || ms > 45) || sinceUp < 4.5 && ms > Q_SLOW)) {
-    // too slow (for three seconds, or very badly at once), or the last step up did not hold: one level down
-    if (sinceUp < 8) qs.wait[qLevel + 1] = Math.min(120, qs.wait[qLevel + 1] * 2);
-    qs.upAt = -1e9; qs.slow = qs.good = 0;
-    setQuality(qLevel + 1);
-  } else if (ms < Q_GOOD) {
+  const sinceUp = qs.clock - qs.upAt, fx0 = FX, l0 = qLevel;
+  if (ms > FX_SLOW) {
+    qs.good = 0; qs.slow += Q_WIN;
+    if (sinceUp < 4.5 && qLevel < QUALITY.length - 1) { // the last step up did not hold: undo it, and wait longer next time
+      qs.wait[qLevel + 1] = Math.min(120, qs.wait[qLevel + 1] * 2); qs.upAt = -1e9; qs.slow = 0; qLevel++;
+    } else if (qLevel === 0 && qs.slow >= Q_SHIM_SECS) { qLevel = 1; qs.slow = 0; }
+    else if (FX > FX_MIN) FX = Math.max(FX_MIN, FX * FX_DOWN);
+    else if (qLevel < QUALITY.length - 1 && ms > Q_SLOW && qs.slow >= Q_SLOW_SECS) { qLevel++; qs.slow = 0; }
+  } else {
     qs.slow = 0;
-    if (qLevel > 0 && ++qs.good >= qs.wait[qLevel]) { qs.good = 0; qs.upAt = qs.clock; setQuality(qLevel - 1); }
-  } else { qs.slow = ms > Q_SLOW ? qs.slow : 0; qs.good = 0; }
+    if (ms < Q_GOOD) {
+      if (FX < 1) FX = Math.min(1, FX * FX_UP); // the particles come back first
+      else if (qLevel > 0 && (qs.good += Q_WIN) >= qs.wait[qLevel]) { qs.good = 0; qs.upAt = qs.clock; qLevel--; }
+    } else qs.good = 0;
+  }
+  if (qLevel !== l0) setQuality(qLevel);
+  else if (Math.abs(FX - fx0) > 0.001 && (FX === 1 || FX === FX_MIN || Math.random() < 0.1)) saveQuality(); // (not every half second)
+  showQuality();
 }
-function addParticle(o) { if (particles.length < 3000 * FX && (Q.wisps || o.kind !== 'wisp')) particles.push(o); }
+// Off screen (draft 65): a particle further than PART_KEEP world px outside the view is not made, or is dropped
+// when it drifts there (nobody sees it; the camera moves with the player's car, so it rarely comes back). One
+// past PART_CALM, out of sight but possibly drifting back, moves on its own speed without the costly air flow and
+// rock tests; at the start of a race about half of all particles were off screen and still sampled the air.
+const PART_KEEP = 500, PART_CALM = 200;
+function addParticle(o) { if (particles.length < 3000 * FX && (Q.wisps || o.kind !== 'wisp') && nearCam(o.x, o.y, PART_KEEP)) particles.push(o); }
 function sparks(x, y, nx, ny, n, speed) {
   for (let i = 0; i < n; i++) {
     const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * 2.2, s = speed * (0.3 + Math.random());
@@ -2078,6 +2195,12 @@ function updateParticles(dt) {
       particles[i] = particles[particles.length - 1]; particles.pop(); continue;
     }
     const k = p.kind;
+    if (!nearCam(p.x, p.y, PART_CALM)) { // out of sight (see PART_KEEP)
+      if (!nearCam(p.x, p.y, PART_KEEP)) { particles[i] = particles[particles.length - 1]; particles.pop(); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (k === 'wisp') p.h = null; // its tail would be a long jump; it grows again on screen
+      continue;
+    }
     if (k === 'smoke' || k === 'dust' || k === 'wisp' || k === 'blob') {
       airVel(p.x, p.y);
       const drag = k === 'wisp' ? 5 : k === 'dust' ? 2.4 : 2.8, a = 1 - Math.exp(-drag * dt);
@@ -2123,14 +2246,34 @@ function puff(pal, r) {
   cv = document.createElement('canvas'); cv.width = cv.height = d;
   const g = cv.getContext('2d');
   for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
-    const dx = x - r, dy = y - r, q = (dx * dx + dy * dy) / ((r + 0.5) * (r + 0.5));
-    if (q > 1) continue;
-    const lit = (-dx - dy) / (r + 0.5); // light from the top left
-    g.fillStyle = r < 2 ? pal[1] : lit > 0.45 && q < 0.7 ? pal[0] : q > 0.6 && lit < -0.2 ? pal[2] : pal[1];
+    const s = puffShade(r, x, y);
+    if (s < 0) continue;
+    g.fillStyle = pal[s];
     g.fillRect(x, y, 1, 1);
   }
   puffCache.set(key, cv);
   return cv;
+}
+function puffShade(r, x, y) { // which of the palette's three shades pixel (x, y) of a puff of radius r gets, or -1 outside
+  const dx = x - r, dy = y - r, q = (dx * dx + dy * dy) / ((r + 0.5) * (r + 0.5));
+  if (q > 1) return -1;
+  const lit = (-dx - dy) / (r + 0.5); // light from the top left
+  return r < 2 ? 1 : lit > 0.45 && q < 0.7 ? 0 : q > 0.6 && lit < -0.2 ? 2 : 1;
+}
+// the same puff as a list of pixels for the particle layer (layPuff): offsets and packed colours
+const puffPxCache = new Map();
+function puffPx(pal, r) {
+  const key = pal[0] + pal[2] + r;
+  let sp = puffPxCache.get(key);
+  if (sp) return sp;
+  const d = 2 * r + 1, xs = [], ys = [], cs = [], col = pal.map(packCol);
+  for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+    const s = puffShade(r, x, y);
+    if (s >= 0) { xs.push(x); ys.push(y); cs.push(col[s]); }
+  }
+  sp = { d, n: xs.length, xs: Int16Array.from(xs), ys: Int16Array.from(ys), cs: Uint32Array.from(cs) };
+  puffPxCache.set(key, sp);
+  return sp;
 }
 
 let shake = 0;
@@ -3156,6 +3299,7 @@ function testTarget() {
 function drawTestHud(now) {
   const p = player, task = TEST_TASKS[Math.min(test.i, TEST_TASKS.length - 1)];
   const left = Math.max(0, TEST_LIMIT - test.t);
+  ctx.save(); const u = hudScale(); ctx.scale(u, u); // the panel is smaller on phones (the task banner below is not)
   panel(14, 14, 330, 172);
   ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
   ctx.fillText(L('ZKOUŠKA PILOTA', 'PILOT TEST'), 28, 24);
@@ -3184,6 +3328,7 @@ function drawTestHud(now) {
   ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(28, y, 200, 12);
   ctx.fillStyle = '#78ffaa'; ctx.fillRect(28, y, Math.round(200 * Math.min(1, frac)), 12);
   ctx.fillStyle = '#c9c3ba'; ctx.fillText(label, 238, y - 3);
+  ctx.restore();
   // the current task, large in the middle of the screen when it starts (fades out)
   if (test.banT > 0 && !test.over) {
     const al = Math.min(1, test.banT * 1.5), cx = W / 2, cy = H * 0.22;
@@ -3316,6 +3461,7 @@ cv.addEventListener('pointerdown', e => {
   // a click into a paused game carries on (and locks the mouse again)
   if (state === 'pause') { state = pausedFrom; if (e.pointerType === 'mouse') lockMouse(); return; }
   if (e.pointerType === 'mouse' && inGame()) lockMouse();
+  if (e.pointerType === 'touch') return; // touch steers with the stick (draft 59)
   aimId = e.pointerId; mouse.down = true;
   if (!locked) { mouse.x = e.clientX; mouse.y = e.clientY; }
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* keep the button even when the cursor leaves the window */ }
@@ -3328,9 +3474,34 @@ addEventListener('pointermove', e => {
   } else if (e.pointerType === 'mouse' || e.pointerId === aimId) { mouse.x = e.clientX; mouse.y = e.clientY; }
 });
 const release = e => { if (e.pointerId === aimId) { aimId = null; mouse.down = false; } };
+// ---- touch stick (draft 59): on touch devices the car is flown from a joystick in the bottom-right corner, so
+// the finger no longer covers the car. The way from the stick's centre is the thrust direction; within the dead
+// zone in the middle the thrusters are off and keep their last direction. Touches elsewhere do not steer.
+const stickEl = document.getElementById('stick'), stickBase = stickEl.querySelector('.base'), stickKnob = stickEl.querySelector('.knob');
+const STICK_DEAD = 0.22;         // dead zone, part of the base radius
+const stick = { id: null, x: 0, y: 0 }; // x, y: finger from the centre, in base radii (clamped to 1)
+function stickAt(e) {
+  const r = stickBase.getBoundingClientRect(), R = r.width / 2;
+  let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R;
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  stick.x = x; stick.y = y;
+  stickKnob.style.transform = `translate(${x * R * 0.62}px, ${y * R * 0.62}px)`;
+  stickEl.classList.toggle('on', l > STICK_DEAD);
+}
+function stickOff() { stick.id = null; stick.x = stick.y = 0; stickKnob.style.transform = ''; stickEl.classList.remove('on'); }
+stickEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  lastPtr = e.pointerType;
+  if (state === 'pause') { state = pausedFrom; return; }
+  if (stick.id !== null) return;
+  stick.id = e.pointerId; stickAt(e);
+  try { stickEl.setPointerCapture(e.pointerId); } catch (err) { /* keep the stick when the finger slides off it */ }
+});
+stickEl.addEventListener('pointermove', e => { if (e.pointerId === stick.id) stickAt(e); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stickEl.addEventListener(ev, e => { if (e.pointerId === stick.id) stickOff(); });
 addEventListener('pointerup', release);
 addEventListener('pointercancel', release);
-addEventListener('blur', () => { aimId = null; mouse.down = false; autoPause(); });
+addEventListener('blur', () => { aimId = null; mouse.down = false; stickOff(); autoPause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
 
 // ---- mouse lock: inside the game the cursor cannot wander off into other windows.
@@ -3423,13 +3594,13 @@ document.getElementById('toMenu').addEventListener('click', toMenu);
 addEventListener('keydown', e => doKey(e.key.toLowerCase()));
 function doKey(k) {
   if (k === 'f') return toggleFullscreen();
-  if (state === 'menu') { if (k === 'enter' && IMG.car) startGame(); return; }
+  if (state === 'menu') { if (k === 'enter' && IMG.car) startGame(); else if (k === 'z') toggleSound(); return; }
   if (k === 'r') { if (player.alive && !player.ai) respawn(player); }
   else if (k === 'n') again();
   else if (k === 'm') toMenu();
   else if (k === 'i') { invert = !invert; say(invert ? L('Tah od kurzoru (tryska míří na myš)', 'Thrust away from the cursor (nozzle points at the mouse)') : L('Tah ke kurzoru', 'Thrust toward the cursor'), 1.5); }
   else if (k === 't') tune.hidden = !tune.hidden;
-  else if (k === 'z') say(SND.toggle() ? L('Zvuk zapnut', 'Sound on') : L('Zvuk vypnut', 'Sound off'), 1);
+  else if (k === 'z') { toggleSound(); say(SND.on ? L('Zvuk zapnut', 'Sound on') : L('Zvuk vypnut', 'Sound off'), 1); }
   else if (k === 'escape') autoPause();
   else if (k === 'p') {
     if (state === 'pause') { state = pausedFrom; lockMouse(); } else { pausedFrom = state; state = 'pause'; unlockMouse(); }
@@ -3455,12 +3626,44 @@ for (const b of touchUi.querySelectorAll('button')) b.addEventListener('pointerd
 function updateTouchUi() {
   const show = isTouch && state !== 'menu' && resultsEl.hidden;
   if (touchUi.hidden === show) touchUi.hidden = !show;
+  const st = show && state !== 'pause';
+  if (stickEl.hidden === st) { stickEl.hidden = !st; if (!st) stickOff(); }
   const panel = state === 'pause'; // for mouse players too: Esc frees the cursor and the buttons are right there
   if (pausePanel.hidden === panel) pausePanel.hidden = !panel;
 }
 document.getElementById('resumeBtn').addEventListener('click', () => doKey('p'));
 document.getElementById('pauseMenuBtn').addEventListener('click', toMenu);
 document.getElementById('pauseAgainBtn').addEventListener('click', () => { pausePanel.hidden = true; again(); });
+// ---- sound on/off (draft 60): a speaker button in the menu corner, a button in the pause panel, the touch
+// button and the Z key all flip it; every one of them shows the state (body.mute swaps the waves for a cross).
+const SPEAKER_SVG = '<svg class="spk" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor">' +
+  '<rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="1" height="6"/><rect x="5" y="4" width="1" height="8"/>' +
+  '<rect x="6" y="3" width="1" height="10"/><rect x="7" y="2" width="1" height="12"/>' +
+  '<g class="waves"><rect x="10" y="5" width="1" height="1"/><rect x="11" y="6" width="1" height="4"/><rect x="10" y="10" width="1" height="1"/>' +
+  '<rect x="12" y="3" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="6"/>' +
+  '<rect x="13" y="11" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/></g>' +
+  '<g class="cross"><rect x="9" y="5" width="2" height="2"/><rect x="10" y="6" width="2" height="2"/><rect x="11" y="7" width="2" height="2"/>' +
+  '<rect x="12" y="8" width="2" height="2"/><rect x="13" y="9" width="2" height="2"/><rect x="13" y="5" width="2" height="2"/>' +
+  '<rect x="12" y="6" width="2" height="2"/><rect x="10" y="8" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/></g></svg>';
+const sndBtns = document.querySelectorAll('.sndBtn'), pauseSnd = document.getElementById('pauseSndBtn');
+for (const b of sndBtns) b.insertAdjacentHTML('afterbegin', SPEAKER_SVG);
+function showSound() {
+  const on = SND.on;
+  document.body.classList.toggle('mute', !on);
+  pauseSnd.querySelector('.state').textContent = on ? L('zap', 'on') : L('vyp', 'off');
+  for (const b of sndBtns) {
+    b.setAttribute('aria-pressed', String(!on));
+    b.title = on ? L('Vypnout zvuk (Z)', 'Mute (Z)') : L('Zapnout zvuk (Z)', 'Unmute (Z)');
+  }
+}
+function toggleSound() {
+  SND.toggle();
+  try { localStorage.setItem('tryskoauta-sound', SND.on ? 'on' : 'off'); } catch (e) { /* no storage */ }
+  showSound();
+}
+document.getElementById('menuSnd').addEventListener('click', e => { e.stopPropagation(); toggleSound(); });
+pauseSnd.addEventListener('click', toggleSound);
+showSound();
 
 // ============================================================ results
 function showResults() {
@@ -3481,14 +3684,42 @@ function showResults() {
 }
 
 // ============================================================ camera
+// The camera leads the car by its speed (which also makes up for the smoothing lag) and, in a race, along the
+// route (draft 62): toward the point CAM_LOOK of the view's short side further along it, so more of the screen
+// shows where the track goes on, which matters most on small phone screens. The route lead fades out while the
+// player is off the route (the guide arrow shows the way then). The car never gets closer to the screen's edge
+// than (1 - CAM_KEEP) of the view's half size.
+const CAM_LOOK = 0.55, CAM_ROUTE = 0.6, CAM_LEAD = 0.3, CAM_KEEP = 0.62;
 const cam = { x: 0, y: 0 };
+let camRW = 0; // how much the route lead counts (0..1, eased)
+// the point on the route (the player's shortcut included) about `dist` world px ahead of the car's progress
+function routeLook(c, dist) {
+  let a = routeAhead(c, 0), s = 0;
+  for (let k = 1; k < T.N >> 2; k++) {
+    const b = routeAhead(c, k);
+    s += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b;
+    if (s >= dist) break;
+  }
+  return a;
+}
 function updateCamera(dt, snap) {
   const c = player || { x: 0, y: 0, vx: 0, vy: 0 };
-  const tx = c.x + Math.max(-300, Math.min(300, c.vx * 0.3));
-  const ty = c.y + Math.max(-220, Math.min(220, c.vy * 0.3));
-  if (snap) { cam.x = tx; cam.y = ty; return; }
-  const k = Math.min(1, dt * 4);
-  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+  const vw = BW * S, vh = BH * S;
+  let tx = c.x + Math.max(-300, Math.min(300, c.vx * 0.3));
+  let ty = c.y + Math.max(-220, Math.min(220, c.vy * 0.3));
+  const routed = player && T && !T.test && (state === 'countdown' || state === 'race' || state === 'done');
+  const want = routed && !(player.offRouteT > OFF_ROUTE_T * 0.5) ? 1 : 0;
+  camRW = snap ? want : camRW + (want - camRW) * Math.min(1, dt * 1.5);
+  if (routed && camRW > 0.001) {
+    const q = routeLook(c, CAM_LOOK * Math.min(vw, vh));
+    tx += camRW * Math.max(-CAM_LEAD * vw, Math.min(CAM_LEAD * vw, (q[0] - c.x) * CAM_ROUTE));
+    ty += camRW * Math.max(-CAM_LEAD * vh, Math.min(CAM_LEAD * vh, (q[1] - c.y) * CAM_ROUTE));
+  }
+  if (snap) { cam.x = tx; cam.y = ty; }
+  else { const k = Math.min(1, dt * 4); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; }
+  const kx = CAM_KEEP * vw / 2, ky = CAM_KEEP * vh / 2;
+  cam.x = Math.max(c.x - kx, Math.min(c.x + kx, cam.x));
+  cam.y = Math.max(c.y - ky, Math.min(c.y + ky, cam.y));
 }
 
 // ============================================================ pixel art assets
@@ -3849,6 +4080,87 @@ function pixLine(x0, y0, x1, y1, color, on = 0, off = 0, size = 1) {
 }
 const onBuf = (x, y, m) => x > -m && x < BW + m && y > -m && y < BH + m;
 
+// ---- particle layer (draft 65). Particles and the ignition mushrooms were one drawImage or fillRect each, and
+// at the start of a race (2000+ particles) those calls alone took 15-20 ms a frame on the user's laptop (measured
+// in their Chrome: 16-30 fps; drawing them from one shared texture did not help, the cost is per call). Now they
+// are blended in JavaScript into the pixels of one transparent layer the size of the buffer, which goes onto the
+// buffer with a single drawImage (only the rectangle they touched). "Over" compositing is associative, so this
+// looks the same as drawing each one onto the buffer in turn. Pixels are packed ABGR (little-endian), straight alpha.
+const LAY = { cv: null, g: null, im: null, w: 0, h: 0, x0: 0, y0: 0, x1: -1, y1: -1 };
+let LU = null; // the layer's pixels
+const colPack = new Map();
+function packCol(css) { // a CSS colour as an opaque packed pixel
+  let c = colPack.get(css);
+  if (c !== undefined) return c;
+  let r, g, b;
+  if (/^#[0-9a-f]{6}$/i.test(css)) { const n = parseInt(css.slice(1), 16); r = n >> 16; g = n >> 8 & 255; b = n & 255; }
+  else if (/^#[0-9a-f]{3}$/i.test(css)) [r, g, b] = [1, 2, 3].map(i => parseInt(css[i] + css[i], 16));
+  else { const t = canvasOf(1, 1).getContext('2d'); t.fillStyle = css; t.fillRect(0, 0, 1, 1); [r, g, b] = t.getImageData(0, 0, 1, 1).data; }
+  c = (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+  colPack.set(css, c);
+  return c;
+}
+function layBegin() {
+  if (LAY.w !== BW || LAY.h !== BH) {
+    LAY.w = BW; LAY.h = BH; LAY.cv = canvasOf(BW, BH); LAY.g = LAY.cv.getContext('2d', { willReadFrequently: true });
+    LAY.im = LAY.g.createImageData(BW, BH); LU = new Uint32Array(LAY.im.data.buffer);
+  }
+  LAY.x0 = LAY.y0 = 1e9; LAY.x1 = LAY.y1 = -1;
+}
+function layEnd() { // the touched rectangle onto the buffer, then clear it for the next frame
+  const { x0, y0, x1, y1, w } = LAY;
+  if (x1 < x0) return;
+  const rw = x1 - x0 + 1, rh = y1 - y0 + 1;
+  LAY.g.putImageData(LAY.im, 0, 0, x0, y0, rw, rh);
+  bx.drawImage(LAY.cv, x0, y0, rw, rh, x0, y0, rw, rh);
+  for (let y = y0; y <= y1; y++) LU.fill(0, y * w + x0, y * w + x1 + 1);
+}
+function layGrow(x0, y0, x1, y1) { // x1, y1 inclusive, already clipped
+  if (x0 < LAY.x0) LAY.x0 = x0; if (y0 < LAY.y0) LAY.y0 = y0;
+  if (x1 > LAY.x1) LAY.x1 = x1; if (y1 > LAY.y1) LAY.y1 = y1;
+}
+function layBlend(i, c, a) { // colour c (opaque packed) at alpha a (1..255) over layer pixel i
+  const d = LU[i];
+  if (a === 255 || d === 0) { LU[i] = (c & 0xffffff | a << 24) >>> 0; return; }
+  const k = (255 - a) * (d >>> 24), o = a * 255 + k, sa = a * 255;
+  LU[i] = (((c & 255) * sa + (d & 255) * k) / o + 0.5 | ((c >>> 8 & 255) * sa + (d >>> 8 & 255) * k) / o + 0.5 << 8
+    | ((c >>> 16 & 255) * sa + (d >>> 16 & 255) * k) / o + 0.5 << 16 | (o + 127) / 255 << 24) >>> 0;
+}
+const alpha8 = al => al >= 1 ? 255 : Math.round(al * 255);
+// Big puffs (the thick overheat smoke, explosion and steam clouds; radius LAY_BIG+) cover so many pixels that
+// blending them in JavaScript cost more than the draw calls it saves (two or three overheated cars made a million
+// pixels a frame, 30-45 ms), so they go straight onto the buffer: a draw call costs about what 250 blended pixels
+// do. They end up under the layer's small particles, which suits them (sparks and dust over the smoke).
+const LAY_BIG = 8;
+function drawPuff(pal, r, x, y, al) { // a puff whose corner is at (x, y): big ones to the buffer, the rest into the layer
+  if (r < LAY_BIG) { layPuff(puffPx(pal, r), x, y, al); return; }
+  if (al <= 0 || x >= LAY.w || y >= LAY.h || x + 2 * r < 0 || y + 2 * r < 0) return;
+  bx.globalAlpha = Math.min(1, al); bx.drawImage(puff(pal, r), x, y); bx.globalAlpha = 1;
+}
+function layPuff(sp, x, y, al) { // a puffPx sprite with its corner at whole buffer pixel (x, y)
+  const a = alpha8(al), W = LAY.w, H = LAY.h, d = sp.d;
+  if (a <= 0 || x >= W || y >= H || x + d <= 0 || y + d <= 0) return;
+  const { xs, ys, cs, n } = sp;
+  if (x >= 0 && y >= 0 && x + d <= W && y + d <= H) {
+    for (let k = 0; k < n; k++) layBlend((y + ys[k]) * W + x + xs[k], cs[k], a);
+  } else for (let k = 0; k < n; k++) {
+    const px = x + xs[k], py = y + ys[k];
+    if (px >= 0 && py >= 0 && px < W && py < H) layBlend(py * W + px, cs[k], a);
+  }
+  layGrow(Math.max(0, x), Math.max(0, y), Math.min(W - 1, x + d - 1), Math.min(H - 1, y + d - 1));
+}
+function layRect(x, y, w, h, c, al = 1) { // like px(): (x, y) rounded to whole pixels; c a packed colour
+  x = Math.round(x); y = Math.round(y);
+  const a = alpha8(al), W = LAY.w, H = LAY.h, xa = Math.max(0, x), ya = Math.max(0, y), xb = Math.min(W, x + w) - 1, yb = Math.min(H, y + h) - 1;
+  if (a <= 0 || xb < xa || yb < ya) return;
+  for (let py = ya; py <= yb; py++) for (let px = xa; px <= xb; px++) layBlend(py * W + px, c, a);
+  layGrow(xa, ya, xb, yb);
+}
+function layLine(x0, y0, x1, y1, c, al) { // like pixLine() with size 1
+  const dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.round(Math.max(Math.abs(dx), Math.abs(dy))));
+  for (let i = 0; i <= n; i++) layRect(x0 + dx * i / n, y0 + dy * i / n, 1, 1, c, al);
+}
+
 function heatRGB(h) {
   return `rgb(${140 + 115 * h | 0},${146 - 90 * h | 0},${166 - 140 * h | 0})`;
 }
@@ -4075,6 +4387,7 @@ function drawStartLine(ox, oy) {
 // points to where the route goes on (off the route: back to where the counted part of the lap ends).
 function drawGuide(p, X, Y, now) {
   const off = p.offRouteT > OFF_ROUTE_T * 0.5, wrong = p.wrongT > WRONG_WAY_T * 0.5;
+  drawEdgeArrow(p, X, Y, now, !off && !wrong);
   if (!off && !wrong) return;
   const q = routeAhead(p, off ? 4 : 30), d = Math.atan2(q[1] - p.y, q[0] - p.x), cx = Math.cos(d), cy = Math.sin(d);
   const r0 = 62, hx = X + cx * (r0 + 26), hy = Y + cy * (r0 + 26);
@@ -4084,6 +4397,40 @@ function drawGuide(p, X, Y, now) {
   const col = Math.floor(now / 180) % 2 ? '#5cff9d' : '#d8ffe6';
   for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 6);
   for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, col, 0, 0, 3);
+}
+
+// Draft 62 (small phone screens): when the route EDGE_LOOK of the view's short side ahead is out of the view, a small green
+// chevron at the screen's edge, in the direction of that point from the car, shows where the track goes on.
+// It fades in and out (no popping) and gives way to the big guide arrow when the player is off the route.
+const EDGE_LOOK = 0.9, EDGE_M = 14;
+let edgeA = 0, edgeT = 0, edgeD = 0;
+function drawEdgeArrow(p, X, Y, now, allowed) {
+  const dt = Math.min(0.1, Math.max(0, (now - edgeT) / 1000)); edgeT = now;
+  const q = routeLook(p, EDGE_LOOK * Math.min(BW, BH) * S), qx = X + (q[0] - p.x) / S, qy = Y + (q[1] - p.y) / S;
+  const m = EDGE_M + 6, out = qx < m || qx > BW - m || qy < m || qy > BH - m;
+  edgeA += ((allowed && out ? 1 : 0) - edgeA) * Math.min(1, dt * 5);
+  if (edgeA < 0.02) return;
+  const dx = qx - X, dy = qy - Y, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const d = Math.atan2(dy, dx);
+  edgeD = edgeA < 0.1 ? d : edgeD + Math.atan2(Math.sin(d - edgeD), Math.cos(d - edgeD)) * Math.min(1, dt * 8);
+  const cx = Math.cos(edgeD), cy = Math.sin(edgeD);
+  // where the ray from the car leaves the view, EDGE_M inside the edge
+  let t = Infinity;
+  if (cx > 1e-6) t = Math.min(t, (BW - EDGE_M - X) / cx); else if (cx < -1e-6) t = Math.min(t, (EDGE_M - X) / cx);
+  if (cy > 1e-6) t = Math.min(t, (BH - EDGE_M - Y) / cy); else if (cy < -1e-6) t = Math.min(t, (EDGE_M - Y) / cy);
+  if (!(t > 40)) return; // the car itself is at the edge
+  const hx = X + cx * t, hy = Y + cy * t;
+  const segs = [];
+  for (const o of [0, 7]) { // a double chevron, pointing out of the screen
+    const tx = hx - cx * o, ty = hy - cy * o;
+    segs.push([tx, ty, tx - Math.cos(edgeD - 0.75) * 9, ty - Math.sin(edgeD - 0.75) * 9],
+      [tx, ty, tx - Math.cos(edgeD + 0.75) * 9, ty - Math.sin(edgeD + 0.75) * 9]);
+  }
+  bx.globalAlpha = edgeA * (0.8 + 0.2 * Math.sin(now / 160));
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 5);
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#5cff9d', 0, 0, 3);
+  bx.globalAlpha = 1;
 }
 
 const FLAME = ['#fffbe0', '#fff1a0', '#ffd35a', '#ffb03a', '#ff8a2a', '#f0602a', '#d8401c'];
@@ -4293,7 +4640,7 @@ function updateMushrooms(dt) {
     placePuffs(m, dt, false);
   }
 }
-function drawMushrooms(ox, oy) {
+function drawMushrooms(ox, oy) { // into the particle layer (render calls it between layBegin and layEnd)
   for (const m of mushrooms) {
     const X = m.x / S + ox, Y = m.y / S + oy, t = m.t;
     if (!onBuf(X, Y, 60)) continue;
@@ -4301,8 +4648,7 @@ function drawMushrooms(ox, oy) {
     if (fade <= 0.02) continue;
     const tri = CAP_TRI[m.heat > 0.8 ? 2 : m.heat > 0.5 ? 1 : 0];
     const sh = t > 0.7 ? 2 : t > 0.4 ? 1 : 0; // the cloud cools: bright, orange, dark
-    const kk = mushR(m) / 16;
-    bx.globalAlpha = 0.95 * fade;
+    const kk = mushR(m) / 16, al = 0.95 * fade;
     // back to front: the skirt, the lobes (their outer puffs cooler than the core), the core on top
     for (let pass = 0; pass < 3; pass++) {
       const kind = [1, 3, 2][pass];
@@ -4311,11 +4657,10 @@ function drawMushrooms(ox, oy) {
         const x = (m.x + q.ox) / S + ox, y = (m.y + q.oy) / S + oy;
         const r = kind === 1 ? Math.max(1, Math.round(2.4 * kk)) : kind === 2 ? Math.max(1, Math.round(4 * kk)) : Math.max(1, Math.round(3.2 * kk));
         const st = Math.min(3, sh + (kind === 3 ? 1 : kind === 1 ? 2 : 0));
-        bx.drawImage(puff(tri[st], r), Math.round(x - r), Math.round(y - r));
+        drawPuff(tri[st], r, Math.round(x - r), Math.round(y - r), al);
       }
     }
   }
-  bx.globalAlpha = 1;
 }
 
 // hot air behind the nozzles bends the light: shift thin strips of what is already drawn by a pixel
@@ -4419,8 +4764,9 @@ function render(now) {
   drawHaze(ox, oy);
   if (Q.shimmer) drawShimmer(ox, oy, now);
 
-  // particles as chunky pixels
+  // particles as chunky pixels, blended into the particle layer (see layBegin) with the ignition mushrooms
   const cave = T.enclosed;
+  layBegin();
   for (const p of particles) {
     const x = p.x / S + ox, y = p.y / S + oy;
     if (!onBuf(x, y, 8)) continue;
@@ -4428,50 +4774,34 @@ function render(now) {
     if (p.kind === 'smoke') {
       const r = Math.max(1, Math.round(p.size * (1.8 - t) / S / 2));
       const pal = SMOKE_PAL[p.pal || (p.hot && t > 0.7 ? 'hot' : cave ? 'cave' : 'light')];
-      bx.globalAlpha = p.pal === 'thick' ? 0.82 * Math.min(1, t * 1.6) : (cave ? 0.32 : 0.45) * t;
-      bx.drawImage(puff(pal, r), Math.round(x - r), Math.round(y - r));
-      bx.globalAlpha = 1;
+      drawPuff(pal, r, Math.round(x - r), Math.round(y - r), p.pal === 'thick' ? 0.82 * Math.min(1, t * 1.6) : (cave ? 0.32 : 0.45) * t);
     } else if (p.kind === 'blob') {
       const r = Math.max(1, Math.round(p.size * (0.4 + 0.6 * t) / S / 2));
-      bx.globalAlpha = Math.min(1, t * 2);
-      bx.drawImage(puff(t > 0.6 ? FIRE_PAL[0] : t > 0.3 ? FIRE_PAL[1] : FIRE_PAL[2], r), Math.round(x - r), Math.round(y - r));
-      bx.globalAlpha = 1;
+      drawPuff(t > 0.6 ? FIRE_PAL[0] : t > 0.3 ? FIRE_PAL[1] : FIRE_PAL[2], r, Math.round(x - r), Math.round(y - r), Math.min(1, t * 2));
     } else if (p.kind === 'dust') {
       const r = Math.max(1, Math.round(p.size * (0.7 + 1.1 * (1 - t)) / S / 2));
-      bx.globalAlpha = Math.min(1, t * 2.5) * (0.85 - 0.25 * (1 - t));
-      bx.drawImage(puff(p.col, r), Math.round(x - r), Math.round(y - r));
-      bx.globalAlpha = 1;
+      drawPuff(p.col, r, Math.round(x - r), Math.round(y - r), Math.min(1, t * 2.5) * (0.85 - 0.25 * (1 - t)));
     } else if (p.kind === 'wisp') {
       const h = p.h;
       if (!h || h.length < 4) continue;
-      const col = cave ? '#d8cfc4' : '#ffffff';
-      for (let i = 2; i < h.length; i += 2) {
-        bx.globalAlpha = 0.55 * t * i / h.length;
-        pixLine(h[i - 2] / S + ox, h[i - 1] / S + oy, h[i] / S + ox, h[i + 1] / S + oy, col);
-      }
-      bx.globalAlpha = 1;
+      const col = packCol(cave ? '#d8cfc4' : '#ffffff');
+      for (let i = 2; i < h.length; i += 2) layLine(h[i - 2] / S + ox, h[i - 1] / S + oy, h[i] / S + ox, h[i + 1] / S + oy, col, 0.55 * t * i / h.length);
     } else if (p.kind === 'grit') {
-      bx.fillStyle = p.col[2];
-      px(x, y, p.size, p.size);
+      layRect(x, y, p.size, p.size, packCol(p.col[2]));
     } else if (p.kind === 'ice') {
-      bx.fillStyle = t > 0.5 ? '#ffffff' : '#a8dcff';
-      px(x - 1, y - 1, 2, 2);
+      layRect(x - 1, y - 1, 2, 2, packCol(t > 0.5 ? '#ffffff' : '#a8dcff'));
     } else if (p.kind === 'lava') {
-      bx.fillStyle = t > 0.5 ? '#ffd24a' : t > 0.25 ? '#ff7a1e' : '#a82a10';
-      px(x - 1, y - 1, 2, 2);
+      layRect(x - 1, y - 1, 2, 2, packCol(t > 0.5 ? '#ffd24a' : t > 0.25 ? '#ff7a1e' : '#a82a10'));
     } else if (p.kind === 'ember') { // glows yellow, orange, red, then burns out dark
-      bx.fillStyle = t > 0.7 ? '#ffe27a' : t > 0.42 ? '#ff8a2a' : t > 0.18 ? '#d8401c' : '#5a2418';
-      px(x, y, t > 0.6 && p.size > 1 ? 2 : 1, 1);
+      layRect(x, y, t > 0.6 && p.size > 1 ? 2 : 1, 1, packCol(t > 0.7 ? '#ffe27a' : t > 0.42 ? '#ff8a2a' : t > 0.18 ? '#d8401c' : '#5a2418'));
     } else if (p.kind === 'fire') {
-      bx.fillStyle = t > 0.6 ? '#ffe27a' : t > 0.3 ? '#ff9a3a' : '#d8401c';
-      px(x - 1, y - 1, 2, 2);
+      layRect(x - 1, y - 1, 2, 2, packCol(t > 0.6 ? '#ffe27a' : t > 0.3 ? '#ff9a3a' : '#d8401c'));
     } else {
-      bx.fillStyle = t > 0.5 ? '#fff6c8' : '#ffb347';
-      px(x, y);
+      layRect(x, y, 1, 1, packCol(t > 0.5 ? '#fff6c8' : '#ffb347'));
     }
   }
-
   drawMushrooms(ox, oy);
+  layEnd();
   if (window.__dbgAir) for (const v of vortices) {
     bx.strokeStyle = v.g > 0 ? '#ff00ff' : '#00ffff'; bx.beginPath(); bx.arc(v.x / S + ox, v.y / S + oy, v.rc / S, 0, 7); bx.stroke();
   }
@@ -4508,7 +4838,7 @@ function render(now) {
         [hx, hy, hx - Math.cos(d + 0.55) * 9, hy - Math.sin(d + 0.55) * 9]];
       for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 4);
       for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, col, 0, 0, 2);
-      if (!T.test && state === 'race') drawGuide(p, X, Y, now);
+      if (!T.test && (state === 'race' || state === 'countdown')) drawGuide(p, X, Y, now);
     }
     // the thruster heat bar over the car (the HUD has none): its frame blinks orange while another car's jet
     // heats this one; while overheated a white mark shows where the thrusters come back; below it one pip
@@ -4538,7 +4868,7 @@ function render(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
   // name tags (screen space, pixel font)
-  ctx.font = `400 ${9 * K}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `400 ${Math.max(9, 9 * K)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   for (const [c, [X, Y]] of tags) {
     ctx.fillStyle = '#000'; ctx.fillText(nameOf(c), X * K + K, (Y - 18) * K + K);
     ctx.fillStyle = c.color; ctx.fillText(nameOf(c), X * K, (Y - 18) * K);
@@ -4549,7 +4879,7 @@ function render(now) {
   drawMinimap();
 
   if (!isTouch && state !== 'pause' && state !== 'menu') drawEscHint(); // the way out, shown all the time (draft 54)
-  if (state !== 'menu' && state !== 'pause') { // pixel crosshair
+  if (state !== 'menu' && state !== 'pause' && lastPtr !== 'touch' && stick.id === null) { // pixel crosshair (not with the touch stick)
     const q = Math.max(2, K), mx = Math.round(mouse.x), my = Math.round(mouse.y);
     ctx.fillStyle = '#000';
     for (const [x, y, w, h] of [[-6, -1, 4, 3], [3, -1, 4, 3], [-1, -6, 3, 4], [-1, 3, 3, 4]]) ctx.fillRect(mx + x * q / 2, my + y * q / 2, w * q / 2, h * q / 2);
@@ -4581,6 +4911,10 @@ function drawEscHint() {
   shadowText(text, kx + kw + 10, y + h / 2 + 1, '#f2ece4');
   ctx.textBaseline = 'top';
 }
+// Draft 63: on a phone the HUD panel and the minimap covered a large part of the small screen, so on touch screens
+// whose short side is under HUD_FULL CSS px they are drawn smaller (down to HUD_MIN of their size).
+const HUD_FULL = 560, HUD_MIN = 0.65;
+const hudScale = () => isTouch ? Math.max(HUD_MIN, Math.min(1, Math.min(W, H) / HUD_FULL)) : 1;
 function panel(x, y, w, h) {
   ctx.fillStyle = 'rgba(14,16,26,0.86)'; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = '#07080d';
@@ -4616,6 +4950,7 @@ function drawHUD(now) {
   ctx.textBaseline = 'top';
   if (T.test && test) drawTestHud(now);
   else {
+    ctx.save(); const u = hudScale(); ctx.scale(u, u); // smaller on phones, toward the top-left corner
     const w = 66 + cars.length * 34;
     panel(14, 14, w, 86);
     ctx.font = `400 39px ${FONT}`;
@@ -4626,6 +4961,7 @@ function drawHUD(now) {
     ctx.font = `400 21px ${FONT}`; ctx.textAlign = 'right';
     shadowText(fmt(p.finished ? p.finishTime : raceSteps * STEP), 14 + w - 12, 66, '#f2ece4');
     ctx.textAlign = 'left';
+    ctx.restore();
   }
 
   const bigText = (text, size, yy, col) => {
@@ -4645,8 +4981,9 @@ function drawHUD(now) {
 
 function drawMinimap() {
   if (state === 'menu' || T.test) return;
-  const BB = T.BB, s = Math.min(168 / (BB.x1 - BB.x0), 144 / (BB.y1 - BB.y0)), mw = (BB.x1 - BB.x0) * s, mh = (BB.y1 - BB.y0) * s;
-  const x0 = W - mw - 20, y0 = H - mh - 20;
+  const u = hudScale(), BB = T.BB, s = u * Math.min(168 / (BB.x1 - BB.x0), 144 / (BB.y1 - BB.y0)), mw = (BB.x1 - BB.x0) * s, mh = (BB.y1 - BB.y0) * s;
+  const mg = Math.round(20 * u), x0 = isTouch ? mg : W - mw - mg, y0 = H - mh - mg; // touch: the stick has the bottom-right corner
+  const r = n => Math.max(1, Math.round(n * u)); // dot sizes shrink with the map
   panel(x0 - 8, y0 - 8, mw + 16, mh + 16);
   const mx = x => Math.round(x0 + (x - BB.x0) * s), my = y => Math.round(y0 + (y - BB.y0) * s);
   // the part of the lap the player has flown (and that counts) is green, the rest is still to go
@@ -4654,16 +4991,16 @@ function drawMinimap() {
   const done = i => (i - T.sIdx + N) % N < prel;
   for (const g of [false, true]) {
     ctx.fillStyle = g ? 'rgba(92,255,157,0.55)' : 'rgba(255,255,255,0.18)';
-    for (let i = 0; i < N; i += 2) if (done(i) === g) { const p = T.C[i]; ctx.fillRect(mx(p[0]) - 3, my(p[1]) - 3, 6, 6); }
+    for (let i = 0; i < N; i += 2) if (done(i) === g) { const p = T.C[i]; ctx.fillRect(mx(p[0]) - r(3), my(p[1]) - r(3), 2 * r(3), 2 * r(3)); }
     ctx.fillStyle = g ? 'rgba(92,255,157,0.45)' : 'rgba(255,196,64,0.32)'; // shortcuts, a little thinner
-    for (const al of T.alts) for (let k = 0; k < al.n; k += 2) if (done(al.map[k]) === g) { const p = al.C[k]; ctx.fillRect(mx(p[0]) - 2, my(p[1]) - 2, 5, 5); }
+    for (const al of T.alts) for (let k = 0; k < al.n; k += 2) if (done(al.map[k]) === g) { const p = al.C[k]; ctx.fillRect(mx(p[0]) - r(2), my(p[1]) - r(2), r(5), r(5)); }
   }
   const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.fillRect(mx(x) - r, my(y) - r, 2 * r, 2 * r); };
   ctx.fillStyle = '#ff7a2a';
-  for (const z of T.lava || []) ctx.fillRect(mx(z.sx0), my(z.level) - 1, Math.max(3, mx(z.sx1) - mx(z.sx0)), 5);
+  for (const z of T.lava || []) ctx.fillRect(mx(z.sx0), my(z.level) - 1, Math.max(3, mx(z.sx1) - mx(z.sx0)), r(5));
   const st = T.C[T.sIdx]; dot(st[0], st[1], 2, '#ffffff');
-  for (const c of cars) if (c !== player && c.alive) dot(c.x, c.y, 3, c.color);
-  dot(player.x, player.y, 4, '#ffffff'); dot(player.x, player.y, 3, player.color);
+  for (const c of cars) if (c !== player && c.alive) dot(c.x, c.y, r(3), c.color);
+  dot(player.x, player.y, r(3) + 1, '#ffffff'); dot(player.x, player.y, r(3), player.color);
 }
 
 // ============================================================ loop
@@ -4679,7 +5016,11 @@ function frameBody(now) {
 
   if (running) {
     // player input: thrust toward the mouse cursor
-    if (!player.ai) {
+    if (!player.ai && (stick.id !== null || lastPtr === 'touch')) { // the touch stick
+      const on = stick.id !== null && Math.hypot(stick.x, stick.y) > STICK_DEAD;
+      if (on) { const aim = Math.atan2(stick.y, stick.x); player.thrustDir = invert ? aim + Math.PI : aim; }
+      player.wantThrust = on;
+    } else if (!player.ai) {
       const csx = ((player.x - cam.x) / S + BW / 2) * K, csy = ((player.y - cam.y) / S + BH / 2) * K;
       if (locked) { mouse.x = csx + aimOff.x; mouse.y = csy + aimOff.y; }
       const aim = Math.atan2(mouse.y - csy, mouse.x - csx);
@@ -4769,7 +5110,7 @@ function frameBody(now) {
 window.__game = { get cars() { return cars; }, get state() { return state; }, set state(s) { state = s; },
   setup(track, m, rev = false) { trackKey = track; mode = m; reverse = rev; setupRace(); }, simStep, updateProgress, aiControl,
   get standings() { return standings; }, set standings(s) { standings = s; }, get finishOrder() { return finishOrder; },
-  snap() { updateCamera(0, true); }, showResults, crash(i) { const c = cars[i]; c.alive = false; c.wreckT = 1.3; explode(c); }, get T() { return T; }, get nParts() { return particles.length; }, frame, mouse, get test() { return test; }, TEST_TASKS, scr: (x, y) => [((x - cam.x) / S + BW / 2) * K, ((y - cam.y) / S + BH / 2) * K], get nVort() { return vortices.length; }, wallQuery: (x, y) => (wallQuery(x, y), [hitD, hitNX, hitNY]), get save() { return save; }, again, startGame, RIVALS, P, STEP, get countT() { return countT; }, set countT(v) { countT = v; }, get props() { return props; }, propCars, propStep, get statics() { return statics; }, get swings() { return swings; }, get quality() { return qLevel; }, setQuality, get qs() { return qs; } };
+  snap() { updateCamera(0, true); }, showResults, crash(i) { const c = cars[i]; c.alive = false; c.wreckT = 1.3; explode(c); }, get T() { return T; }, get nParts() { return particles.length; }, frame, mouse, get test() { return test; }, TEST_TASKS, scr: (x, y) => [((x - cam.x) / S + BW / 2) * K, ((y - cam.y) / S + BH / 2) * K], get nVort() { return vortices.length; }, wallQuery: (x, y) => (wallQuery(x, y), [hitD, hitNX, hitNY]), get save() { return save; }, again, startGame, RIVALS, P, STEP, get countT() { return countT; }, set countT(v) { countT = v; }, get props() { return props; }, propCars, propStep, get statics() { return statics; }, get swings() { return swings; }, get quality() { return qLevel; }, setQuality, get qs() { return qs; }, get edgeA() { return edgeA; }, get cam() { return cam; } };
 
 // start once the pixel art is loaded
 window.__ready = loadAssets().then(() => {
